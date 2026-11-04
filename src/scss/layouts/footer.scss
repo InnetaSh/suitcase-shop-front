@@ -1,0 +1,150 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+.footer {
+    margin-top: 60px;
+
+
+    &__benefits {
+        min-height: 192px;
+        height: 100%;
+        background-color: $color-bg-brown;
+        background-image: url('../assets/images/benefits/benefits-bg.svg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        color: $color-white;
+        padding: 37px 223px 40px 200px;
+        position: relative;
+        overflow: hidden;
+
+        &-title {
+            font-size: $font-size-xl;
+            font-weight: $font-weight-bold;
+            margin-bottom: 32px;
+        }
+
+        &-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 90px;
+
+            @media (max-width: 992px) {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .benefit-item {
+            @include flex-center(row, center, center);
+            gap: 20px;
+
+            img {
+                width: 60px;
+                height: 60px;
+                flex-shrink: 0;
+            }
+
+            p {
+                font-size: $font-size-base;
+                line-height: 1.4;
+                color: #E7E8E9;
+            }
+        }
+    }
+
+    &__main {
+        background-color: $color-white;
+        padding: 120px 201px 46px 200px;
+        color: $color-text-dark;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: 1fr 373px;
+        column-gap: 287px;
+        row-gap: 40px;
+
+        padding-bottom: 110px;
+    }
+
+    &__col {
+        display: flex;
+        flex-direction: column;
+
+        &--links {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+    }
+
+
+    &__title {
+        font-size: $font-size-base;
+        font-weight: $font-weight-bold;
+        margin-bottom: 24px;
+
+        &--contact {
+            margin-bottom: 29px;
+        }
+
+        &--spaced {
+            margin-top: 30px;
+        }
+    }
+
+    &__list {
+        @include flex-center(column, flex-start, flex-start);
+        gap: 12px;
+
+        a {
+            font-size: 14px;
+            color: $color-text-dark;
+            transition: color 0.2s ease;
+
+            &:hover {
+                color: $color-primary;
+            }
+        }
+    }
+
+    &__text {
+        font-size: $font-size-base;
+        color: $color-text-dark;
+    }
+
+    &__contacts-list {
+        display: grid;
+        grid-template-columns: 190px 1fr;
+        gap:32px 23px;
+
+        li {
+            @include flex-center(row, flex-start, center);
+            gap: 12px;
+            font-size: $font-size-base;
+
+        }
+    }
+
+    &__contact-icon {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    }
+
+    &__copyright {
+        text-align: center;
+        font-size: $font-size-sm;
+        color: $color-overlay-dark;
+    }
+}

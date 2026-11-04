@@ -1,0 +1,130 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: $color-white;
+    padding: 46px 200.5px 24px 186px;
+
+    &__container {
+        @include flex-center(row, space-between, center);
+        padding: 0 0 50px 0;
+    }
+
+    &__socials {
+        @include flex-center(row, center, center);
+        gap: 20px;
+    }
+
+    &__actions {
+        @include flex-center(row, center, center);
+        gap: 15px;
+    }
+
+    &__social-link {
+        img {
+            width: 20px;
+            height: 20px;
+        }
+
+        &--twitter img {
+            width: 25px;
+            height: 20px;
+            margin-left: 5px;
+        }
+    }
+
+    &__action-link {
+        img {
+            width: 34px;
+            height: 33px;
+        }
+    }
+
+    &__social-link,
+    &__action-link {
+        @include flex-center(row, center, center);
+
+        img {
+            object-fit: contain;
+            transition: opacity 0.2s ease;
+        }
+
+        &:hover img {
+            opacity: 0.7;
+        }
+    }
+
+    &__logo {
+        @include flex-center(row, center, center);
+        gap: 12px;
+
+        &-icon {
+            height: 32px;
+            width: 32px;
+        }
+
+        &-text {
+            font-size: $font-size-lg;
+            font-weight: $font-weight-bold;
+            color: $color-primary;
+            letter-spacing: 0.5px;
+        }
+    }
+
+    &__cart-link {
+        position: relative;
+
+        .cart-count {
+            position: absolute;
+            top: -9px;
+            right: -9px;
+            border: 2px solid $color-primary;
+            color: $color-primary;
+            font-family: $font-family-main;
+            font-size: $font-size-xs;
+            font-weight: $font-weight-semibold;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            @include flex-center(row, center, center);
+        }
+    }
+
+    &__nav {
+        border-top: 1px solid $color-bg-light;
+        background-color: $color-white;
+
+        .container {
+            @include flex-center(row, center, center);
+        }
+    }
+
+    &__menu {
+        @include flex-center(row, center, center);
+        gap: 29px;
+        padding: 29px 0 0 0;
+
+        a {
+            @include flex-center(row, center, center);
+            font-size: $font-size-lg;
+            font-weight: $font-weight-bold;
+            color: $color-black;
+            transition: color 0.2s ease;
+            gap: 4px;
+
+            .dropdown-icon {
+                width: 12px;
+                height: 12px;
+                object-fit: contain;
+            }
+
+            &:hover,
+            &.active {
+                color: $color-primary;
+            }
+        }
+    }
+}

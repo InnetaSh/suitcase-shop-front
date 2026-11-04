@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Project</title>
+    <link rel="stylesheet" href="../css/main.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="container header__container">
+            <div class="header__socials">
+                <a href="#" class="header__social-link" aria-label="Facebook">
+                    <img src="assets/icons/social/facebook.svg" alt="Facebook icon">
+                </a>
+                <a href="#" class="header__social-link header__social-link--twitter" aria-label="twitter">
+                    <img src="assets/icons/social/twitter.svg" alt="Twitter icon">
+                </a>
+                <a href="#" class="header__social-link header__social-link--instagram" aria-label="Instagram">
+                    <img src="assets/icons/social/instagram.svg" alt="Instagram icon">
+                </a>
+            </div>
+
+            <a href="index.html" class="header__logo">
+                <img src="assets/icons/logo.svg" alt="BEST SHOP Luggage Logo" class="header__logo-img">
+                <span class="header__logo-text">BEST SHOP</span>
+            </a>
+
+            <div class="header__actions">
+                <a href="#" class="header__action-link" aria-label="Account">
+                    <img src="assets/icons/ui/user.svg" alt="User account icon">
+                </a>
+                <a href="html/cart.html" class="header__action-link header__cart-link" aria-label="Cart">
+                    <img src="assets/icons/ui/shopping-cart.svg" alt="Shopping cart icon">
+                    <span class="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+
+        <nav class="header__nav">
+            <div class="container">
+                <ul class="header__menu">
+                    <li><a href="index.html" class="active">Home</a></li>
+                    <li>
+                        <a href="html/catalog.html" class="catalog-link">
+                            Catalog
+                            <img src="assets/icons/ui/arrow-down.svg" alt="Arrow" class="dropdown-icon">
+                        </a>
+                    </li>
+                    <li><a href="html/about.html">About Us</a></li>
+                    <li><a href="html/contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container hero__container">
+                <div class="hero__content">
+                    <h1 class="hero__title">Smart Styles for Every Destination</h1>
+                    <p class="hero__text">Phasellus risus turpis, pretium sit amet magna non, molestie ultricies
+                        enim.<br> Nullam pulvinar felis at metus.</p>
+
+                    <a href="html/catalog.html" class="btn btn--primary">View All Items</a>
+                </div>
+                <div class="hero__image-wrapper">
+                    <img src="assets/images/hero/hero-suitcase.png" alt="Vintage Luggage Bag" class="hero__image">
+                </div>
+            </div>
+        </section>
+
+        <section class="promo">
+            <div class="container promo__container">
+                <article class="promo__card promo__card--testimonial">
+                    <div class="promo__card--author">
+                        <img src="assets/images/promo/promo-avatar.png" alt="Lillian Bennett"
+                            class="promo__author-avatar">
+                        <div class="promo__author-info">
+                            <h3 class="promo__author-name">Lillian Bennett</h3>
+                            <p class="promo__author-role">Chief Marketing Officer</p>
+                        </div>
+                    </div>
+                    <h2 class="promo__title">Aliquam Faucibus Odionecom.</h2>
+                    <p class="promo__text">Duis vestibulum elit vel neque pharetra vulputate. Quisque scelerisque nisi
+                        urna. Duis rutrum non risus in imperdiet. Proin molestie accumsan nulla sit.</p>
+                    <p class="promo__text">Namaki duis vestibulum elit vel neque pharetra vulputate. Quisque scelerisque
+                        nisi urna.</p>
+                </article>
+
+                <article class="promo__card promo__card--discount">
+                    <div class="promo__discount-content">
+                        <h2 class="promo__discount-title">25 % Discount</h2>
+                        <p class="promo__discount-text">Curabitur vulputate arcu odio, ac facilisis diam accumsan
+                            ut.<br> Ut imperdiet et leo in vulputate.</p>
+                        <a href="html/catalog.html" class="btn btn--primary promo__btn">Get Discount</a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="suitcases">
+            <div class="container suitcases__container">
+                <div class="suitcases__header">
+                    <h2 class="suitcases__title">Travel suitcases</h2>
+                    <p class="suitcases__subtitle">Duis vestibulum elit vel neque pharetra</p>
+                </div>
+
+                <div class="suitcases__grid" id="suitcases-grid"></div>
+            </div>
+        </section>
+
+        <section class="products-section">
+            <div class="container products-section__container">
+                <div class="products-section__header">
+                    <h2 class="products-section__title">Selected Products</h2>
+                    <p class="products-section__subtitle">Duis vestibulum elit vel neque pharetra</p>
+                </div>
+                <div class="products-section__grid" id="selected-products-grid"></div>
+            </div>
+        </section>
+
+
+        <section class="offer-banner">
+            <div class="container offer-banner__container">
+                <img src="assets/images/promo/banner-bg.jpg" alt="Offer background" class="offer-banner__bg">
+                <div class="offer-banner__overlay"></div>
+
+                <div class="offer-banner__content">
+                    <div class="offer-banner__col offer-banner__col--left">
+                        <h2 class="offer-banner__discount">50%</h2>
+                        <p class="offer-banner__subtitle">Curabitur vulputate arcu odio, ac facilisis diam.</p>
+                    </div>
+
+                    <div class="offer-banner__col offer-banner__col--right">
+                        <h3 class="offer-banner__title">Offer Of The Month</h3>
+                        <p class="offer-banner__text">Curabitur vulputate arcu odio, ac facilisis diam accumsan ut. Ut
+                            imperdiet et leo in vulputate.</p>
+                        <a href="html/catalog.html" class="btn btn--primary btn--xl">Get Offer Today</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="products-section">
+            <div class="container products-section__container">
+                <div class="products-section__header">
+                    <h2 class="products-section__title">New Products Arrival</h2>
+                    <p class="products-section__subtitle">Duis vestibulum elit vel neque pharetra</p>
+                </div>
+                <div class="products-section__grid" id="new-arrivals-grid"></div>
+            </div>
+        </section>
+
+
+        <section class="testimonials-section">
+            <div class="container testimonials-section__container">
+                <div class="testimonials-section__header">
+                    <h2 class="testimonials-section__title">Our Grateful Customers</h2>
+                    <p class="testimonials-section__subtitle">Duis vestibulum elit vel neque pharetra</p>
+                </div>
+                <div class="testimonials-section__grid" id="testimonials-grid"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer__benefits">
+            <div class="container">
+                <h2 class="footer__benefits-title">Our Benefits</h2>
+                <div class="footer__benefits-grid">
+                    <div class="benefit-item">
+                        <img src="assets/icons/benefits/benefit-plane.svg" alt="Plane">
+                        <p>Velit nisl sodales eget donec quis. volutpat orci.</p>
+                    </div>
+                    <div class="benefit-item">
+                        <img src="assets/icons/benefits/benefit-service.svg" alt="Service">
+                        <p>Dolor eu varius. Morbi fermentum velit nisl.</p>
+                    </div>
+                    <div class="benefit-item">
+                        <img src="assets/icons/benefits/benefit-coins.svg" alt="Coins">
+                        <p>Malesuada fames ac ante ipsum primis in faucibus.</p>
+                    </div>
+                    <div class="benefit-item">
+                        <img src="assets/icons/benefits/benefit-cap.svg" alt="Cap">
+                        <p>Nisl sodales eget donec quis. volutpat orci.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer__main">
+            <div class="container">
+                <div class="footer__grid">
+                    <div class="footer__col  footer__col--links">
+                        <div class="footer__links-section">
+                            <h3 class="footer__title">About Us</h3>
+                            <ul class="footer__list">
+                                <li><a href="#">Organisation</a></li>
+                                <li><a href="#">Partners</a></li>
+                                <li><a href="#">Clients</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="footer__links-section">
+                            <h3 class="footer__title">Interesting Links</h3>
+                            <ul class="footer__list">
+                                <li><a href="#">Photo Gallery</a></li>
+                                <li><a href="#">Our Team</a></li>
+                                <li><a href="#">Socials</a></li>
+                            </ul>
+                        </div>
+                        <div class="footer__links-section">
+                            <h3 class="footer__title">Achievements</h3>
+                            <ul class="footer__list">
+                                <li><a href="#">Winning Awards</a></li>
+                                <li><a href="#">Press</a></li>
+                                <li><a href="#">Our Amazing Clients</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="footer__col footer__col--contact">
+                        <h3 class="footer__title">Contact Us</h3>
+                        <p class="footer__text">Bendum dolor eu varius. Morbi fermentum velitsodales egetonec. volutpat
+                            orci. Sed ipsum felis, tristique egestas et, convallis ac velitnascunsequat nec luctus.</p>
+                    </div>
+
+                    <div class="footer__col">
+                        <h3 class="footer__title">Shipping Information</h3>
+                        <p class="footer__text">Nulla eleifend pulvinar purus, molestie euismod odio imperdiet ac. Ut
+                            sit amet erat nec nibh rhoncus varius in non lorem. Donec interdum, lectus in convallis
+                            pulvinar, enim elit porta sapien, vel finibus erat felis sed neque. Etiam aliquet neque
+                            sagittis erat tincidunt aliquam.</p>
+                    </div>
+
+                    <div class="footer__col">
+                        <ul class="footer__contacts-list">
+                            <li>
+                                <span class="footer__contact-icon">
+                                    <img src="assets/icons/contact/phone.svg" alt="Phone">
+                                </span>
+                                <span>Phone: (+63) 236 6322</span>
+                            </li>
+                            <li>
+                                <span class="footer__contact-icon">
+                                    <img src="assets/icons/contact/email.svg" alt="Email">
+                                </span>
+                                <span>public@news.com</span>
+                            </li>
+                            <li>
+                                <span class="footer__contact-icon">
+                                    <img src="assets/icons/contact/clock.svg" alt="Clock">
+                                </span>
+                                <span>Mon - Fri: 10am - 6pm<br>Sat - Sun: 10am - 6pm</span>
+                            </li>
+                            <li>
+                                <span class="footer__contact-icon">
+                                    <img src="assets/icons/contact/location.svg" alt="Location">
+                                </span>
+                                <span>639 Jade Valley, Washington Dc</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="footer__copyright">
+                    <p>© Copyright 2025</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="/js/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,562 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+
+main {
+    @include flex-center(column, center, flex-start);
+    gap: 119px;
+}
+
+// --- Hero Section ---
+.hero {
+    background-color: $color-bg-light;
+    padding: 116px 213px 120px 200px;
+
+    &__container {
+        @include flex-center(row, space-between, center);
+    }
+
+    &__content {
+        flex: 1;
+    }
+
+    &__title {
+        font-size: $font-size-title-xl;
+        font-weight: $font-weight-bold;
+        margin-bottom: 20px;
+        color: $color-black;
+    }
+
+    &__text {
+        font-size: $font-size-medium;
+        font-weight: $font-weight-regular;
+        color: $color-text-dark;
+        margin-bottom: 30px;
+    }
+
+    &__image-wrapper {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+
+        img {
+            max-width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+    }
+}
+
+
+
+// --- Promo Section (Discount & Author) ---
+.promo {
+    padding: 0 204px 0 200px;
+    margin-top: -238px;
+
+
+    &__container {
+        @include flex-center(row, space-between, center);
+        overflow: hidden;
+        background-color: transparent;
+        height: 566px;
+    }
+
+    &__card {
+        width: 50%;
+        height: 100%;
+    }
+
+    &__card--testimonial {
+        height: 100%;
+        background-color: $color-white;
+        padding: 91px 86px 76px 70px;
+    }
+
+    &__card--author {
+        flex: 1;
+        @include flex-center(row, center, center);
+        gap: 16px;
+    }
+
+    &__author-info {
+        flex: 1;
+        @include flex-center(column, center, flex-start);
+        gap: 7px;
+    }
+
+    &__author-avatar {
+        width: 85px;
+        height: 93px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    &__author-name {
+        font-size: $font-size-xxl;
+        font-weight: $font-weight-bold;
+        margin: 0;
+        color: $color-black;
+    }
+
+    &__author-role {
+        font-size: $font-size-medium;
+        font-weight: $font-weight-regular;
+        color: $color-black;
+    }
+
+    &__title {
+        font-size: $font-size-title-lg;
+        font-weight: $font-weight-bold;
+        margin-bottom: 30px;
+        margin-top: 28px;
+        color: $color-black;
+    }
+
+    &__text {
+        font-size: $font-size-medium;
+        font-weight: $font-weight-regular;
+        color: $color-text-dark;
+        margin-bottom: 29px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    &__card--discount {
+        @include flex-center(column, flex-start, flex-start);
+        position: relative;
+        padding: 0;
+        background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),
+            url('../assets/images/promo/promo-bg.jpg'); // Замените на путь к вашему фону
+        background-size: cover;
+        background-position: center;
+    }
+
+    &__discount-content {
+        @include flex-center(column, flex-start, flex-start);
+        padding: 189px 0 159px 70px;
+        gap: 30px;
+    }
+
+    &__discount-title {
+        font-size: $font-size-title-xl;
+        font-weight: $font-weight-bold;
+        color: $color-white;
+    }
+
+    &__discount-text {
+        font-size: $font-size-medium;
+        font-weight: $font-weight-regular;
+        margin-bottom: 24px;
+        color: $color-white;
+    }
+}
+
+//     .suitcases {
+//         padding: 0 200px;
+
+//         &__container {
+//             max-width: 1200px;
+//             margin: 0 auto;
+//             padding: 0 16px;
+//         }
+
+//         &__header {
+//             text-align: center;
+//             margin-bottom: 40px;
+//         }
+
+//         &__title {
+//             font-size: 2rem;
+//             font-weight: 700;
+//             color: #000;
+//             margin-bottom: 8px;
+//         }
+
+//         &__subtitle {
+//             font-size: 0.9rem;
+//             color: #666;
+//         }
+
+//         &__grid {
+//             display: grid;
+//             grid-template-columns: repeat(4, 1fr);
+//             gap: 24px;
+
+//             @media (max-width: 992px) {
+//                 grid-template-columns: repeat(2, 1fr);
+//             }
+
+//             @media (max-width: 576px) {
+//                 grid-template-columns: 1fr;
+//             }
+//         }
+//     }
+// }
+
+// --- suitcases ---
+// --- products-section ---
+// --- testimonials-section ---
+.suitcases,
+.products-section,
+.testimonials-section {
+    padding: 0 200px;
+    gap: 60px;
+
+    &__container {
+        @include flex-center(column, center, center);
+        width: 100%;
+        gap: 60px;
+    }
+
+    &__header {
+        @include flex-center(column, center, center);
+        gap: 10px;
+    }
+
+    &__title {
+        font-size: $font-size-title-lg;
+        font-weight: $font-weight-bold;
+        color: $color-black;
+    }
+
+    &__subtitle {
+        font-size: $font-size-medium;
+        font-weight: $font-weight-regular;
+        color: $color-text-dark;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 39px;
+        width: 100%;
+
+        @media (max-width: 1024px) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @media (max-width: 576px) {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+.testimonials-section {
+    .testimonials-section__grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+
+        @media (max-width: 1024px) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @media (max-width: 576px) {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+// --- suitcases-card ---
+.suitcases-card {
+    @include flex-center(column, flex-start, flex-start);
+    position: relative;
+    width: 100%;
+    min-width: 296px;
+    height: 569px;
+    overflow: hidden;
+    color: $color-white;
+
+    &__bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 0;
+        transition: transform 0.4s ease;
+    }
+
+    &__overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(180deg,
+                rgba(0, 0, 0, 0.1) 0%,
+                rgba(0, 0, 0, 0.75) 100%);
+        z-index: 1;
+    }
+
+    &__content {
+        height: 100%;
+        @include flex-center(column, flex-end, center);
+        padding: 0 73px 44px 40px;
+        position: relative;
+        z-index: 2;
+        gap: 15px;
+    }
+
+    &__title {
+        font-size: $font-size-xl;
+        font-weight: $font-weight-bold;
+        color: $color-white;
+    }
+
+    &__description {
+        font-size: $font-size-xl;
+        font-weight: $font-weight-regular;
+        color: $color-white;
+    }
+
+
+    &:hover &__bg {
+        transform: scale(1.05);
+    }
+}
+
+// --- product-card ---
+.product-card {
+    @include flex-center(column, flex-start, flex-start);
+    position: relative;
+    width: 100%;
+    min-width: 296px;
+    height: 569px;
+    overflow: hidden;
+    color: $color-white;
+    gap: 24px;
+
+    &__bg {
+        @include flex-center(column, center, center);
+        position: relative;
+        background-color: $color-white;
+        min-width: 296px;
+        height: 400px;
+        overflow: hidden;
+    }
+
+    &__image {
+        min-width: 296px;
+        height: 400px;
+        object-fit: contain;
+    }
+
+    &__badge {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background-color: $color-primary;
+        color: $color-white;
+        font-size: $font-size-xs;
+        font-weight: $font-weight-bold;
+        padding: 6px 10.25px 7px 10.75px;
+        text-transform: uppercase;
+        z-index: 2;
+    }
+
+    &__content {
+        flex: 1;
+        @include flex-center(column, flex-start, center);
+        gap: 15px;
+    }
+
+    &__title {
+        @include flex-center(column, flex-start, center);
+        text-align: center;
+        font-size: $font-size-xl;
+        font-weight: $font-weight-bold;
+        color: $color-black;
+        margin-top: 0;
+        min-height: 52px;
+    }
+
+    &__price {
+        font-size: $font-size-xl;
+        font-weight: $font-weight-bold;
+        color: $color-text-dark;
+    }
+
+    &__actions {
+        width: 100%;
+        margin-bottom: 0;
+        @include flex-center(row, center, flex-end);
+        gap: 10px;
+    }
+}
+
+@media (max-width: 1024px) {
+    .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+// --- testimonial-card ---
+
+.testimonial-card {
+    background-color: $color-white;
+    @include flex-center(column, center, center);
+    flex: 1;
+    max-width: 420px;
+    height: 336px;
+    gap: 25px;
+    padding: 0 42.8px 0 39.2px;
+   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    transition: transform 0.3s ease;
+
+    &:hover {
+        transform: translateY(-5px);
+    }
+
+    &__bg {
+        width: 98px;
+        height: 98px;
+        border-radius: 50%;
+        overflow: hidden;
+    }
+
+    &__avatar {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &__text {
+        font-size: $font-size-medium;
+        font-weight: $font-weight-regular;
+        color: $color-black;
+    }
+
+    &__author {
+          font-size: $font-size-medium;
+        font-weight: $font-weight-bold;
+        color: $color-primary; 
+    }
+}
+
+@media (max-width: 992px) {
+    .testimonials-section__grid {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .testimonial-card {
+        width: 100%;
+        max-width: 500px;
+    }
+}
+
+// --- offer-banner ---
+.offer-banner {
+    position: relative;
+    padding: 0 200px;
+    width: 100%;
+    height: 407px;
+    background-color: $color-white;
+    overflow: hidden;
+    margin: 0;
+
+    &__container {
+        @include flex-center(row, center, center);
+        position: relative;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+    }
+
+    &__bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        object-position: center;
+        z-index: 1;
+    }
+
+    &__overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 2;
+    }
+
+    &__content {
+        @include flex-center(row, center, center);
+        width: 100%;
+        height: 100%;
+        padding: 29px 105px 0 105px;
+        position: relative;
+        z-index: 3;
+        gap: 174px;
+    }
+
+    &__col {
+        flex: 1;
+        height: 100%;
+
+        &--left {
+            height: 100%;
+            @include flex-center(column, flex-start, flex-start);
+            gap: 10px;
+        }
+
+        &--right {
+            @include flex-center(column, flex-start, flex-start);
+            gap: 30px;
+        }
+    }
+
+    &__discount {
+        font-size: $font-size-title-xxl;
+        font-weight: $font-weight-bold;
+        color: $color-white;
+        line-height: 1;
+    }
+
+    &__subtitle {
+        font-size: $font-size-xxl;
+        font-weight: $font-weight-regular;
+        color: $color-white;
+    }
+
+    &__title {
+        font-size: $font-size-title-lg;
+        font-weight: $font-weight-bold;
+        color: $color-white;
+    }
+
+    &__text {
+        font-size: $font-size-medium;
+        font-weight: $font-weight-regular;
+        color: $color-white;
+    }
+}
+
+@media (max-width: 768px) {
+    .offer-banner__container {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .offer-banner__col--right {
+        align-items: center;
+    }
+
+    .offer-banner__discount {
+        font-size: 80px;
+    }
+}

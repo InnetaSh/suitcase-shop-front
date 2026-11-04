@@ -1,0 +1,28 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+
+  .btn {
+    @include flex-center(row, center, center);
+    padding: 18px 0 20px 0;
+    width: 175px;
+    height: 60px;
+    background-color: $color-primary;
+    color: $color-white;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    text-decoration: none;
+    border-radius: 0;
+    transition: background-color 0.3s ease;
+
+    &:hover {
+      background-color: darken($color-primary, 10%);
+    }
+
+    &--sm {
+      width: 156px;
+    }
+       &--xl {
+      width: 200px;
+    }
+  }
