@@ -1,0 +1,50 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+.section-grid {
+
+    &__container {
+        @include flex-center(column, center, center);
+         padding: 0 200px;
+        width: 100%;
+        gap: 60px;
+    }
+
+    &__header {
+        @include flex-center(column, center, center);
+        gap: 10px;
+        text-align: center;
+    }
+
+    &__title {
+        font-size: $font-size-title-lg;
+        font-weight: $font-weight-bold;
+        color: $color-black;
+    }
+
+    &__subtitle {
+        font-size: $font-size-medium;
+        font-weight: $font-weight-regular;
+        color: $color-text-dark;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 39px;
+        width: 100%;
+
+        @media (max-width: 1024px) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @media (max-width: 576px) {
+            grid-template-columns: 1fr;
+        }
+
+        &--3-cols {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+    }
+}

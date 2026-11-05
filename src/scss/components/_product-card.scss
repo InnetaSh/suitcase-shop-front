@@ -1,0 +1,83 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+// --- product-card ---
+.product-card {
+    @include flex-center(column, flex-start, flex-start);
+    position: relative;
+    width: 100%;
+    min-width: 296px;
+    height: 569px;
+    overflow: hidden;
+    color: $color-white;
+    gap: 24px;
+
+    &__bg {
+        @include flex-center(column, center, center);
+        position: relative;
+        background-color: $color-white;
+        min-width: 296px;
+        height: 400px;
+        overflow: hidden;
+    }
+
+    &__image {
+        min-width: 296px;
+        height: 400px;
+        object-fit: contain;
+    }
+
+    &__badge {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background-color: $color-primary;
+        color: $color-white;
+        font-size: $font-size-xs;
+        font-weight: $font-weight-bold;
+        padding: 6px 10.25px 7px 10.75px;
+        text-transform: uppercase;
+        z-index: 2;
+    }
+
+    &__content {
+        flex: 1;
+        @include flex-center(column, flex-start, center);
+        gap: 15px;
+    }
+
+    &__title {
+        @include flex-center(column, flex-start, center);
+        text-align: center;
+        font-size: $font-size-xl;
+        font-weight: $font-weight-bold;
+        color: $color-black;
+        margin-top: 0;
+        min-height: 52px;
+    }
+
+    &__price {
+        font-size: $font-size-xl;
+        font-weight: $font-weight-bold;
+        color: $color-text-dark;
+    }
+
+    &__actions {
+        width: 100%;
+        margin-bottom: 0;
+        @include flex-center(row, center, flex-end);
+        gap: 10px;
+    }
+}
+
+@media (max-width: 1024px) {
+    .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+}

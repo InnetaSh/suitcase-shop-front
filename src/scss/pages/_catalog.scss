@@ -1,0 +1,158 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+main {
+    width: 100%;
+    display: block;
+}
+
+%grid-layout {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 339px;
+    gap: 49px;
+    align-items: start;
+    margin-bottom: 40px;
+
+    > :first-child {
+        min-width: 0;
+    }
+
+    > :nth-child(2) {
+        width: 100%;
+    }
+
+    @media (max-width: 1024px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.catalog {
+    width: 100%;
+
+    &__container {
+        padding: 0 222px 0 200px;
+    }
+
+    &__results-count {
+        font-size: $font-size-base-md;
+        color: $color-text-dark;
+        font-weight: $font-weight-regular;
+    }
+
+    &__controls {
+        @include flex-center(row, space-between, center);
+        flex-wrap: wrap;
+    }
+
+    &__top,
+    &__layout {
+        @extend %grid-layout;
+    }
+
+    &__top {
+        margin-bottom: 35px;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, 296px);
+
+        justify-content: space-between;
+
+        row-gap: 50px;
+        width: 100%;
+    }
+
+    &__sidebar {
+        @include flex-center(column, flex-start, flex-start);
+        background-color: $color-white;
+        gap: 23px;
+
+        .sidebar__title {
+            font-size: $font-size-medium;
+            font-weight: $font-weight-bold;
+            color: $color-black;
+        }
+
+        .sidebar__products {
+            @include flex-center(column, flex-start, flex-start);
+            gap: 24px;
+        }
+    }
+
+}
+
+.pagination {
+    @extend %grid-layout;
+
+    &__list {
+        @include flex-center(row, space-between, center);
+        grid-column: 1 / 2;
+    }
+
+    &__pages {
+        display: flex;
+        gap: 20px;
+    }
+}
+
+.btn--pagination-active {
+    width: 41px;
+    height: 40px;
+    background-color: transparent;
+    border-radius: 4px;
+    @include flex-center(row, center, center);
+    font-size: $font-size-base-md;
+    font-weight: $font-weight-medium;
+    color: $color-black;
+    font-family: $font-family-alt;
+
+}
+
+.btn--pagination-active {
+    background-color: $color-primary;
+    color: $color-white;
+}
+
+
+.sidebar-product {
+    @include flex-center(row, flex-start, slex-start);
+    gap: 20px;
+
+    &__image {
+        min-width: 87px;
+        height: 87px;
+        object-fit: contain;
+        overflow: hidden;
+    }
+
+    &__info {
+        @include flex-center(column, flex-start, flex-start);
+        gap: 5px;
+        margin-left: 10px;
+    }
+
+    &__title {
+        font-size: $font-size-base;
+        font-weight: $font-weight-regular;
+        color: $color-black;
+    }
+
+    &__rating {
+        @include flex-center(row, flex-start, center);
+        gap: 5.55px;
+
+        img {
+            width: 11.45px;
+            height: 10.81px;
+        }
+    }
+
+    &__price {
+        font-size: $font-size-base;
+        font-weight: $font-weight-regular;
+        color: $color-text-dark;
+    }
+}

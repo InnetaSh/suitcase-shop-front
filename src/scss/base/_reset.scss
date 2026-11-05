@@ -7,8 +7,14 @@
 }
 
 body {
+  min-width: 320px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 1920px;
+  margin: 0 auto;
 }
 
 ul, ol {

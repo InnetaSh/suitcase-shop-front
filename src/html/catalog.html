@@ -13,27 +13,27 @@
         <div class="container header__container">
             <div class="header__socials">
                 <a href="#" class="header__social-link" aria-label="Facebook">
-                    <img src="assets/icons/social/facebook.svg" alt="Facebook icon">
+                    <img src="../assets/icons/social/facebook.svg" alt="Facebook icon">
                 </a>
                 <a href="#" class="header__social-link header__social-link--twitter" aria-label="twitter">
-                    <img src="assets/icons/social/twitter.svg" alt="Twitter icon">
+                    <img src="../assets/icons/social/twitter.svg" alt="Twitter icon">
                 </a>
                 <a href="#" class="header__social-link header__social-link--instagram" aria-label="Instagram">
-                    <img src="assets/icons/social/instagram.svg" alt="Instagram icon">
+                    <img src="../assets/icons/social/instagram.svg" alt="Instagram icon">
                 </a>
             </div>
 
-            <a href="index.html" class="header__logo">
-                <img src="assets/icons/logo.svg" alt="BEST SHOP Luggage Logo" class="header__logo-img">
+            <a href="../index.html" class="header__logo">
+                <img src="../assets/icons/logo.svg" alt="BEST SHOP Luggage Logo" class="header__logo-img">
                 <span class="header__logo-text">BEST SHOP</span>
             </a>
 
             <div class="header__actions">
                 <a href="#" class="header__action-link" aria-label="Account">
-                    <img src="assets/icons/ui/user.svg" alt="User account icon">
+                    <img src="../assets/icons/ui/user.svg" alt="User account icon">
                 </a>
                 <a href="html/cart.html" class="header__action-link header__cart-link" aria-label="Cart">
-                    <img src="assets/icons/ui/shopping-cart.svg" alt="Shopping cart icon">
+                    <img src="../assets/icons/ui/shopping-cart.svg" alt="Shopping cart icon">
                     <span class="cart-count">0</span>
                 </a>
             </div>
@@ -42,27 +42,73 @@
         <nav class="header__nav">
             <div class="container">
                 <ul class="header__menu">
-                    <li><a href="index.html" class="active">Home</a></li>
+                    <li><a href="../index.html" class="active">Home</a></li>
                     <li>
-                        <a href="html/catalog.html" class="catalog-link">
+                        <a href="catalog.html" class="catalog-link">
                             Catalog
-                            <img src="assets/icons/ui/arrow-down.svg" alt="Arrow" class="dropdown-icon">
+                            <img src="../assets/icons/ui/arrow-down.svg" alt="Arrow" class="dropdown-icon">
                         </a>
                     </li>
-                    <li><a href="html/about.html">About Us</a></li>
-                    <li><a href="html/contact.html">Contact Us</a></li>
+                    <li><a href="../html/about.html">About Us</a></li>
+                    <li><a href="../html/contact.html">Contact Us</a></li>
                 </ul>
             </div>
         </nav>
     </header>
 
     <main>
-        <nav class="breadcrumbs" aria-label="Breadcrumb">
-            <!-- Breadcrumbs -->
-        </nav>
-
         <section class="catalog">
-            <!-- Catalog content -->
+            <div class="container catalog__container">
+                <div class="catalog__top">
+                    <div class="catalog__controls">
+                        <p class="catalog__results-count">Showing 1-12 Of 15 Results</p>
+
+                        <div class="form__sorting">
+                            <select class="form__sorting-select" aria-label="Default Sorting">
+                                <option value="default">Default Sorting</option>
+                                <option value="price-low">Price: Low to High</option>
+                                <option value="price-high">Price: High to Low</option>
+                            </select>
+                            <img src="../assets/icons/ui/arrow-down.svg" alt="" class="form__sorting-arrow">
+                        </div>
+                    </div>
+                    <div class="form__search">
+                        <input type="text" placeholder="Search Models" class="form__search-input">
+                        <button type="button" class="form__search-btn" aria-label="Search">
+                            <img src="../assets/icons/ui/search.svg" alt="Search icon">
+                        </button>
+                    </div>
+                </div>
+
+                <div class="catalog__layout">
+                    <div class="catalog__grid" id="catalog-products-grid">
+                    </div>
+
+                    <aside class="catalog__sidebar">
+                        <h3 class="sidebar__title">Top Best Sets</h3>
+                        <div class="sidebar__products" id="sidebar-sets-grid">
+                        </div>
+                    </aside>
+                </div>
+
+                <div class="pagination">
+                    <ul class="pagination__list">
+                        <li>
+                            <a href="#" class="btn__secondary btn__secondary--back">
+                                <img src="../assets/icons/ui/arrow-left.svg" alt="">
+                                BACK
+                            </a>
+                        </li>
+                        <li class="pagination__pages" id="pagination-pages"></li>
+                        <li>
+                            <a href="#" class="btn__secondary">
+                                NEXT
+                                <img src="../assets/icons/ui/arrow-left.svg" alt="">
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
         </section>
     </main>
 
@@ -72,19 +118,19 @@
                 <h2 class="footer__benefits-title">Our Benefits</h2>
                 <div class="footer__benefits-grid">
                     <div class="benefit-item">
-                        <img src="assets/icons/benefits/benefit-plane.svg" alt="Plane">
+                        <img src="../assets/icons/benefits/benefit-plane.svg" alt="Plane">
                         <p>Velit nisl sodales eget donec quis. volutpat orci.</p>
                     </div>
                     <div class="benefit-item">
-                        <img src="assets/icons/benefits/benefit-service.svg" alt="Service">
+                        <img src="../assets/icons/benefits/benefit-service.svg" alt="Service">
                         <p>Dolor eu varius. Morbi fermentum velit nisl.</p>
                     </div>
                     <div class="benefit-item">
-                        <img src="assets/icons/benefits/benefit-coins.svg" alt="Coins">
+                        <img src="../assets/icons/benefits/benefit-coins.svg" alt="Coins">
                         <p>Malesuada fames ac ante ipsum primis in faucibus.</p>
                     </div>
                     <div class="benefit-item">
-                        <img src="assets/icons/benefits/benefit-cap.svg" alt="Cap">
+                        <img src="../assets/icons/benefits/benefit-cap.svg" alt="Cap">
                         <p>Nisl sodales eget donec quis. volutpat orci.</p>
                     </div>
                 </div>
@@ -140,25 +186,25 @@
                         <ul class="footer__contacts-list">
                             <li>
                                 <span class="footer__contact-icon">
-                                    <img src="assets/icons/contact/phone.svg" alt="Phone">
+                                    <img src="../assets/icons/contact/phone.svg" alt="Phone">
                                 </span>
                                 <span>Phone: (+63) 236 6322</span>
                             </li>
                             <li>
                                 <span class="footer__contact-icon">
-                                    <img src="assets/icons/contact/email.svg" alt="Email">
+                                    <img src="../assets/icons/contact/email.svg" alt="Email">
                                 </span>
                                 <span>public@news.com</span>
                             </li>
                             <li>
                                 <span class="footer__contact-icon">
-                                    <img src="assets/icons/contact/clock.svg" alt="Clock">
+                                    <img src="../assets/icons/contact/clock.svg" alt="Clock">
                                 </span>
                                 <span>Mon - Fri: 10am - 6pm<br>Sat - Sun: 10am - 6pm</span>
                             </li>
                             <li>
                                 <span class="footer__contact-icon">
-                                    <img src="assets/icons/contact/location.svg" alt="Location">
+                                    <img src="../assets/icons/contact/location.svg" alt="Location">
                                 </span>
                                 <span>639 Jade Valley, Washington Dc</span>
                             </li>
@@ -173,7 +219,7 @@
         </div>
     </footer>
 
-    <script src="src/js/main.js"></script>
+    <script type="module" src="../js/catalog.js"></script>
 </body>
 
 </html>

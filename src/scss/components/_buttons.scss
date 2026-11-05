@@ -2,7 +2,8 @@
 @use '../abstracts/mixins' as *;
 
 
-  .btn {
+.btn {
+  &__primary {
     @include flex-center(row, center, center);
     padding: 18px 0 20px 0;
     width: 175px;
@@ -22,7 +23,109 @@
     &--sm {
       width: 156px;
     }
-       &--xl {
+
+    &--xl {
       width: 200px;
     }
   }
+
+  &__pagination {
+    width: 41px;
+    height: 40px;
+    background-color: transparent;
+    border-radius: 4px;
+    @include flex-center(row, center, center);
+    font-size: $font-size-base-md;
+    font-weight: $font-weight-medium;
+    color: $color-black;
+    font-family: $font-family-alt;
+    cursor: pointer;
+
+    &--active {
+      background-color: $color-primary;
+      color: $color-white;
+    }
+  }
+
+  &__secondary {
+    height: 40px;
+    width: 88px;
+    background-color: transparent;
+    border: 2px solid $color-primary;
+    border-radius: 4px;
+    @include flex-center(row, center, center);
+    gap: 12px;
+    font-size: $font-size-xss;
+    font-weight: $font-weight-bold;
+    color: $color-black;
+    font-family: $font-family-alt;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &--xl {
+      width: 130px;
+      height: 55px;
+    }
+
+    img {
+      width: 8px;
+      height: 8px;
+    }
+
+    &--back {
+      img {
+        transform: rotate(180deg);
+      }
+    }
+
+
+    &:hover {
+      background-color: $color-primary;
+      color: $color-white;
+    }
+
+    &--disabled {
+      opacity: 0;
+      border: none;
+      pointer-events: none;
+
+      img {
+        display: none;
+      }
+    }
+
+    &__qty-btn {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      font-weight: $font-weight-bold;
+      color: $color-black;
+      cursor: pointer;
+      padding: 4px 10px;
+      line-height: 1;
+
+      &-plus{
+        margin-top: 2px;
+      }
+    }
+
+    &__qty-input {
+      width: 32px;
+      border: none;
+      text-align: center;
+      color: $color-text-dark;
+      font-size: $font-size-base-md;
+      font-weight: $font-weight-bold;
+      background: transparent;
+      outline: none;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+    }
+
+  }
+}

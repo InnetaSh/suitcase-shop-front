@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <p class="product-card__price">$${item.price}</p>
           
             <div class="product-card__actions">
-              <button class="btn btn--sm">${buttonText}</button>
+              <button class="btn btn__primary btn--sm">${buttonText}</button>
             </div>
           </div>
         </article>
@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderProductsBlock('New Products Arrival', 'new-arrivals-grid');
 
   } catch (error) {
-    console.error('Ошибка загрузки data.json:', error);
+    console.error('Error loading data.json:', error);
   }
 
 
