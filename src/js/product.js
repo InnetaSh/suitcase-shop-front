@@ -196,22 +196,22 @@ async function GetLikesProducts() {
             const fixedImageUrl = `../../${item.imageUrl}`;
 
             return `
-        <article class="product-card" data-id="${item.id}">
-            <a href="product.html?id=${item.id}" class="product-card__title">
-                <div class="product-card__bg">
-                ${isSale}
-                <img src="${fixedImageUrl}" alt="${item.name}" class="product-card__image">
-                </div>
-                <div class="product-card__content">
-                <h3 class="product-card__title">${item.name}</h3>
-                <p class="product-card__price">$${item.price}</p>
-                <div class="product-card__actions">
-                    <button class="btn btn__primary btn--sm">${buttonText}</button>
-                </div>
-                </div>
-            </a>
-        </article>
-      `;
+                <article class="product-card" data-id="${item.id}">
+                    <a href="product.html?id=${item.id}" class="product-card__title">
+                        <div class="product-card__bg">
+                        ${isSale}
+                        <img src="${fixedImageUrl}" alt="${item.name}" class="product-card__image">
+                        </div>
+                        <div class="product-card__content">
+                        <h3 class="product-card__title">${item.name}</h3>
+                        <p class="product-card__price">$${item.price}</p>
+                        <div class="product-card__actions">
+                            <button class="btn btn__primary btn--sm">${buttonText}</button>
+                        </div>
+                        </div>
+                    </a>
+                </article>
+            `;
         }
 
         function renderProductsBlock(blockName, containerId) {

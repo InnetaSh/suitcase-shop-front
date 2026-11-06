@@ -11,6 +11,10 @@
 @use 'components/forms';
 @use 'components/product-card';
 @use 'components/section-grid'; 
+@use 'components/_page-banner';
+@use 'components/_features-section';
+@use 'components/_offer-banner';
+
 
 // Layouts
 @use 'layouts/header';
@@ -21,4 +25,5 @@
 @use 'pages/about';
 @use 'pages/cart';
 @use 'pages/catalog';
+@use 'pages/contact';
 @use 'pages/product-details';

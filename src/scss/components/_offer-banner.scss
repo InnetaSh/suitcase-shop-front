@@ -1,0 +1,108 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+.offer-banner {
+    position: relative;
+    padding: 0 200px;
+    width: 100%;
+    height: 407px;
+    background-color: $color-white;
+    overflow: hidden;
+    margin: 0;
+
+    &__container {
+        @include flex-center(row, center, center);
+        position: relative;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+    }
+
+    &__bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        object-position: center;
+        z-index: 1;
+    }
+
+    &__overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 2;
+    }
+
+    &__content {
+        @include flex-center(row, center, center);
+        width: 100%;
+        height: 100%;
+        padding: 29px 105px 0 105px;
+        position: relative;
+        z-index: 3;
+        gap: 174px;
+    }
+
+    &__col {
+        flex: 1;
+        height: 100%;
+
+        &--left {
+            height: 100%;
+            @include flex-center(column, flex-start, flex-start);
+            gap: 10px;
+        }
+
+        &--right {
+            @include flex-center(column, flex-start, flex-start);
+            gap: 30px;
+        }
+    }
+
+    &__discount {
+        font-size: $font-size-title-xxl;
+        font-weight: $font-weight-bold;
+        color: $color-white;
+        line-height: 1;
+    }
+
+    &__subtitle {
+        font-size: $font-size-xxl;
+        font-weight: $font-weight-regular;
+        color: $color-white;
+    }
+
+    &__title {
+        font-size: $font-size-title-lg;
+        font-weight: $font-weight-bold;
+        color: $color-white;
+    }
+
+    &__text {
+        font-size: $font-size-medium;
+        font-weight: $font-weight-regular;
+        color: $color-white;
+    }
+}
+
+@media (max-width: 768px) {
+    .offer-banner__container {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .offer-banner__col--right {
+        align-items: center;
+    }
+
+    .offer-banner__discount {
+        font-size: 80px;
+    }
+}

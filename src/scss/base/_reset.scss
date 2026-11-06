@@ -15,9 +15,11 @@ body {
 .container {
   max-width: 1920px;
   margin: 0 auto;
+  padding: 0 200px;
 }
 
-ul, ol {
+ul,
+ol {
   list-style: none;
 }
 
@@ -26,7 +28,10 @@ a {
   color: inherit;
 }
 
-button, input, textarea, select {
+button,
+input,
+textarea,
+select {
   font: inherit;
 }
 

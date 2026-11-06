@@ -1,12 +1,18 @@
 @use '../abstracts/variables' as *;
 @use '../abstracts/mixins' as *;
 
+.main {
+    &--product {
+        @include flex-center(column, center, flex-start);
+    }
+}
+
+
 .product-details {
     width: 100%;
     margin-bottom: 100px;
 
     &__container {
-        padding: 0 200px;
         @include flex-center(column, flex-start, center);
         gap: 77px;
     }
@@ -223,7 +229,7 @@
         flex-wrap: wrap;
 
         &-label {
-            font-size: $font-size-xxxl;
+            font-size: $font-size-title-sm;
             font-weight: $font-weight-bold;
             color: $color-text-dark;
         }
@@ -304,18 +310,3 @@
     }
 }
 
-.likes-section__title {
-    position: relative;
-    display: inline-block;
-    padding-bottom: 6px;
-
-    &::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        height: 2px;
-        background-color: $color-primary;
-    }
-}

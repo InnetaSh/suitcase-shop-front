@@ -13,27 +13,27 @@
         <div class="container header__container">
             <div class="header__socials">
                 <a href="#" class="header__social-link" aria-label="Facebook">
-                    <img src="assets/icons/social/facebook.svg" alt="Facebook icon">
+                    <img src="../assets/icons/social/facebook.svg" alt="Facebook icon">
                 </a>
                 <a href="#" class="header__social-link header__social-link--twitter" aria-label="twitter">
-                    <img src="assets/icons/social/twitter.svg" alt="Twitter icon">
+                    <img src="../assets/icons/social/twitter.svg" alt="Twitter icon">
                 </a>
                 <a href="#" class="header__social-link header__social-link--instagram" aria-label="Instagram">
-                    <img src="assets/icons/social/instagram.svg" alt="Instagram icon">
+                    <img src="../assets/icons/social/instagram.svg" alt="Instagram icon">
                 </a>
             </div>
 
-            <a href="index.html" class="header__logo">
-                <img src="assets/icons/logo.svg" alt="BEST SHOP Luggage Logo" class="header__logo-img">
+            <a href="../index.html" class="header__logo">
+                <img src="../assets/icons/logo.svg" alt="BEST SHOP Luggage Logo" class="header__logo-img">
                 <span class="header__logo-text">BEST SHOP</span>
             </a>
 
             <div class="header__actions">
                 <a href="#" class="header__action-link" aria-label="Account">
-                    <img src="assets/icons/ui/user.svg" alt="User account icon">
+                    <img src="../assets/icons/ui/user.svg" alt="User account icon">
                 </a>
                 <a href="html/cart.html" class="header__action-link header__cart-link" aria-label="Cart">
-                    <img src="assets/icons/ui/shopping-cart.svg" alt="Shopping cart icon">
+                    <img src="../assets/icons/ui/shopping-cart.svg" alt="Shopping cart icon">
                     <span class="cart-count">0</span>
                 </a>
             </div>
@@ -42,28 +42,99 @@
         <nav class="header__nav">
             <div class="container">
                 <ul class="header__menu">
-                    <li><a href="index.html" class="active">Home</a></li>
+                    <li><a href="../index.html">Home</a></li>
                     <li>
-                        <a href="html/catalog.html" class="catalog-link">
+                        <a href="catalog.html" class="catalog-link">
                             Catalog
-                            <img src="assets/icons/ui/arrow-down.svg" alt="Arrow" class="dropdown-icon">
+                            <img src="../assets/icons/ui/arrow-down.svg" alt="Arrow" class="dropdown-icon">
                         </a>
                     </li>
-                    <li><a href="html/about.html">About Us</a></li>
-                    <li><a href="html/contact.html">Contact Us</a></li>
+                    <li><a href="../html/about.html" class="active">About Us</a></li>
+                    <li><a href="../html/contact.html">Contact Us</a></li>
                 </ul>
             </div>
         </nav>
     </header>
 
-    <main>
-        <nav class="breadcrumbs" aria-label="Breadcrumb">
-            <!-- Breadcrumbs -->
-        </nav>
+    <main class="main main--about">
+        <section class="page-banner">
+            <div class="page-banner__bg">
+                <div class="page-banner__overlay"></div>
+                <img src="../assets/images/hero/aboutUs-bunner-bg.jpg" alt="About Us" class="page-banner__image">
 
-        <section class="catalog">
-            <!-- Catalog content -->
+            </div>
+
+            <div class="page-banner__container container">
+                <div class="page-banner__content">
+                    <h1 class="page-banner__title">About Us</h1>
+                    <p class="page-banner__description">
+                        Duis vestibulum elit vel neque pharetra vulputate.<br>
+                        Duis rutrum non risus in imperdiet.
+                    </p>
+                </div>
+            </div>
         </section>
+
+        <section class="features-section">
+            <div class="features-section__container container">
+                <div class="features-section__grid" id="about-features-grid"></div>
+            </div>
+        </section>
+
+        <section class="promo-section">
+            <div class="promo-section__container container">
+                <div class="promo-section__content">
+                    <h2 class="promo-section__title">New Arrivals Every Week</h2>
+                    <p class="promo-section__text">
+                        Duis vestibulum elit vel neque pharetra vulputate. Quisque scelerisque nisi urna. Duis rutrum
+                        non risus in imperdiet. Proin molestie accumsan nulla sit. Quisque scelerisque nisi urnauis
+                        rutrum.
+                    </p>
+                    <p class="promo-section__text">
+                        Vitrumuis vestibulum elit vel neque pharetra vulputate. Quisque scelerisque nisi urna. Duis
+                        vestibulum elit vel neque pharetra vulputateuisque scelerisque nisi urna.
+                    </p>
+                    <a href="#" class="btn btn__primary btn--xl promo-section__btn">See All Models</a>
+                </div>
+
+                <div class="promo-section__media">
+                    <img src="../assets/images/hero/promo-bg.jpg" alt="New Arrivals" class="promo-section__image">
+                </div>
+            </div>
+        </section>
+
+        <section class="section-grid mb-36">
+            <div class="container section-grid__container">
+                <div class="section-grid__header">
+                    <h2 class="section-grid__title section-grid__underline">
+                        Our Incredible Team
+                    </h2>
+                </div>
+                <div class="section-grid__grid section-grid__grid--3-cols-sm" id="aboutTeam-section-grid"></div>
+            </div>
+        </section>
+
+        <section class="offer-banner">
+            <div class="container offer-banner__container">
+                <img src="../assets/images/promo/banner-bg.jpg" alt="Offer background" class="offer-banner__bg">
+                <div class="offer-banner__overlay"></div>
+
+                <div class="offer-banner__content">
+                    <div class="offer-banner__col offer-banner__col--left">
+                        <h2 class="offer-banner__discount">50%</h2>
+                        <p class="offer-banner__subtitle">Curabitur vulputate arcu odio, ac facilisis diam.</p>
+                    </div>
+
+                    <div class="offer-banner__col offer-banner__col--right">
+                        <h3 class="offer-banner__title">Offer Of The Month</h3>
+                        <p class="offer-banner__text">Curabitur vulputate arcu odio, ac facilisis diam accumsan ut. Ut
+                            imperdiet et leo in vulputate.</p>
+                        <a href="html/catalog.html" class="btn btn--primary btn--xl">Get Offer Today</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <footer class="footer">
@@ -72,19 +143,19 @@
                 <h2 class="footer__benefits-title">Our Benefits</h2>
                 <div class="footer__benefits-grid">
                     <div class="benefit-item">
-                        <img src="assets/icons/benefits/benefit-plane.svg" alt="Plane">
+                        <img src="../assets/icons/benefits/benefit-plane.svg" alt="Plane">
                         <p>Velit nisl sodales eget donec quis. volutpat orci.</p>
                     </div>
                     <div class="benefit-item">
-                        <img src="assets/icons/benefits/benefit-service.svg" alt="Service">
+                        <img src="../assets/icons/benefits/benefit-service.svg" alt="Service">
                         <p>Dolor eu varius. Morbi fermentum velit nisl.</p>
                     </div>
                     <div class="benefit-item">
-                        <img src="assets/icons/benefits/benefit-coins.svg" alt="Coins">
+                        <img src="../assets/icons/benefits/benefit-coins.svg" alt="Coins">
                         <p>Malesuada fames ac ante ipsum primis in faucibus.</p>
                     </div>
                     <div class="benefit-item">
-                        <img src="assets/icons/benefits/benefit-cap.svg" alt="Cap">
+                        <img src="../assets/icons/benefits/benefit-cap.svg" alt="Cap">
                         <p>Nisl sodales eget donec quis. volutpat orci.</p>
                     </div>
                 </div>
@@ -140,25 +211,25 @@
                         <ul class="footer__contacts-list">
                             <li>
                                 <span class="footer__contact-icon">
-                                    <img src="assets/icons/contact/phone.svg" alt="Phone">
+                                    <img src="../assets/icons/contact/phone.svg" alt="Phone">
                                 </span>
                                 <span>Phone: (+63) 236 6322</span>
                             </li>
                             <li>
                                 <span class="footer__contact-icon">
-                                    <img src="assets/icons/contact/email.svg" alt="Email">
+                                    <img src="../assets/icons/contact/email.svg" alt="Email">
                                 </span>
                                 <span>public@news.com</span>
                             </li>
                             <li>
                                 <span class="footer__contact-icon">
-                                    <img src="assets/icons/contact/clock.svg" alt="Clock">
+                                    <img src="../assets/icons/contact/clock.svg" alt="Clock">
                                 </span>
                                 <span>Mon - Fri: 10am - 6pm<br>Sat - Sun: 10am - 6pm</span>
                             </li>
                             <li>
                                 <span class="footer__contact-icon">
-                                    <img src="assets/icons/contact/location.svg" alt="Location">
+                                    <img src="../assets/icons/contact/location.svg" alt="Location">
                                 </span>
                                 <span>639 Jade Valley, Washington Dc</span>
                             </li>
@@ -173,7 +244,7 @@
         </div>
     </footer>
 
-    <script src="src/js/main.js"></script>
+    <script type="module" src="../js/about.js"></script>
 </body>
 
 </html>

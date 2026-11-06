@@ -2,15 +2,18 @@
 @use '../abstracts/mixins' as *;
 
 
-main {
-    @include flex-center(column, center, flex-start);
-    gap: 119px;
+.main {
+    &--home {
+        @include flex-center(column, center, flex-start);
+        gap: 119px;
+    }
 }
+
 
 // --- Hero Section ---
 .hero {
     background-color: $color-bg-light;
-    padding: 116px 213px 120px 200px;
+    padding: 116px 0 120px 0;
 
     &__container {
         @include flex-center(row, space-between, center);
@@ -51,7 +54,6 @@ main {
 
 // --- Promo Section (Discount & Author) ---
 .promo {
-    padding: 0 204px 0 200px;
     margin-top: -238px;
 
 
@@ -161,7 +163,6 @@ main {
 .suitcases,
 .products-section,
 .testimonials-section {
-    padding: 0 200px;
     gap: 60px;
 
     &__container {
@@ -202,6 +203,7 @@ main {
         }
     }
 }
+
 .testimonials-section {
     .testimonials-section__grid {
         grid-template-columns: repeat(3, 1fr);
@@ -289,7 +291,7 @@ main {
     height: 336px;
     gap: 25px;
     padding: 0 42.8px 0 39.2px;
-   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
     transition: transform 0.3s ease;
 
     &:hover {
@@ -316,9 +318,9 @@ main {
     }
 
     &__author {
-          font-size: $font-size-medium;
+        font-size: $font-size-medium;
         font-weight: $font-weight-bold;
-        color: $color-primary; 
+        color: $color-primary;
     }
 }
 
@@ -331,112 +333,5 @@ main {
     .testimonial-card {
         width: 100%;
         max-width: 500px;
-    }
-}
-
-// --- offer-banner ---
-.offer-banner {
-    position: relative;
-    padding: 0 200px;
-    width: 100%;
-    height: 407px;
-    background-color: $color-white;
-    overflow: hidden;
-    margin: 0;
-
-    &__container {
-        @include flex-center(row, center, center);
-        position: relative;
-        width: 100%;
-        height: 100%;
-        z-index: 2;
-    }
-
-    &__bg {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        display: block;
-        object-fit: cover;
-        object-position: center;
-        z-index: 1;
-    }
-
-    &__overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.5);
-        z-index: 2;
-    }
-
-    &__content {
-        @include flex-center(row, center, center);
-        width: 100%;
-        height: 100%;
-        padding: 29px 105px 0 105px;
-        position: relative;
-        z-index: 3;
-        gap: 174px;
-    }
-
-    &__col {
-        flex: 1;
-        height: 100%;
-
-        &--left {
-            height: 100%;
-            @include flex-center(column, flex-start, flex-start);
-            gap: 10px;
-        }
-
-        &--right {
-            @include flex-center(column, flex-start, flex-start);
-            gap: 30px;
-        }
-    }
-
-    &__discount {
-        font-size: $font-size-title-xxl;
-        font-weight: $font-weight-bold;
-        color: $color-white;
-        line-height: 1;
-    }
-
-    &__subtitle {
-        font-size: $font-size-xxl;
-        font-weight: $font-weight-regular;
-        color: $color-white;
-    }
-
-    &__title {
-        font-size: $font-size-title-lg;
-        font-weight: $font-weight-bold;
-        color: $color-white;
-    }
-
-    &__text {
-        font-size: $font-size-medium;
-        font-weight: $font-weight-regular;
-        color: $color-white;
-    }
-}
-
-@media (max-width: 768px) {
-    .offer-banner__container {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .offer-banner__col--right {
-        align-items: center;
-    }
-
-    .offer-banner__discount {
-        font-size: 80px;
     }
 }

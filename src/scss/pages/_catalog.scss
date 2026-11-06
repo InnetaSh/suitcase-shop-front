@@ -1,9 +1,11 @@
 @use '../abstracts/variables' as *;
 @use '../abstracts/mixins' as *;
 
-main {
-    width: 100%;
-    display: block;
+.main {
+    &--catalog {
+        width: 100%;
+        display: block;
+    }
 }
 
 %grid-layout {
