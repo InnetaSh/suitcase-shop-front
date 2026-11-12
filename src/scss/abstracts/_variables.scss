@@ -1,6 +1,7 @@
-$color-black: #000000;        
+$color-black: #000000;
 $color-white: #FFFFFF;
 $color-primary: #B92770;
+$color-hover: #B92770;
 $color-text-dark: #504E4A;
 $color-text-muted: #727174;
 $color-bg-light: #E7E8E9;
@@ -10,9 +11,9 @@ $color-overlay-dark: rgba(0, 0, 0, 0.35);
 
 $font-family-main: 'Montserrat', sans-serif;
 $font-family-alt: 'Helvetica Neue', sans-serif;
- $font-family-secondary: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+$font-family-secondary: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
 
- $font-size-xxss: 9px;
+$font-size-xxss: 9px;
 $font-size-xss: 11px;
 $font-size-xs: 12px;
 $font-size-sm: 14px;
@@ -24,12 +25,12 @@ $font-size-lg: 18px;
 $font-size-xl: 19px;
 $font-size-xxl: 20px;
 $font-size-xxxl: 22px;
-$font-size-title-sm:23px;
-$font-size-title-s:25px;
+$font-size-title-sm: 23px;
+$font-size-title-s: 25px;
 $font-size-title: 30px;
 $font-size-title-lg: 40px;
 $font-size-title-xl: 50px;
-$font-size-title-xl-xxl:100px;
+$font-size-title-xl-xxl: 100px;
 $font-size-title-xxl: 140px;
 $font-size-title-xxxl: 183px;
 $font-size-title-xxxxl: 223px;

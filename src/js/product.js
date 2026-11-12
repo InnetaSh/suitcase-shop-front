@@ -1,34 +1,43 @@
-import { getProductDetails } from '../assets/productDetailsData.js';
 import { reviewsData } from '../assets/reviewsData.js';
 import { usersData } from '../assets/usersData.js';
+import { updateCartCounter, initCartButtonHandler } from './cartManager.js';
+import { initCustomSelect } from './selectManager.js';
 
 document.addEventListener('DOMContentLoaded', initProductPage);
 
 async function initProductPage() {
+    updateCartCounter();
+    initCartButtonHandler();
+
     const urlParams = new URLSearchParams(window.location.search);
     const currentId = urlParams.get('id') || 'SU006';
 
     try {
-        const response = await fetch('../assets/data.json');
-        const { data } = await response.json();
+        const [responseProducts, responseFilters] = await Promise.all([
+            fetch('/assets/data.json'),
+            fetch('/assets/filters.json')
+        ]);
 
-        const baseProduct = data.find(item => item.id === currentId) || data[0];
-        const fullProduct = getProductDetails(baseProduct);
+        const { data } = await responseProducts.json();
+        const filtersData = await responseFilters.json();
 
-        renderProductUI(fullProduct);
+        const product = data.find(item => item.id === currentId) || data[0];
+
+        renderProductUI(product, filtersData);
+
         initQuantityControls();
         initTabs();
-        initAddToCart(fullProduct);
+        initAddToCart(product);
         await GetLikesProducts();
-        initReviewToCart(fullProduct);
+        initReviewToCart(product);
         initStarRating();
 
     } catch (error) {
-        console.error('Error loading product details:', error);
+        console.error('Error loading product details or filters:', error);
     }
 }
 
-function renderProductUI(product) {
+function renderProductUI(product, filtersData) {
     const titleEl = document.getElementById('product-title');
     const priceEl = document.getElementById('product-price');
     if (titleEl) titleEl.textContent = product.name;
@@ -37,20 +46,14 @@ function renderProductUI(product) {
     const mainImgEl = document.getElementById('product-main-img');
     const thumbsContainer = document.getElementById('product-thumbnails');
 
-    if (mainImgEl && product.thumbnails.length > 0) {
-        mainImgEl.src = product.mainImg;
+    const imageUrl = product.imageUrl ? `../../${product.imageUrl}` : '';
+
+    if (mainImgEl && imageUrl) {
+        mainImgEl.src = imageUrl;
         mainImgEl.alt = product.name;
     }
 
     if (thumbsContainer) {
-        thumbsContainer.innerHTML = product.thumbnails
-            .map((src, index) => `
-        <button type="button" class="product-details__thumb ${index === 0 ? 'active' : ''}" data-src="${src}">
-          <img src="${src}" alt="Thumbnail ${index + 1}">
-        </button>
-      `)
-            .join('');
-
         const thumbButtons = thumbsContainer.querySelectorAll('.product-details__thumb');
         thumbButtons.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -81,85 +84,19 @@ function renderProductUI(product) {
     }
 
     if (reviewsCountEl) {
-        reviewsCountEl.textContent = `(${product.reviewsCount} Clients Review)`;
+        reviewsCountEl.textContent = `(${product.reviewsCount || 0} Clients Review)`;
     }
 
-    const descContainer = document.getElementById('product-description');
-    if (descContainer) {
-        descContainer.innerHTML = `
-      <p>${product.description}</p>
-      <p>${product.subDescription}</p>
-    `;
-    }
-
-    initCustomSelect('select-size', product.sizes, 'Choose Size');
-    initCustomSelect('select-color', product.colors, 'Choose Color');
-    initCustomSelect('select-category', product.categories, 'Choose Category');
+    initCustomSelect('select-size', filtersData.size, 'Choose Size');
+    initCustomSelect('select-color', filtersData.color, 'Choose Color');
+    initCustomSelect('select-category', filtersData.category, 'Choose Category');
 
     const tabDetailsEl = document.getElementById('tab-details');
     const tabShippingEl = document.getElementById('tab-shipping');
 
-    if (tabDetailsEl) tabDetailsEl.innerHTML = product.tabs.details;
-    if (tabShippingEl) tabShippingEl.innerHTML = product.tabs.shipping;
+    if (tabDetailsEl) tabDetailsEl.innerHTML = product.description || '<p>Default product description goes here.</p>';
+    if (tabShippingEl) tabShippingEl.innerHTML = '<p>Standard shipping details and return policy go here.</p>';
 }
-
-function initCustomSelect(containerId, options, defaultText = 'Choose option') {
-    const dropdownList = document.getElementById(containerId);
-    if (!dropdownList) return;
-
-    const customSelectWrapper = dropdownList.closest('.form__sorting');
-    if (!customSelectWrapper) return;
-
-    const currentBlock = customSelectWrapper.querySelector('.form__sorting-current');
-    const valueSpan = customSelectWrapper.querySelector('.form__sorting-value');
-
-
-    valueSpan.textContent = defaultText;
-    valueSpan.setAttribute('data-value', '');
-
-    // Заполняем список опциями из массива продукта
-    if (options && options.length > 0) {
-        dropdownList.innerHTML = options
-            .map(opt => `<li class="form__sorting-item" data-value="${opt}">${opt}</li>`)
-            .join('');
-    } else {
-        dropdownList.innerHTML = `<li class="form__sorting-item" data-value="" style="pointer-events: none; color: #888;">No options available</li>`;
-    }
-
-    const items = dropdownList.querySelectorAll('.form__sorting-item');
-
-    // Открытие/закрытие по клику на плашку-шапку
-    currentBlock.addEventListener('click', (e) => {
-        e.stopPropagation();
-        
-        document.querySelectorAll('.form__sorting').forEach(el => {
-            if (el !== customSelectWrapper) el.classList.remove('is-open');
-        });
-
-        customSelectWrapper.classList.toggle('is-open');
-    });
-
-    items.forEach(item => {
-        item.addEventListener('click', () => {
-            const text = item.textContent;
-            const value = item.dataset.value;
-
-            if (!value) return;
-
-            valueSpan.textContent = text;
-            valueSpan.setAttribute('data-value', value);
-
-            customSelectWrapper.classList.remove('is-open');
-        });
-    });
-}
-
-
-document.addEventListener('click', () => {
-    document.querySelectorAll('.form__sorting').forEach(el => {
-        el.classList.remove('is-open');
-    });
-});
 
 function initQuantityControls() {
     const qtyInput = document.getElementById('qty-input');
@@ -217,7 +154,7 @@ function initAddToCart(product) {
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
-        const sizeSpan = document.querySelector('#select-size').closest('.form__sorting').querySelector('.form__sorting-value');
+        const sizeSpan = document.querySelector('#select-size')?.closest('.form__sorting')?.querySelector('.form__sorting-value');
         const colorSpan = document.querySelector('#select-color').closest('.form__sorting').querySelector('.form__sorting-value');
         const categorySpan = document.querySelector('#select-category').closest('.form__sorting').querySelector('.form__sorting-value');
 
@@ -225,6 +162,13 @@ function initAddToCart(product) {
         const color = colorSpan?.getAttribute('data-value') || '';
         const category = categorySpan?.getAttribute('data-value') || '';
         const qty = parseInt(document.getElementById('qty-input')?.value, 10) || 1;
+
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        if (!cart.includes(product.id)) {
+            cart.push(product.id);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCounter();
+        }
 
         console.log('Added to cart:', {
             id: product.id,
@@ -236,11 +180,7 @@ function initAddToCart(product) {
             quantity: qty
         });
 
-        const cartCountEl = document.querySelector('.cart-count');
-        if (cartCountEl) {
-            const currentCount = parseInt(cartCountEl.textContent, 10) || 0;
-            cartCountEl.textContent = currentCount + qty;
-        }
+        alert('Product successfully added to cart!');
     });
 }
 
@@ -319,43 +259,42 @@ async function GetLikesProducts() {
 
             return `
                 <article class="product-card" data-id="${item.id}">
-                    <a href="product.html?id=${item.id}" class="product-card__title">
+                    <a href="product.html?id=${item.id}" class="product-card__link-wrapper">
                         <div class="product-card__bg">
                         ${isSale}
                         <img src="${fixedImageUrl}" alt="${item.name}" class="product-card__image">
                         </div>
-                        <div class="product-card__content">
-                        <h3 class="product-card__title">${item.name}</h3>
+                    </a>
+                    <div class="product-card__content">
+                        <a href="product.html?id=${item.id}" class="product-card__title">${item.name}</a>
                         <p class="product-card__price">$${item.price}</p>
                         <div class="product-card__actions">
-                            <button class="btn btn__primary btn--sm">${buttonText}</button>
+                            <button class="btn btn__primary btn__primary--sm btn__primary--hight-s">${buttonText}</button>
                         </div>
-                        </div>
-                    </a>
+                    </div>
                 </article>
             `;
         }
 
-        function renderProductsBlock(blockName, containerId) {
+        function renderRandomProducts(containerId, count = 4) {
             const container = document.getElementById(containerId);
             if (!container) return;
 
-            const filteredItems = products.filter(item =>
-                item.blocks && item.blocks.includes(blockName)
-            );
+            const randomItems = [...products]
+                .sort(() => Math.random() - 0.5)
+                .slice(0, count);
 
-            container.innerHTML = filteredItems
+            container.innerHTML = randomItems
                 .map(item => createProductCard(item))
                 .join('');
         }
 
-        renderProductsBlock('You May Also Like', 'likes-section-grid');
+        renderRandomProducts('likes-section-grid', 4);
 
     } catch (error) {
         console.error('Error loading data.json:', error);
     }
 }
-
 function initStarRating() {
     const starRatings = document.querySelectorAll('.star-rating');
 

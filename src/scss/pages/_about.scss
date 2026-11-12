@@ -84,7 +84,7 @@
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .promo-section {
         padding: 40px 0;
 
@@ -108,12 +108,8 @@
             max-width: none;
             height: auto;
             min-height: 0;
-            aspect-ratio: 16 / 9;
         }
 
-        &__title {
-            font-size: 1.75rem;
-        }
     }
 }
 

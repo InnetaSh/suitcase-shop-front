@@ -85,6 +85,7 @@
         font-weight: $font-weight-bold;
         color: $color-black;
         margin-bottom: 23px;
+                @include flex-center(row, center, center);
 
         @media (max-width: 768px) {
             margin-bottom: 5px;

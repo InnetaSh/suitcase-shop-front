@@ -37,40 +37,51 @@
         margin-top: 40px;
         gap: 30px;
 
-        @media (max-width: 768px) {
+        @media (width < 768px) {
             flex-direction: column;
         }
     }
 
     &__actions {
-        display: flex;
+        @include flex-center(row, flex-start, flex-start);
         gap: 16px;
         flex-wrap: wrap;
+
+        @media (max-width: 1024px) {
+            width: 100%;
+            flex-direction: column;
+        } 
+        @media (width < 768px) {
+            width: 100%;
+            @include flex-center(column, center, center);
+        }
     }
 }
-   .cart__summary {
-        background-color: $color-bg-dark;
-        color: $color-white;
-        padding: 42px;
-        width: 571px;
-        height: 320;
-        box-sizing: border-box;
 
-        @media (max-width: 768px) {
-            width: 100%;
-        }}
+.cart__summary {
+    background-color: $color-bg-dark;
+    color: $color-white;
+    padding: 42px;
+    width: 571px;
+    height: 320;
+    box-sizing: border-box;
 
-       .card__summary--contain {
-            @include flex-center(column, flex-start, flex-start);
-            width: 100%;
-        }
+    @media (width1< 768px) {
+        width: 100%;
+    }
+}
 
-        .card__summary--row {
-            @include flex-center(row, space-between, flex-start);
-            width: 100%;
-            margin-bottom: 15px;
-        }
-    
+.card__summary--contain {
+    @include flex-center(column, flex-start, flex-start);
+    width: 100%;
+}
+
+.card__summary--row {
+    @include flex-center(row, space-between, flex-start);
+    width: 100%;
+    margin-bottom: 15px;
+}
+
 
 
 
@@ -115,24 +126,6 @@
             }
         }
 
-        // &--body {
-        //     border-bottom: 2px solid $color-primary;
-        //     padding-top: 15px;
-        //     padding-bottom: 15px;
-
-        //     @media (max-width: 768px) {
-        //         display: flex;
-        //         flex-direction: column;
-        //         gap: 16px;
-        //         background-color: $color-white;
-        //         border: 2px solid $color-border-light;
-        //         border-radius: 8px;
-        //         padding: 20px;
-        //         margin-bottom: 16px;
-        //     }
-        // }
-
-
         &__underline {
             position: relative;
 
@@ -149,10 +142,7 @@
     }
 
     &__col {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
+        @include flex-center(row, center, center);
         font-size: $font-size-base;
         font-weight: $font-weight-bold;
         color: $color-black;
@@ -179,20 +169,10 @@
             padding: 10px 0;
 
             img {
-                width: 116px;
-                height: 116px;
+                width: 90px;
+                height: 90px;
             }
 
-            // @media (max-width: 768px) {
-            //     justify-content: center;
-            //     border-bottom: none;
-            //     padding-bottom: 10px;
-
-            //     img {
-            //         width: 100px;
-            //         height: 100px;
-            //     }
-            // }
 
             @media (max-width: 768px) {
                 position: absolute;
@@ -201,6 +181,9 @@
                 width: auto;
                 padding: 0;
                 border-bottom: none;
+                @include flex-center(column, center, center);
+                width: 90px;
+                height: 100%;
 
                 &::before {
                     content: none;
@@ -224,7 +207,7 @@
                 text-align: center;
                 justify-content: center;
 
-                padding-left: 125px;
+
             }
         }
 
@@ -235,8 +218,6 @@
             font-weight: $font-weight-bold;
 
             @media (max-width: 768px) {
-                padding-left: 125px;
-
                 &::before {
                     content: "Price:";
                     color: $color-text-muted;
@@ -245,11 +226,10 @@
             }
         }
 
-        &:nth-child(4) {
+        &--quantity {
             grid-column: 4;
 
             @media (max-width: 768px) {
-                padding-left: 125px;
 
                 &::before {
                     content: "Quantity:";
@@ -266,7 +246,6 @@
             font-weight: $font-weight-bold;
 
             @media (max-width: 768px) {
-                padding-left: 125px;
 
                 &::before {
                     content: "Total:";
@@ -275,6 +254,15 @@
 
 
                 }
+            }
+        }
+
+        &--title,
+        &--price,
+        &--quantity,
+        &--total {
+            @media (max-width: 768px) {
+                padding-left: 90px;
             }
         }
 

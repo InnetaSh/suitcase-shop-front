@@ -47,7 +47,7 @@
 
         <nav class="header__nav">
             <div class="header__mobile-extras">
-                <a href="#" class="header__mobile-account">
+                <a href="#" class="header__mobile-account auth-modal-open">
                     <img src="/assets/icons/ui/user.svg" alt="User">
                     <span>My Account</span>
                 </a>
@@ -59,7 +59,7 @@
             </div>
             <div class="container">
                 <ul class="header__menu">
-                    <li><a href="/index.html" class="active">Home</a></li>
+                    <li><a href="/index.html">Home</a></li>
                     <li>
                         <a href="/html/catalog.html" class="catalog-link">
                             Catalog
@@ -129,7 +129,24 @@
                         <div class="product-details__main-image">
                             <img id="product-main-img" src="" alt="Product Preview">
                         </div>
-                        <div class="product-details__thumbnails" id="product-thumbnails"></div>
+                        <div class="product-details__thumbnails" id="product-thumbnails">
+                            <button type="button" class="product-details__thumb ${index === 0 ? 'active' : ''}"
+                                data-src="/assets/images/productsDetails/SU006_1.jpg">
+                                <img src="/assets/images/productsDetails/SU006_1.jpg" alt="Thumbnail 1">
+                            </button>
+                            <button type="button" class="product-details__thumb ${index === 0 ? 'active' : ''}"
+                                data-src="/assets/images/productsDetails/SU006_2.jpg">
+                                <img src=" /assets/images/productsDetails/SU006_2.jpg" alt="Thumbnail 2">
+                            </button>
+                            <button type="button" class="product-details__thumb ${index === 0 ? 'active' : ''}"
+                                data-src="/assets/images/productsDetails/SU006_3.jpg">
+                                <img src="/assets/images/productsDetails/SU006_3.jpg" alt="Thumbnail 3">
+                            </button>
+                            <button type="button" class="product-details__thumb ${index === 0 ? 'active' : ''}"
+                                data-src="/assets/images/productsDetails/SU006_4.jpg">
+                                <img src="/assets/images/productsDetails/SU006_4.jpg" alt="Thumbnail 4">
+                            </button>
+                        </div>
                     </div>
 
                     <div class="product-details__info">
@@ -145,7 +162,19 @@
                                 <div class="product-details__price" id="product-price"></div>
                             </div>
 
-                            <div class="product-details__description" id="product-description"></div>
+                            <div class="product-details__description">
+                                <p>The new Global Explorer Max Comfort Suitcase Pro is a bold reimagining of
+                                    travel essentials, designed to elevate every journey. Made with at least 30%
+                                    recycled materials, its lightweight yet impact-resistant shell combines eco-
+                                    conscious innovation with rugged durability.
+                                </p>
+                                <p>
+                                    The ergonomic handle and GlideMotion spinner wheels ensure effortless
+                                    mobility while making a statement in sleek design. Inside, the modular
+                                    compartments and adjustable straps keep your belongings secure and
+                                    neatly organized, no matter the destination.
+                                </p>
+                            </div>
                         </div>
                         <form class="product-details__form" id="product-form">
 
@@ -190,7 +219,7 @@
                                 </div>
                             </div>
 
-                           
+
                             <div class="product-details__bottom">
 
                                 <div class="product-details__actions">
@@ -369,7 +398,7 @@
                 <div class="footer__grid">
                     <div class="footer__col  footer__col--links">
                         <div class="footer__links-section">
-                            <h3 class="footer__title">About Us</h3>
+                            <a href="/html/about.html" class="footer__title footer__title--link">About Us</a>
                             <ul class="footer__list">
                                 <li><a href="#">Organisation</a></li>
                                 <li><a href="#">Partners</a></li>
@@ -396,7 +425,7 @@
                     </div>
 
                     <div class="footer__col footer__col--contact">
-                        <h3 class="footer__title">Contact Us</h3>
+                        <a href="/html/contact.html" class="footer__title footer__title--link">Contact Us</a>
                         <p class="footer__text">Bendum dolor eu varius. Morbi fermentum velitsodales egetonec. volutpat
                             orci. Sed ipsum felis, tristique egestas et, convallis ac velitnascunsequat nec luctus.</p>
                     </div>
@@ -441,7 +470,7 @@
                                 <span class="footer__contact-icon">
                                     <img src="/assets/icons/contact/location.svg" alt="Location">
                                 </span>
-                                <span>639 Jade Valley, Washington Dc</span>
+                                <span>639 Jade Valley,<br> Washington Dc</span>
                             </li>
                         </ul>
                     </div>
