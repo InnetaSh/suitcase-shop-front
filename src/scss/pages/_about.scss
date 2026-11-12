@@ -7,9 +7,22 @@
         @include flex-center(column, center, flex-start);
         gap: 130px;
         margin-bottom: 123px;
+
+         @media (max-width: 1440px) {
+            gap: 80px;
+        }
+
+        @media (max-width: 1024px) {
+            gap: 50px;
+        }
+
+        @media (max-width: 768px) {
+            gap: 30px;
+        }
     }
 }
-.mb-36{
+
+.mb-36 {
     margin-bottom: 36px;
 }
 
@@ -17,7 +30,7 @@
     background-color: $color-white;
 
     &__container {
-         @include flex-center(row, center, center);
+        @include flex-center(row, center, center);
         align-items: stretch;
         width: 100%;
         box-sizing: border-box;
@@ -25,7 +38,7 @@
     }
 
     &__content {
-         @include flex-center(column, center, flex-start);
+        @include flex-center(column, center, flex-start);
         flex: 1;
         min-width: 0;
     }
@@ -82,7 +95,7 @@
 
         &__content {
             width: 100%;
-             @include flex-center(column, center, center);
+            @include flex-center(column, center, center);
         }
 
         &__media {
@@ -104,7 +117,7 @@
     }
 }
 
- .team-card{
+.team-card {
     @include flex-center(column, flex-start, flex-start);
     position: relative;
     width: 100%;
@@ -112,7 +125,7 @@
     color: $color-white;
     gap: 27px;
 
- 
+
     &__image {
         width: 100%;
         height: 340px;
@@ -127,7 +140,7 @@
     }
 
     &__title {
-       text-align: center;
+        text-align: center;
         font-size: $font-size-xxxl;
         font-weight: $font-weight-bold;
         color: $color-black;

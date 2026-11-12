@@ -5,8 +5,20 @@
 .main {
     &--contact {
         @include flex-center(column, flex-start, center);
-          gap: 130px;
+        gap: 130px;
         margin-bottom: 123px;
+
+        @media (max-width: 1440px) {
+            gap: 80px;
+        }
+
+        @media (max-width: 1024px) {
+            gap: 50px;
+        }
+
+        @media (max-width: 768px) {
+            gap: 30px;
+        }
     }
 }
 
@@ -19,12 +31,22 @@
         width: 100%;
         box-sizing: border-box;
         gap: 40px;
+
+        @media (max-width: 768px) {
+            @include flex-center(column, flex-start, flex-start);
+            gap: 20px;
+        }
     }
 
     &__content {
         @include flex-center(column, flex-start, flex-start);
         flex: 1;
         min-width: 0;
+
+        @media (max-width: 768px) {
+            flex-direction: column;
+            gap: 10px;
+        }
     }
 
     &__media {
@@ -32,6 +54,11 @@
         min-width: 0;
         display: flex;
         align-items: stretch;
+
+        @media (max-width: 768px) {
+            width: 100%;
+            order: -1;
+        }
     }
 
     &__image {
@@ -40,13 +67,19 @@
         height: 100% !important;
         min-height: 700px;
         object-fit: cover;
+
+        @media (max-width: 768px) {
+            width: 100%;
+            max-width: none;
+            height: auto;
+            min-height: 0;
+        }
     }
 
     &__header {
         @include flex-center(column, flex-start, flex-start);
         gap: 34px;
         margin-bottom: 36px;
-        /* Отступ от шапки до формы */
     }
 
     &__title {
@@ -68,40 +101,7 @@
     width: 100%;
     gap: 36px;
 
-    .form__field {
-        @include flex-center(column, flex-start, flex-start);
-        width: 100%;
-        gap: 8px;
-    }
-}
-
-/* Адаптивность в точном соответствии с проверенным шаблоном */
-@media (max-width: 900px) {
-    .feedback-section {
-        padding: 40px 0;
-
-        &__container {
-            flex-direction: column;
-            gap: 30px;
-        }
-
-        &__content {
-            width: 100%;
-            @include flex-center(column, center, center);
-        }
-
-        &__media {
-            width: 100%;
-            order: -1;
-            /* Картинка уходит наверх на мобилках, если нужно */
-        }
-
-        &__image {
-            width: 100%;
-            max-width: none;
-            height: auto;
-            min-height: 0;
-            aspect-ratio: 16 / 9;
-        }
+    @media (max-width: 768px) {
+        gap: 20px;
     }
 }

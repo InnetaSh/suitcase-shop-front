@@ -8,7 +8,7 @@ async function initAboutPage() {
     try {
 
         renderFeatures(aboutFeaturesData, 'about-features-grid');
-     renderTeamCards(teamData, 'aboutTeam-section-grid');
+        renderTeamCards(teamData, 'aboutTeam-section-grid');
 
 
     } catch (error) {
@@ -29,8 +29,10 @@ function renderFeatures(data, containerId) {
                   <div class="feature-card__icon-wrap">
                     <img class="feature-card__icon" src="${imageUrl}" alt="${item.title}">
                   </div>
-                  <h3 class="feature-card__title">${item.title}</h3>
-                  <p class="feature-card__text">${item.text}</p>
+                   <div class="feature-card__info">
+                    <h3 class="feature-card__title">${item.title}</h3>
+                    <p class="feature-card__text">${item.text}</p>
+                  </div>
                 </div>
             `;
         })

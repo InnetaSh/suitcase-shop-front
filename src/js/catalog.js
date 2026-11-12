@@ -1,12 +1,16 @@
 import { bestSetsData } from '../../assets/bestSetsData.js';
 
 let allProducts = [];
+let currentProducts = [];
 let currentPage = 1;
 const itemsPerPage = 12;
 
 document.addEventListener('DOMContentLoaded', async () => {
+  
   await initCatalog();
+
   initSidebar();
+  initCustomSelect();
 });
 
 async function initCatalog() {
@@ -16,7 +20,9 @@ async function initCatalog() {
   try {
     const response = await fetch('../../assets/data.json');
     const dataJson = await response.json();
+
     allProducts = dataJson.data;
+    currentProducts = [...allProducts];
 
     renderCatalogPage();
     renderPagination();
@@ -32,13 +38,13 @@ function renderCatalogPage() {
 
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const paginatedProducts = allProducts.slice(startIndex, endIndex);
+  const paginatedProducts = currentProducts.slice(startIndex, endIndex);
 
   catalogGrid.innerHTML = paginatedProducts
     .map(item => createProductCard(item))
     .join('');
 
-  updateResultsInfo(startIndex, paginatedProducts.length, allProducts.length);
+  updateResultsInfo(startIndex, paginatedProducts.length, currentProducts.length);
 }
 
 function createProductCard(item) {
@@ -83,7 +89,7 @@ function renderPagination() {
   const paginationContainer = document.querySelector('.pagination');
   if (!paginationContainer) return;
 
-  const totalPages = Math.ceil(allProducts.length / itemsPerPage);
+  const totalPages = Math.ceil(currentProducts.length / itemsPerPage);
 
   if (totalPages <= 1) {
     paginationContainer.style.display = 'none';
@@ -92,12 +98,12 @@ function renderPagination() {
 
   paginationContainer.style.display = '';
 
-  const backBtn = paginationContainer.querySelector('.btn__pagination-arrow--back');
-  const nextBtn = paginationContainer.querySelector('.btn__pagination-arrow:not(.btn__pagination-arrow--back)');
+  const backBtn = paginationContainer.querySelector('.btn__secondary--back');
+  const nextBtn = paginationContainer.querySelector('.btn__secondary:not(.btn__secondary--back)');
   const pagesContainer = document.getElementById('pagination-pages') || paginationContainer.querySelector('.pagination__pages');
 
   if (backBtn) {
-    backBtn.classList.toggle('btn__pagination-arrow--disabled', currentPage <= 1);
+    backBtn.classList.toggle('btn__secondary--disabled', currentPage <= 1);
     backBtn.setAttribute('data-page', currentPage - 1);
   }
 
@@ -114,7 +120,7 @@ function renderPagination() {
   }
 
   if (nextBtn) {
-    nextBtn.classList.toggle('btn__pagination-arrow--disabled', currentPage >= totalPages);
+    nextBtn.classList.toggle('btn__secondary--disabled', currentPage >= totalPages);
     nextBtn.setAttribute('data-page', currentPage + 1);
   }
 
@@ -176,4 +182,63 @@ function renderStars(rating) {
   }
 
   return starsHTML;
+}
+
+function initCustomSelect() {
+  const customSelect = document.getElementById('customSelect');
+  if (!customSelect) return;
+
+  const currentBlock = customSelect.querySelector('.form__sorting-current');
+  const valueSpan = customSelect.querySelector('.form__sorting-value');
+  const items = customSelect.querySelectorAll('.form__sorting-item');
+
+  currentBlock.addEventListener('click', (e) => {
+    e.stopPropagation();
+    customSelect.classList.toggle('is-open');
+  });
+
+  document.addEventListener('click', () => {
+    customSelect.classList.remove('is-open');
+  });
+
+  items.forEach(item => {
+    item.addEventListener('click', () => {
+      const text = item.textContent;
+      const value = item.dataset.value;
+
+      valueSpan.textContent = text;
+      valueSpan.dataset.value = value;
+
+      customSelect.classList.remove('is-open');
+
+      applySorting(value);
+    });
+  });
+}
+
+function applySorting(sortValue) {
+  currentProducts = [...allProducts];
+
+  switch (sortValue) {
+    case 'price-low':
+      currentProducts.sort((a, b) => a.price - b.price);
+      break;
+    case 'price-high':
+      currentProducts.sort((a, b) => b.price - a.price);
+      break;
+    case 'popularity':
+      currentProducts.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+      break;
+    case 'rating':
+      currentProducts.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      break;
+    case 'default':
+    default:
+      currentProducts = [...allProducts];
+      break;
+  }
+
+  currentPage = 1;
+  renderCatalogPage();
+  renderPagination();
 }

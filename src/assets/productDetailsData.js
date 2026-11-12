@@ -1,5 +1,6 @@
 export const productsExtraData = {
   "SU006": {
+    mainImg:"../assets/images/productsDetails/SU006_0.jpg",
     thumbnails: [
       "../assets/images/productsDetails/SU006_1.jpg",
       "../assets/images/productsDetails/SU006_2.jpg",
@@ -27,6 +28,7 @@ export function getProductDetails(baseProduct) {
 
   return {
     ...baseProduct,
+     mainImg:"../assets/images/productsDetails/SU006_0.jpg",
     thumbnails: extra?.thumbnails || [
       `../${baseProduct.imageUrl}`,
       "../assets/images/productsDetails/image2.jpg",

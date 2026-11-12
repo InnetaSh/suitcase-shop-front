@@ -3,19 +3,27 @@
 
 .offer-banner {
     position: relative;
-    padding: 0 200px;
     width: 100%;
     height: 407px;
     background-color: $color-white;
-    overflow: hidden;
     margin: 0;
+
+    @media (max-width: 1024px) {
+        height: auto;
+    }
 
     &__container {
         @include flex-center(row, center, center);
         position: relative;
         width: 100%;
-        height: 100%;
+        height: 407px;
+        overflow: hidden;
         z-index: 2;
+        padding: 0 !important;
+
+        @media (max-width: 1024px) {
+            height: auto;
+        }
     }
 
     &__bg {
@@ -30,79 +38,149 @@
         z-index: 1;
     }
 
-    &__overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.5);
-        z-index: 2;
-    }
-
     &__content {
         @include flex-center(row, center, center);
         width: 100%;
         height: 100%;
-        padding: 29px 105px 0 105px;
+        padding: 0 8%;
         position: relative;
         z-index: 3;
-        gap: 174px;
+        gap: 13%;
+
+
+        @media (max-width: 1440px) {
+            padding: 0 60px 0 60px;
+            gap: 90px;
+        }
+
+        @media (max-width: 1440px) {
+            padding: 0 60px 0 60px;
+            gap: 50px;
+        }
+
+        @media (max-width: 768px) {
+            @include flex-center(column, flex-start, center);
+            height: 100%;
+            padding: 0 20px;
+            gap: 10px;
+            text-align: center;
+        }
     }
 
     &__col {
         flex: 1;
         height: 100%;
+        padding: 29px 0 96px 0;
+        @include flex-center(row, flex-end, center);
+
+        @media (max-width: 1440px) {
+            padding: 29px 0 66px 0;
+        }
+
+        @media (max-width: 1024px) {
+            padding: 29px 0 46px 0;
+        }
+
+        @media (max-width: 768px) {
+            padding: 29px 0 26px 0;
+        }
 
         &--left {
             height: 100%;
-            @include flex-center(column, flex-start, flex-start);
-            gap: 10px;
+            @include flex-center(column, space-between, flex-start);
+
+            @media (max-width: 768px) {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 20px;
+            }
         }
 
         &--right {
-            @include flex-center(column, flex-start, flex-start);
+            @include flex-center(column, flex-end, flex-start);
             gap: 30px;
+            height: 100%;
+
+            @media (max-width: 1024px) {
+                gap: 25px;
+                text-align: center;
+                margin-top: auto;
+            }
+
+            @media (max-width: 768px) {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 20px;
+            }
         }
     }
 
     &__discount {
-        font-size: $font-size-title-xxl;
+        font-size: $font-size-title-xxxxl;
         font-weight: $font-weight-bold;
         color: $color-white;
-        line-height: 1;
+        height: 272px;
+        @include flex-center(row, center center);
+
+        @media (max-width: 1440px) {
+            font-size: $font-size-title-xxxl;
+            height: 253px;
+        }
+
+        @media (max-width: 1024px) {
+            height: 213px;
+            font-size: $font-size-title-xxl;
+        }
+
+        @media (max-width: 768px) {
+            height: auto;
+            font-size: $font-size-title-xl-xxl;
+        }
     }
 
     &__subtitle {
         font-size: $font-size-xxl;
         font-weight: $font-weight-regular;
         color: $color-white;
+        margin-top: -10px;
+
+        @media (max-width: 1440px) {
+            font-size: $font-size-xl;
+        }
+
+        @media (max-width: 1024px) {
+            font-size: $font-size-lg;
+        }
     }
 
     &__title {
         font-size: $font-size-title-lg;
         font-weight: $font-weight-bold;
         color: $color-white;
+        line-height: 1;
+        text-align: left;
+
+        @media (max-width: 1440px) {
+            font-size: $font-size-title-s;
+        }
+
+        @media (max-width: 1024px) {
+            font-size: $font-size-xxxl;
+        }
     }
 
     &__text {
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
         color: $color-white;
-    }
-}
+        text-align: left;
 
-@media (max-width: 768px) {
-    .offer-banner__container {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .offer-banner__col--right {
-        align-items: center;
-    }
-
-    .offer-banner__discount {
-        font-size: 80px;
+        @media (max-width: 1024px) {
+            font-size: $font-size-base;
+        }
     }
 }

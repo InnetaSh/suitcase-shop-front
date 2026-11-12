@@ -10,6 +10,10 @@
     overflow: hidden;
     color: $color-white;
     text-align: center;
+
+    &--sm{
+         min-height: 229px;
+    }
 }
 
 .page-banner__bg {

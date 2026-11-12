@@ -3,25 +3,52 @@
 
 .footer {
     margin-top: 60px;
+    @include flex-center(column, flex-start, flex-start);
+    gap: 120px;
+    width: 100%;
 
+    @media (max-width: 1440px) {
+        gap: 90px;
+    }
+
+    @media (max-width: 1024px) {
+        gap: 50px;
+    }
+
+    @media (max-width: 768px) {
+        gap: 30px;
+    }
 
     &__benefits {
+        width: 100%;
         min-height: 192px;
-        height: 100%;
-        background-color: $color-bg-brown;
+        height: auto;
+        background-color: $color-bg-dark;
         background-image: url('../assets/images/benefits/benefits-bg.svg');
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;
         color: $color-white;
-        padding: 37px 223px 40px 200px;
+        padding: 37px 0 40px 0;
         position: relative;
         overflow: hidden;
+
+        &--container {
+            @include flex-center(column, flex-start, flex-start);
+            gap: 37px;
+
+            @media (max-width: 1440px) {
+                gap: 30px;
+            }
+
+            @media (max-width: 1024px) {
+                gap: 20px;
+            }
+        }
 
         &-title {
             font-size: $font-size-xl;
             font-weight: $font-weight-bold;
-            margin-bottom: 32px;
         }
 
         &-grid {
@@ -29,8 +56,18 @@
             grid-template-columns: repeat(4, 1fr);
             gap: 90px;
 
-            @media (max-width: 992px) {
+            @media (max-width: 1440px) {
+                gap: 50px;
+            }
+
+
+            @media (max-width: 1024px) {
                 grid-template-columns: repeat(2, 1fr);
+                gap: 40px;
+            }
+
+            @media (width < 768px) {
+                grid-template-columns: repeat(1, 1fr);
             }
         }
 
@@ -49,22 +86,78 @@
                 line-height: 1.4;
                 color: #E7E8E9;
             }
+
+            @media (max-width: 1440px) {
+                gap: 15px;
+            }
+
+            @media (max-width: 1024px) {
+                gap: 10px;
+
+                img {
+                    width: 50px;
+                    height: 50px;
+                }
+            }
+
+            @media (max-width: 768px) {
+                @include flex-center(row, flex-start, center);
+                gap: 20px;
+            }
         }
     }
 
     &__main {
+        width: 100%;
         background-color: $color-white;
-        padding: 120px 201px 46px 200px;
         color: $color-text-dark;
+
+        &--container {
+            @include flex-center(column, flex-start, center);
+            padding-bottom: 46px;
+            gap: 110px;
+
+
+            @media (max-width: 1440px) {
+                padding-bottom: 36px;
+                gap: 90px;
+            }
+
+            @media (max-width: 1024px) {
+                padding-bottom: 26px;
+                gap: 50px;
+            }
+
+            @media (max-width: 768px) {
+                gap: 30px;
+            }
+        }
+
     }
 
     &__grid {
         display: grid;
-        grid-template-columns: 1fr 373px;
+        grid-template-columns: 1fr minmax(373px, 40%);
         column-gap: 287px;
         row-gap: 40px;
 
-        padding-bottom: 110px;
+
+        @media (max-width: 1440px) {
+            grid-template-columns: 43% 43%;
+            column-gap: 14%;
+            row-gap: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            grid-template-columns: 56% 38%;
+            column-gap: 6%;
+            row-gap: 30px;
+        }
+
+
+        @media (max-width: 768px) {
+            @include flex-center(column, flex-start, flex-start);
+        }
     }
 
     &__col {
@@ -75,6 +168,20 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 30px;
+        }
+
+        @media (max-width: 1400px) {
+              grid-template-columns:  1fr auto auto;
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            gap: 10px;
+        }
+        @media (max-width: 768px) {
+            width: 100%;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
         }
     }
 
@@ -90,6 +197,11 @@
 
         &--spaced {
             margin-top: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            font-size: $font-size-s;
+            row-gap: 40px;
         }
     }
 
@@ -113,10 +225,25 @@
         color: $color-text-dark;
     }
 
-    &__contacts-list {
+    &__contacts-grid {
         display: grid;
         grid-template-columns: 190px 1fr;
-        gap:32px 23px;
+        gap: 32px 23px;
+
+        @media (max-width: 1440px) {
+            grid-template-columns: 190px 1fr;
+            gap: 22px 18px;
+        }
+
+        @media (max-width: 1024px) {
+            @include flex-center(column, flex-start, flex-start);
+
+        }
+            @media (max-width: 768px) {
+                display: grid;
+           grid-template-columns: 190px 1fr;
+            gap: 15px 12px;
+        }
 
         li {
             @include flex-center(row, flex-start, center);
@@ -140,6 +267,42 @@
             max-height: 100%;
             object-fit: contain;
         }
+    }
+
+    .footer__contact-text {
+        width: 100%;
+        @include flex-center(row, flex-start, flex-start);
+        gap: 4px;
+
+
+        @media (max-width: 1440px) {
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        @media (max-width: 1024px) {
+            flex-direction: row;
+            gap: 2px;
+        }
+
+        &-label,
+        &-value {
+            font-weight: $font-weight-regular;
+            font-size: $font-size-lg;
+            font-family: $font-family-alt;
+            color: $color-black;
+
+            @media (max-width: 1024px) {
+                font-size: $font-size-base;
+            }
+        }
+    }
+
+    .footer__contact-schedule {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2px 6px;
+
     }
 
     &__copyright {

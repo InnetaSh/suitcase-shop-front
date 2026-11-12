@@ -20,12 +20,33 @@
       background-color: darken($color-primary, 10%);
     }
 
+    &--xs {
+      width: 90px;
+      font-size: $font-size-xs;
+    }
+
     &--sm {
       width: 156px;
     }
 
     &--xl {
       width: 200px;
+    }
+
+    &--xxl {
+      width: 224px;
+    }
+
+    &--xxxl {
+      width: 100%;
+    }
+
+    &--hight-sm {
+      height: 42px;
+    }
+
+    &--text-sm {
+      font-size: $font-size-base;
     }
   }
 
@@ -105,7 +126,7 @@
       padding: 4px 10px;
       line-height: 1;
 
-      &-plus{
+      &-plus {
         margin-top: 2px;
       }
     }
@@ -127,5 +148,150 @@
       }
     }
 
+  }
+
+  &__quantity {
+    @include flex-center(row, center, center);
+    gap: 20px;
+
+    button {
+      @include flex-center(row, center, center);
+      width: 30px;
+      height: 30px;
+      background: none;
+      border: none;
+      font-size: $font-size-lg;
+      font-weight: $font-weight-bold;
+      cursor: pointer;
+      color: $color-black;
+      transition: color 0.2s;
+
+      &:hover {
+        color: $color-primary;
+      }
+    }
+
+    &--increase {
+      margin-top: 3px;
+    }
+
+    span {
+      min-width: 24px;
+      text-align: center;
+      font-family: $font-family-main;
+      font-size: $font-size-medium;
+      font-weight: $font-weight-bold;
+    }
+  }
+
+  &__close {
+    @include flex-center(row, center, center);
+    width: 25px;
+    height: 25px;
+    font-size: $font-size-title;
+    transition: font-size 0.3s ease;
+
+    &:hover {
+      font-size: $font-size-title-lg;
+    }
+  }
+
+  &--checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: $font-size-xxss;
+    font-weight: $font-weight-regular;
+    color: $color-text-muted;
+    cursor: pointer;
+    user-select: none;
+
+    input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+      height: 0;
+      width: 0;
+    }
+
+
+    .checkbox-custom {
+      width: 14px;
+      height: 14px;
+      min-width: 14px;
+      border: 1px solid $color-text-muted;
+      background-color: $color-white;
+      display: inline-block;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    &:hover {
+      .checkbox-custom {
+        border-color: $color-primary;
+      }
+    }
+
+    input[type="checkbox"]:checked+.checkbox-custom {
+      background-color: $color-primary; // Ваш активный цвет (розовый)
+      border-color: $color-primary;
+
+      &::after {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 1px;
+        width: 4px;
+        height: 8px;
+        border: solid white;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+    }
+  }
+
+  &--checkbox-star {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+
+    input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .checkbox-custom-star {
+      display: inline-block;
+      width: 16px;
+      height: 14px;
+      min-width: 14px;
+      background-image: url("../assets/icons/ui/star-empty--gold.svg");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+      transition: background-image 0.2s ease;
+    }
+
+    &:hover .checkbox-custom-star {
+      background-image: url("../assets/icons/ui/star.svg");
+    }
+
+    input[type="checkbox"]:checked+.checkbox-custom-star {
+      background-image: url("../assets/icons/ui/star.svg");
+    }
+
+    input[type="checkbox"]:focus-visible+.checkbox-custom-star {
+      outline: 2px solid $color-text-muted;
+      outline-offset: 2px;
+    }
+  }
+
+  &__full-width {
+    @media (max-width: 768px) {
+      width: 100%;
+    }
   }
 }

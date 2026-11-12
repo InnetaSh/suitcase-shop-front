@@ -24,8 +24,10 @@ function renderFeatures(data, containerId) {
                   <div class="feature-card__icon-wrap">
                     <img class="feature-card__icon" src="${imageUrl}" alt="${item.title}">
                   </div>
-                  <h3 class="feature-card__title">${item.title}</h3>
-                  <div class="feature-card__text">
+                  <div class="feature-card__info">
+                    <h3 class="feature-card__title">${item.title}</h3>
+                    <div class="feature-card__text">
+                  </div>
                     ${item.lines.map(line => `<p>${line}</p>`).join('')}
                   </div>
                 </div>

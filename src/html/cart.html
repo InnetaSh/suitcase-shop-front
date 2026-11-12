@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Project</title>
+    <link rel="stylesheet" href="../css/main.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="header__container">
+            <div class="header__socials">
+                <a href="#" class="header__social-link" aria-label="Facebook">
+                    <img src="/assets/icons/social/facebook.svg" alt="Facebook icon">
+                </a>
+                <a href="#" class="header__social-link header__social-link--twitter" aria-label="twitter">
+                    <img src="/assets/icons/social/twitter.svg" alt="Twitter icon">
+                </a>
+                <a href="#" class="header__social-link header__social-link--instagram" aria-label="Instagram">
+                    <img src="/assets/icons/social/instagram.svg" alt="Instagram icon">
+                </a>
+            </div>
+
+            <a href="/index.html" class="header__logo">
+                <img src="/assets/icons/logo.svg" alt="BEST SHOP Luggage Logo" class="header__logo-img">
+                <span class="header__logo-text">BEST SHOP</span>
+            </a>
+
+            <div class="header__actions">
+                <a href="#" class="header__action-link header__account-link auth-modal-open" aria-label="Account">
+                    <img src="/assets/icons/ui/user.svg" alt="User account icon">
+                </a>
+                <a href="/html/cart.html" class="header__action-link header__cart-link" aria-label="Cart">
+                    <img src="/assets/icons/ui/shopping-cart.svg" alt="Shopping cart icon">
+                    <span class="cart-count">0</span>
+                </a>
+
+                <button class="header__burger" aria-label="Toggle menu" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+
+        <nav class="header__nav">
+            <div class="header__mobile-extras">
+                <a href="#" class="header__mobile-account">
+                    <img src="/assets/icons/ui/user.svg" alt="User">
+                    <span>My Account</span>
+                </a>
+                <div class="header__mobile-socials">
+                    <a href="#" aria-label="Facebook"><img src="/assets/icons/social/facebook.svg" alt=""></a>
+                    <a href="#" aria-label="Twitter"><img src="/assets/icons/social/twitter.svg" alt=""></a>
+                    <a href="#" aria-label="Instagram"><img src="/assets/icons/social/instagram.svg" alt=""></a>
+                </div>
+            </div>
+            <div class="container">
+                <ul class="header__menu">
+                    <li><a href="/index.html">Home</a></li>
+                    <li>
+                        <a href="/html/catalog.html" class="catalog-link">
+                            Catalog
+                            <img src="/assets/icons/ui/arrow-down.svg" alt="Arrow" class="dropdown-icon">
+                        </a>
+                    </li>
+                    <li><a href="/html/about.html">About Us</a></li>
+                    <li><a href="/html/contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+        </nav>
+        <div class="auth-modal" id="authModal">
+            <div class="auth-modal__overlay"></div>
+            <div class="auth-modal__content">
+                <div type="button" class="auth-modal__close" aria-label="Close modal"></button>
+                    <button type="button" class=" btn btn__close" aria-label="Close modal">
+                        ×
+                    </button>
+                </div>
+
+                <form class="form form__login">
+                    <div class="form__field">
+                        <label for="email" class="form__label--black-sm ">
+                            Email address
+                            <span class="form__input--pink-star">
+                                *
+                            </span></label>
+                        <input type="email" class="form__input form__input--pink" id="email" required>
+                    </div>
+
+                    <div class="form__field">
+                        <label for="password" class="form__label--black-sm ">
+                            Password
+                            <span class="form__input--pink-star">
+                                *
+                            </span></label>
+                        <div class="password-wrapper form__input form__input--pink form__input-with-icon">
+                            <input type="password" id="password" autocomplete="new-password" required>
+                            <button type="button" class="form__btn" aria-label="Account">
+                                <img src="../assets/icons/ui/eye.svg" alt="User account icon">
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form__options">
+                        <label class="btn--checkbox">
+                            <input type="checkbox">
+                            <span class="checkbox-custom"></span>
+                            <span class="remember-text">Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-password">Forgot Your Password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn__primary btn__primary--xxxl">LOG IN</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main class="main main--cart">
+        <section class="page-banner page-banner--sm">
+            <div class="page-banner__bg">
+                <div class="page-banner__overlay"></div>
+                <img src="../assets/images/hero/cart-bunner-bg.jpg" alt="Contact Us" class="page-banner__image">
+
+            </div>
+
+            <div class="page-banner__container container">
+                <div class="page-banner__content">
+                    <h1 class="page-banner__title">My Cart</h1>
+                </div>
+            </div>
+        </section>
+
+
+        <section class="offer-banner">
+            <div class="container offer-banner__container">
+                <img src="../assets/images/promo/banner-bg.jpg" alt="Offer background" class="offer-banner__bg">
+                <div class="offer-banner__overlay"></div>
+
+                <div class="offer-banner__content">
+                    <div class="offer-banner__col offer-banner__col--left">
+                        <h2 class="offer-banner__discount">50%</h2>
+                        <p class="offer-banner__subtitle">Curabitur vulputate arcu odio, ac facilisis diam.</p>
+                    </div>
+
+                    <div class="offer-banner__col offer-banner__col--right">
+                        <h3 class="offer-banner__title">Offer Of The Month</h3>
+                        <p class="offer-banner__text">Curabitur vulputate arcu odio, ac facilisis diam accumsan ut. Ut
+                            imperdiet et leo in vulputate.</p>
+                        <a href="html/catalog.html" class="btn btn__primary btn--xl">Get Offer Today</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+
+        <section class="cart">
+            <div class="container cart__container ">
+                <div class="custom-table">
+                    <div class="custom-table__row custom-table__row--head">
+                        <div class="custom-table__col">Image</div>
+                        <div class="custom-table__col">Product Name</div>
+                        <div class="custom-table__col">Price</div>
+                        <div class="custom-table__col">Quantity</div>
+                        <div class="custom-table__col">Total</div>
+                        <div class="custom-table__col">Delete</div>
+                    </div>
+                    <div id="cart-tbody"></div>
+                </div>
+
+                <div class="cart__footer">
+                    <div class="cart__actions">
+                        <button type="button" class="btn btn__primary btn__primary--xxl btn__primary--text-sm ">CONTINUE
+                            SHOPPING</button>
+                        <button type="button" class="btn btn__primary btn__primary--xxl btn__primary--text-sm "
+                            id="clear-cart-btn">CLEAR SHOPPING CART</button>
+                    </div>
+
+                    <div class="cart__summary">
+                        <div class=" card__summary--contain">
+                            <div class="card__summary--row underline underline__after">
+                                <span>Sub Total</span>
+                                <span id="sub-total">$0</span>
+                            </div>
+                            <div class="card__summary--row underline underline__after">
+                                <span>Shipping</span>
+                                <span id="shipping">$30</span>
+                            </div>
+                            <div class="card__summary--row summary-card__row--total">
+                                <span>Total</span>
+                                <span id="grand-total">$0</span>
+                            </div>
+                        </div>
+                        <button type="button"
+                            class="btn btn__primary btn__primary--xxl btn__primary--hight-sm btn__full-width ">CHECKOUT
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer__benefits ">
+            <div class="container footer__benefits--container">
+                <h2 class="footer__benefits-title">Our Benefits</h2>
+                <div class="footer__benefits-grid">
+                    <div class="benefit-item">
+                        <img src="/assets/icons/benefits/benefit-plane.svg" alt="Plane">
+                        <p>Velit nisl sodales eget donec quis. volutpat orci.</p>
+                    </div>
+                    <div class="benefit-item">
+                        <img src="/assets/icons/benefits/benefit-service.svg" alt="Service">
+                        <p>Dolor eu varius. Morbi fermentum velit nisl.</p>
+                    </div>
+                    <div class="benefit-item">
+                        <img src="/assets/icons/benefits/benefit-coins.svg" alt="Coins">
+                        <p>Malesuada fames ac ante ipsum primis in faucibus.</p>
+                    </div>
+                    <div class="benefit-item">
+                        <img src="/assets/icons/benefits/benefit-cap.svg" alt="Cap">
+                        <p>Nisl sodales eget donec quis. volutpat orci.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer__main">
+            <div class="container footer__main--container">
+                <div class="footer__grid">
+                    <div class="footer__col  footer__col--links">
+                        <div class="footer__links-section">
+                            <h3 class="footer__title">About Us</h3>
+                            <ul class="footer__list">
+                                <li><a href="#">Organisation</a></li>
+                                <li><a href="#">Partners</a></li>
+                                <li><a href="#">Clients</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="footer__links-section">
+                            <h3 class="footer__title">Interesting Links</h3>
+                            <ul class="footer__list">
+                                <li><a href="#">Photo Gallery</a></li>
+                                <li><a href="#">Our Team</a></li>
+                                <li><a href="#">Socials</a></li>
+                            </ul>
+                        </div>
+                        <div class="footer__links-section">
+                            <h3 class="footer__title">Achievements</h3>
+                            <ul class="footer__list">
+                                <li><a href="#">Winning Awards</a></li>
+                                <li><a href="#">Press</a></li>
+                                <li><a href="#">Our Amazing Clients</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="footer__col footer__col--contact">
+                        <h3 class="footer__title">Contact Us</h3>
+                        <p class="footer__text">Bendum dolor eu varius. Morbi fermentum velitsodales egetonec. volutpat
+                            orci. Sed ipsum felis, tristique egestas et, convallis ac velitnascunsequat nec luctus.</p>
+                    </div>
+
+                    <div class="footer__col">
+                        <h3 class="footer__title">Shipping Information</h3>
+                        <p class="footer__text">Nulla eleifend pulvinar purus, molestie euismod odio imperdiet ac. Ut
+                            sit amet erat nec nibh rhoncus varius in non lorem. Donec interdum, lectus in convallis
+                            pulvinar, enim elit porta sapien, vel finibus erat felis sed neque. Etiam aliquet neque
+                            sagittis erat tincidunt aliquam.</p>
+                    </div>
+
+                    <div class="footer__col">
+                        <ul class="footer__contacts-grid">
+                            <li>
+                                <span class="footer__contact-icon">
+                                    <img src="/assets/icons/contact/phone.svg" alt="Phone">
+                                </span>
+                                <span class="footer__contact-text">
+                                    <span class="footer__contact-label">Phone:</span>
+                                    <span class="footer__contact-value">(+63) 236 6322</span>
+                                </span>
+                            </li>
+                            <li>
+                                <span class="footer__contact-icon">
+                                    <img src="/assets/icons/contact/email.svg" alt="Email">
+                                </span>
+                                <span>public@news.com</span>
+                            </li>
+                            <li>
+                                <span class="footer__contact-icon">
+                                    <img src="/assets/icons/contact/clock.svg" alt="Clock">
+                                </span>
+                                <span class="footer__contact-schedule">
+                                    <span class="footer__contact-label">Mon - Fri:</span>
+                                    <span class="footer__contact-value">10am - 6pm</span>
+                                    <span class="footer__contact-label">Sat - Sun:</span>
+                                    <span class="footer__contact-value">10am - 6pm</span>
+                                </span>
+                            </li>
+                            <li>
+                                <span class="footer__contact-icon">
+                                    <img src="/assets/icons/contact/location.svg" alt="Location">
+                                </span>
+                                <span>639 Jade Valley, Washington Dc</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="footer__copyright">
+                    <p>© Copyright 2025</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="../js/cart.js"></script>
+    <script src="../js/header.js" defer></script>
+</body>
+
+</html>

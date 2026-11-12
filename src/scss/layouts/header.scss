@@ -6,22 +6,39 @@
     top: 0;
     z-index: 1000;
     background-color: $color-white;
-    padding: 46px 200.5px 24px 186px;
 
     &__container {
         @include flex-center(row, space-between, center);
-        padding: 0 0 50px 0;
+        padding: 50px 200.5px 46px 186px;
+
+        @media (max-width: 1440px) {
+            padding: 50px 150px 46px 150px;
+        }
+
+        @media (max-width: 1024px) {
+            padding: 50px 100px 46px 100px;
+        }
+
+        @media (max-width: 768px) {
+            padding: 30px 20px;
+        }
     }
 
     &__socials {
         @include flex-center(row, center, center);
         gap: 20px;
+
+        @media (max-width: 1024px) {
+            display: none;
+        }
     }
 
     &__actions {
         @include flex-center(row, center, center);
         gap: 15px;
+
     }
+
 
     &__social-link {
         img {
@@ -57,6 +74,7 @@
         }
     }
 
+
     &__logo {
         @include flex-center(row, center, center);
         gap: 12px;
@@ -71,6 +89,12 @@
             font-weight: $font-weight-bold;
             color: $color-primary;
             letter-spacing: 0.5px;
+        }
+    }
+
+    &__account-link {
+        @media (max-width: 1024px) {
+            display: none;
         }
     }
 
@@ -93,12 +117,80 @@
         }
     }
 
+    &__burger {
+        display: none;
+       
+        width: 24px;
+        height: 18px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        z-index: 1001;
+
+        span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background-color: $color-black;
+            transition: all 0.3s ease;
+        }
+
+        &.is-active {
+            span:nth-child(1) {
+                transform: translateY(8px) rotate(45deg);
+            }
+
+            span:nth-child(2) {
+                opacity: 0;
+            }
+
+            span:nth-child(3) {
+                transform: translateY(-8px) rotate(-45deg);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            @include flex-center(column, space-between, center);
+        }
+    }
+
     &__nav {
         border-top: 1px solid $color-bg-light;
         background-color: $color-white;
+        padding-bottom: 24px;
 
         .container {
             @include flex-center(row, center, center);
+        }
+
+        @media (max-width: 1024px) {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background-color: $color-white;
+            border-top: 1px solid $color-bg-light;
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.08);
+            padding: 30px 84px;
+
+            max-height: 0;
+            overflow: hidden;
+            visibility: hidden;
+            transition: max-height 0.3s ease, visibility 0.3s ease, padding 0.3s ease;
+
+            &.is-open {
+                max-height: 400px;
+                visibility: visible;
+
+            }
+
+            .container {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+                padding: 0;
+            }
         }
     }
 
@@ -107,6 +199,14 @@
         gap: 29px;
         padding: 29px 0 0 0;
 
+        @media (max-width: 1024px) {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 0;
+            width: 100%;
+        }
+
         a {
             @include flex-center(row, center, center);
             font-size: $font-size-lg;
@@ -114,6 +214,10 @@
             color: $color-black;
             transition: color 0.2s ease;
             gap: 4px;
+
+            @media (max-width: 1024px) {
+                font-size: 18px;
+            }
 
             .dropdown-icon {
                 width: 12px;
@@ -125,6 +229,44 @@
             &.active {
                 color: $color-primary;
             }
+        }
+    }
+
+    &__mobile-extras {
+        display: none;
+
+        @media (max-width: 1024px) {
+            @include flex-center(column, flex-start, flex-start);
+            gap: 16px;
+            width: 100%;
+            padding-bottom: 16px;
+            border-bottom: 2px solid $color-bg-light;
+        }
+    }
+
+    &__mobile-account {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        color: $color-black;
+        text-decoration: none;
+
+        img {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
+    &__mobile-socials {
+        display: flex;
+        gap: 16px;
+        padding-top: 4px;
+
+        img {
+            width: 20px;
+            height: 20px;
         }
     }
 }
