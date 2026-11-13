@@ -275,3 +275,15 @@
         }
     }
 }
+
+.catalog-link {
+    img {
+        transition: transform 0.3s ease;
+    }
+
+    &.is-active {
+        img {
+            transform: rotate(180deg);
+        }
+    }
+}

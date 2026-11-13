@@ -154,21 +154,50 @@ function initAddToCart(product) {
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
-        const sizeSpan = document.querySelector('#select-size')?.closest('.form__sorting')?.querySelector('.form__sorting-value');
-        const colorSpan = document.querySelector('#select-color').closest('.form__sorting').querySelector('.form__sorting-value');
-        const categorySpan = document.querySelector('#select-category').closest('.form__sorting').querySelector('.form__sorting-value');
+        const sizeSpan = document.querySelector('#select-size')
+            ?.closest('.form__sorting')
+            ?.querySelector('.form__sorting-value');
+
+        const colorSpan = document.querySelector('#select-color')
+            ?.closest('.form__sorting')
+            ?.querySelector('.form__sorting-value');
+
+        const categorySpan = document.querySelector('#select-category')
+            ?.closest('.form__sorting')
+            ?.querySelector('.form__sorting-value');
 
         const size = sizeSpan?.getAttribute('data-value') || '';
         const color = colorSpan?.getAttribute('data-value') || '';
         const category = categorySpan?.getAttribute('data-value') || '';
-        const qty = parseInt(document.getElementById('qty-input')?.value, 10) || 1;
+
+        const qty = Math.max(
+            1,
+            parseInt(document.getElementById('qty-input')?.value, 10) || 1
+        );
 
         let cart = JSON.parse(localStorage.getItem('cart')) || [];
-        if (!cart.includes(product.id)) {
-            cart.push(product.id);
-            localStorage.setItem('cart', JSON.stringify(cart));
-            updateCartCounter();
+
+        const existingItem = cart.find(item =>
+            String(item.id) === String(product.id) &&
+            item.size === size &&
+            item.color === color &&
+            item.category === category
+        );
+
+        if (existingItem) {
+            existingItem.quantity = (Number(existingItem.quantity) || 1) + qty;
+        } else {
+            cart.push({
+                id: product.id,
+                size: size,
+                color: color,
+                category: category,
+                quantity: qty
+            });
         }
+
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartCounter();
 
         console.log('Added to cart:', {
             id: product.id,

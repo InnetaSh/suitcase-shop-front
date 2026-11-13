@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initAuthModal();
     initPasswordToggle();
     initBurgerMenu();
+    initFilterMenu();
 });
 
 function openModal() {
@@ -14,7 +15,7 @@ function openModal() {
 
     modal.classList.add('is-open');
     document.body.style.overflow = 'hidden';
-    
+
     if (nav) nav.classList.remove('is-open');
     if (burger) burger.classList.remove('is-active');
 }
@@ -64,7 +65,7 @@ function initAuthModal() {
     const overlay = modal.querySelector('.auth-modal__overlay');
     const form = modal.querySelector('form');
 
-   openBtns.forEach(btn => {
+    openBtns.forEach(btn => {
         btn.addEventListener('click', (event) => {
             event.preventDefault();
             openModal();
@@ -97,7 +98,7 @@ function initAuthModal() {
             const emailValue = emailInput.value.trim();
             const passwordValue = passwordInput.value;
 
-           const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
             if (!emailRegex.test(emailValue)) {
                 alert('Email field must follow a valid RegEx format!');
@@ -106,7 +107,7 @@ function initAuthModal() {
             }
 
             try {
-               const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
+                const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json; charset=UTF-8',
@@ -159,4 +160,105 @@ function initBurgerMenu() {
         burger.classList.toggle('is-active');
         nav.classList.toggle('is-open');
     });
+}
+
+
+
+function initFilterMenu() {
+    const btn = document.getElementById('catalog__btn');
+    const search = document.getElementById('search__container');
+    const nav = document.querySelector('.header__nav');
+    const burger = document.querySelector('.header__burger');
+
+
+    if (!btn || !search) return;
+
+    const isDesktop = window.matchMedia(
+        '(hover: hover) and (pointer: fine) and (min-width: 1025px)'
+    );
+
+    let closeTimeout;
+
+    function openFilters() {
+        clearTimeout(closeTimeout);
+
+        search.classList.add('is-open');
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeFilters() {
+        clearTimeout(closeTimeout);
+
+        search.classList.remove('is-open');
+        btn.classList.remove('is-active');
+        btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function scheduleClose() {
+        clearTimeout(closeTimeout);
+
+        closeTimeout = setTimeout(() => {
+            closeFilters();
+        }, 200);
+    }
+
+    btn.addEventListener('mouseenter', () => {
+        if (isDesktop.matches) {
+            openFilters();
+        }
+    });
+
+    btn.addEventListener('mouseleave', () => {
+        if (isDesktop.matches) {
+            scheduleClose();
+        }
+    });
+
+    search.addEventListener('mouseenter', () => {
+        if (isDesktop.matches) {
+            clearTimeout(closeTimeout);
+        }
+    });
+
+    search.addEventListener('mouseleave', () => {
+        if (isDesktop.matches) {
+            scheduleClose();
+        }
+    });
+
+    btn.addEventListener('click', (event) => {
+        if (!isDesktop.matches) {
+            event.preventDefault();
+            nav.classList.toggle('is-open');
+            burger.classList.toggle('is-active');
+
+            const isOpen = search.classList.contains('is-open');
+
+            if (isOpen) {
+                closeFilters();
+            } else {
+                openFilters();
+            }
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (isDesktop.matches) return;
+
+        const clickedInsideFilters = search.contains(event.target);
+        const clickedCatalogButton = btn.contains(event.target);
+
+        if (!clickedInsideFilters && !clickedCatalogButton) {
+            closeFilters();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeFilters();
+        }
+    });
+
+    isDesktop.addEventListener('change', closeFilters);
 }

@@ -592,29 +592,31 @@ img {
   visibility: hidden;
   pointer-events: none;
 }
-.form .form__field {
+
+.form__field {
   position: relative;
   width: 100%;
 }
-.form .form__field .form__input,
-.form .form__field .form__textarea {
+.form__field .form__input,
+.form__field .form__textarea {
   width: 100%;
   box-sizing: border-box;
   padding: 16px;
   transition: border-color 0.2s ease;
 }
-.form .form__field .form__input:focus ~ .form__field-placeholder, .form .form__field .form__input:not(:placeholder-shown) ~ .form__field-placeholder,
-.form .form__field .form__textarea:focus ~ .form__field-placeholder,
-.form .form__field .form__textarea:not(:placeholder-shown) ~ .form__field-placeholder {
+.form__field .form__input:focus ~ .form__field-placeholder, .form__field .form__input:not(:placeholder-shown) ~ .form__field-placeholder,
+.form__field .form__textarea:focus ~ .form__field-placeholder,
+.form__field .form__textarea:not(:placeholder-shown) ~ .form__field-placeholder {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
-.form .form__field .form__textarea {
+.form__field .form__textarea {
   min-height: 120px;
   resize: vertical;
 }
-.form .form__field-placeholder {
+
+.form__field-placeholder {
   position: absolute;
   left: 15px;
   top: 12px;
@@ -624,23 +626,25 @@ img {
   pointer-events: none;
   transition: opacity 0.2s ease, visibility 0.2s ease;
 }
-.form__textarea ~ .form .form__field-placeholder {
+.form__textarea ~ .form__field-placeholder {
   top: 18px;
   transform: none;
 }
-.form .form__field-placeholder::after {
+.form__field-placeholder::after {
   content: "*";
   color: #B92770;
   margin-left: 2px;
 }
-.form .form__checkbox--container {
+
+.form__checkbox--container {
   height: 38px;
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
   align-items: center;
 }
-.form .form__sorting-checkbox {
+
+.form__sorting-checkbox {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
@@ -654,11 +658,11 @@ img {
   position: relative;
   transition: all 0.2s ease;
 }
-.form .form__sorting-checkbox:checked {
+.form__sorting-checkbox:checked {
   border-color: #E9E9ED;
   background-color: #E9E9ED;
 }
-.form .form__sorting-checkbox:checked::after {
+.form__sorting-checkbox:checked::after {
   content: "";
   position: absolute;
   top: 50%;
@@ -669,10 +673,11 @@ img {
   background-color: #000000;
   border-radius: 50%;
 }
-.form .form__sorting-checkbox:hover {
+.form__sorting-checkbox:hover {
   border-color: #000000;
 }
-.form .pink-star {
+
+.pink-star {
   color: #B92770;
 }
 
@@ -972,6 +977,41 @@ img {
 @media (max-width: 576px) {
   .section-grid__grid--3-cols-sm {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+.section-grid__grid--slider {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: 15px 5px;
+  margin: 0;
+  gap: 39px;
+}
+.section-grid__grid--slider::-webkit-scrollbar {
+  display: none;
+}
+.section-grid__grid--slider .suitcases-card {
+  flex: 0 0 296px;
+  width: 296px;
+  min-width: 296px;
+  max-width: 296px;
+  scroll-snap-align: start;
+}
+@media (max-width: 1440px) {
+  .section-grid__grid--slider {
+    gap: 24px;
+  }
+}
+@media (max-width: 767px) {
+  .section-grid__grid--slider {
+    gap: 16px;
   }
 }
 .section-grid__underline {
@@ -1702,6 +1742,13 @@ img {
   height: 20px;
 }
 
+.catalog-link img {
+  transition: transform 0.3s ease;
+}
+.catalog-link.is-active img {
+  transform: rotate(180deg);
+}
+
 .footer {
   margin-top: 60px;
   display: flex;
@@ -2384,6 +2431,58 @@ img {
   justify-content: center;
   align-items: center;
 }
+.suitcases-slider {
+  position: relative;
+  width: 100%;
+  height: auto;
+  display: flex;
+  align-items: center;
+}
+.suitcases-slider__btn {
+  display: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #000;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+@media (max-width: 1640px) {
+  .suitcases-slider__btn {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+  }
+}
+.suitcases-slider__btn:hover {
+  background-color: #fff;
+  transform: translateY(-50%) scale(1.08);
+}
+.suitcases-slider__btn--prev {
+  left: -20px;
+}
+@media (max-width: 768px) {
+  .suitcases-slider__btn--prev {
+    left: 10px;
+  }
+}
+.suitcases-slider__btn--next {
+  right: -20px;
+}
+@media (max-width: 768px) {
+  .suitcases-slider__btn--next {
+    right: 10px;
+  }
+}
 
 .testimonials-section,
 .products-section {
@@ -2868,6 +2967,9 @@ img {
 .catalog {
   width: 100%;
 }
+.catalog__container {
+  position: relative;
+}
 .catalog__results-count {
   font-size: 16px;
   color: #504E4A;
@@ -2933,13 +3035,23 @@ img {
 
 .search {
   width: 100%;
-  height: 250px;
   position: absolute;
-  top: 100%;
+  top: 0;
   left: 0;
-  margin-top: 5px;
-  z-index: 5;
+  margin-top: 0;
+  z-index: 50;
   background-color: #FFFFFF;
+  max-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  transition: max-height 0.4s ease, opacity 0.3s ease, visibility 0.4s ease;
+}
+.search.is-open {
+  max-height: 600px;
+  overflow: visible;
+  visibility: visible;
+  opacity: 1;
 }
 .search__container {
   display: flex;
@@ -2956,6 +3068,7 @@ img {
   align-items: center;
   width: 100%;
   gap: 20px;
+  margin-top: 59px;
   margin-bottom: 20px;
 }
 .search__grid {

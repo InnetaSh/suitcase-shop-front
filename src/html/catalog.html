@@ -61,9 +61,10 @@
                 <ul class="header__menu">
                     <li><a href="/index.html">Home</a></li>
                     <li>
-                        <a href="/html/catalog.html" class="catalog-link active">
+                        <a href="/html/catalog.html" id="catalog__btn" class="catalog-link active" aria-expanded="false"
+                            aria-controls="search__container">
                             Catalog
-                            <img src="/assets/icons/ui/arrow-down.svg" alt="Arrow" class="dropdown-icon">
+                            <img src="/assets/icons/ui/arrow-down.svg" alt="" class="dropdown-icon">
                         </a>
                     </li>
                     <li><a href="/html/about.html">About Us</a></li>
@@ -122,6 +123,63 @@
     <main class="main main--catalog">
         <section class="catalog">
             <div class="container catalog__container">
+                <div class="search container" id="search__container">
+                    <form class="search__container">
+                        <div class="search__grid underline underline__after underline__before">
+                            <div class="product-details__option">
+                                <label class="form__label" for="select-size">Size</label>
+                                <div class="form__sorting" id="customSelect">
+                                    <div class="form__sorting-current">
+                                        <span class="form__sorting-value" data-value="default">Default Sorting</span>
+                                        <img src="../assets/icons/ui/arrow-down.svg" alt="Arrow"
+                                            class="form__sorting-arrow">
+                                    </div>
+
+                                    <ul class="form__sorting-dropdown" id="select-size" aria-label="Choose Size">
+
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="product-details__option">
+                                <label class="form__label">Color</label>
+                                <div class="form__sorting">
+                                    <div class="form__sorting-current">
+                                        <span class="form__sorting-value" data-value="">Choose Color</span>
+                                        <img src="../assets/icons/ui/arrow-down.svg" alt="Arrow"
+                                            class="form__sorting-arrow">
+                                    </div>
+                                    <ul class="form__sorting-dropdown" id="select-color">
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="product-details__option">
+                                <label class="form__label">Category</label>
+                                <div class="form__sorting">
+                                    <div class="form__sorting-current">
+                                        <span class="form__sorting-value" data-value="">Choose Category</span>
+                                        <img src="../assets/icons/ui/arrow-down.svg" alt="Arrow"
+                                            class="form__sorting-arrow">
+                                    </div>
+                                    <ul class="form__sorting-dropdown" id="select-category">
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="product-details__option">
+                                <label class="form__label" for="select-sales">Sales</label>
+                                <div class="form__checkbox--container">
+                                    <input class="form__sorting-checkbox" type="checkbox" id="select-sales"
+                                        aria-label="Sales">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="search__container--btn">
+                            <button type="submit" class="btn btn__primary btn__primary--xxl">CLEAR FILTERS</button>
+                            <button type="submit" class="btn btn__primary btn__primary--xxl">HIDE FILTERS</button>
+                        </div>
+                    </form>
+                </div>
+
                 <div class="catalog__top">
                     <div class="catalog__controls">
                         <p class="catalog__results-count">Showing 1-12 Of 15 Results</p>
@@ -133,17 +191,9 @@
                             </div>
 
 
-                                    <ul class="form__sorting-dropdown" id="select-sorting" aria-label="Choose sorting">
+                            <ul class="form__sorting-dropdown" id="select-sorting" aria-label="Choose sorting">
 
-                                    </ul>
-
-                            <!-- <ul class="form__sorting-dropdown">
-                                <li class="form__sorting-item" data-value="default">Default Sorting</li>
-                                <li class="form__sorting-item" data-value="price-low">Price: Low to High</li>
-                                <li class="form__sorting-item" data-value="price-high">Price: High to Low</li>
-                                <li class="form__sorting-item" data-value="popularity">Popularity</li>
-                                <li class="form__sorting-item" data-value="rating">Rating</li>
-                            </ul> -->
+                            </ul>
                         </div>
                     </div>
                     <div class="form__search">
@@ -153,65 +203,7 @@
                         </button>
                     </div>
 
-                    <div class="search search__hidden ">
-                        <form class="form search__container ">
-                            <div class="search__grid underline underline__after underline__before">
-                                <div class="form__field">
-                                    <label class="form__label" for="select-size">Size</label>
-                                    <div class="form__sorting">
-                                        <select class="form__sorting-select" id="select-size" aria-label="Choose Size">
-                                            <option value="" disabled selected>Choose option</option>
-                                            <option value="price-low">S</option>
-                                            <option value="price-high">M</option>
-                                            <option value="price-low">L</option>
-                                            <option value="price-high">XL</option>
-                                        </select>
-                                        <img src="../assets/icons/ui/arrow-down.svg" alt="" class="form__sorting-arrow">
-                                    </div>
-                                </div>
 
-                                <div class="product-details__option">
-                                    <label class="form__label" for="select-color">Color</label>
-                                    <div class="form__sorting">
-                                        <select class="form__sorting-select" id="select-color"
-                                            aria-label="Choose Color">
-                                            <option value="" disabled selected>Choose option</option>
-                                            <option value="price-low">Yellow</option>
-                                            <option value="price-high">Red</option>
-                                            <option value="price-low">Blue</option>
-                                            <option value="price-high">Black</option>
-                                        </select>
-                                        <img src="../assets/icons/ui/arrow-down.svg" alt="" class="form__sorting-arrow">
-                                    </div>
-                                </div>
-
-                                <div class="product-details__option">
-                                    <label class="form__label" for="select-category">Category</label>
-                                    <div class="form__sorting">
-                                        <select class="form__sorting-select" id="select-category"
-                                            aria-label="Choose Category">
-                                            <option value="" disabled selected>Choose option</option>
-                                            <option value="price-low">Suitcases</option>
-                                            <option value="price-high">Travel Bags</option>
-                                            <option value="price-low">Accessories</option>А
-                                        </select>
-                                        <img src="../assets/icons/ui/arrow-down.svg" alt="" class="form__sorting-arrow">
-                                    </div>
-                                </div>
-                                <div class="product-details__option">
-                                    <label class="form__label" for="select-sales">Sales</label>
-                                    <div class="form__checkbox--container">
-                                        <input class="form__sorting-checkbox" type="checkbox" id="select-sales"
-                                            aria-label="Sales">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="search__container--btn">
-                                <button type="submit" class="btn btn__primary btn__primary--xxl">CLEAR FILTERS</button>
-                                <button type="submit" class="btn btn__primary btn__primary--xxl">HIDE FILTERS</button>
-                            </div>
-                        </form>
-                    </div>
                 </div>
 
                 <div class="catalog__layout">

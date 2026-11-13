@@ -232,101 +232,101 @@
         visibility: hidden;
         pointer-events: none;
     }
+}
 
-    .form__field {
-        position: relative;
+.form__field {
+    position: relative;
+    width: 100%;
+
+    .form__input,
+    .form__textarea {
         width: 100%;
+        box-sizing: border-box;
+        padding: 16px;
+        transition: border-color 0.2s ease;
 
-        .form__input,
-        .form__textarea {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 16px;
-            transition: border-color 0.2s ease;
-
-            &:focus~.form__field-placeholder,
-            &:not(:placeholder-shown)~.form__field-placeholder {
-                opacity: 0;
-                visibility: hidden;
-                pointer-events: none;
-            }
-        }
-
-        .form__textarea {
-            min-height: 120px;
-            resize: vertical;
+        &:focus~.form__field-placeholder,
+        &:not(:placeholder-shown)~.form__field-placeholder {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
         }
     }
 
-    .form__field-placeholder {
-        position: absolute;
-        left: 15px;
-        top: 12px;
+    .form__textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+}
 
-        color: $color-text-muted;
-        font-size: $font-size-s;
-        font-weight: $font-weight-regular;
-        pointer-events: none;
-        transition: opacity 0.2s ease, visibility 0.2s ease;
+.form__field-placeholder {
+    position: absolute;
+    left: 15px;
+    top: 12px;
+
+    color: $color-text-muted;
+    font-size: $font-size-s;
+    font-weight: $font-weight-regular;
+    pointer-events: none;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
 
 
-        .form__textarea~& {
-            top: 18px;
-            transform: none;
-        }
+    .form__textarea~& {
+        top: 18px;
+        transform: none;
+    }
 
+
+    &::after {
+        content: '*';
+        color: $color-primary;
+        margin-left: 2px;
+    }
+}
+
+.form__checkbox--container {
+    height: 38px;
+    @include flex-center(row, flex-start, center);
+
+}
+
+.form__sorting-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid $color-border-light;
+    background-color: $color-border-light;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s ease;
+
+    &:checked {
+        border-color: $color-border-light;
+        background-color: $color-border-light;
 
         &::after {
-            content: '*';
-            color: $color-primary;
-            margin-left: 2px;
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            background-color: $color-black;
+            border-radius: 50%;
         }
     }
 
-    .form__checkbox--container {
-        height: 38px;
-        @include flex-center(row, flex-start, center);
-
+    &:hover {
+        border-color: $color-black;
     }
+}
 
-    .form__sorting-checkbox {
-        appearance: none;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        border: 2px solid $color-border-light;
-        background-color: $color-border-light;
-        outline: none;
-        cursor: pointer;
-        position: relative;
-        transition: all 0.2s ease;
-
-        &:checked {
-            border-color: $color-border-light;
-            background-color: $color-border-light;
-
-            &::after {
-                content: '';
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                width: 12px;
-                height: 12px;
-                background-color: $color-black;
-                border-radius: 50%;
-            }
-        }
-
-        &:hover {
-            border-color: $color-black;
-        }
-    }
-
-    .pink-star {
-        color: $color-primary;
-    }
+.pink-star {
+    color: $color-primary;
 }

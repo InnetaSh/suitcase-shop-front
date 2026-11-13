@@ -312,6 +312,54 @@
 .suitcases{
  width: 100%;
      @include flex-center(column, center, center);
+
+    &-slider {
+    position: relative;
+    width: 100%;
+    height: auto;
+    display: flex;
+    align-items: center;
+
+    &__btn {
+        display: none;
+        //   @include flex-center(row, center, center);
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 10;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: none;
+        background-color: rgba(255, 255, 255, 0.9);
+        color: #000;
+        font-size: 20px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transition: background-color 0.3s ease, transform 0.2s ease;
+
+         @media (max-width: 1640px) {
+             @include flex-center(row, center, center);
+         }
+            
+        
+        &:hover {
+            background-color: #fff;
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        &--prev {
+            left: -20px;
+            @media (max-width: 768px) { left: 10px; }
+        }
+
+        &--next {
+            right: -20px;
+            @media (max-width: 768px) { right: 10px; }
+        }
+    }
+     
+}
 }
 .testimonials-section,
 .products-section{

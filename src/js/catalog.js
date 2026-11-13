@@ -31,6 +31,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             applySorting(value);
         });
 
+        initCustomSelect('select-size', filtersData.size, 'Choose Size');
+        initCustomSelect('select-color', filtersData.color, 'Choose Color');
+        initCustomSelect('select-category', filtersData.category, 'Choose Category');
+
+        initProductSearch();
+
     } catch (error) {
         console.error('Error loading catalog data or filters:', error);
     }
@@ -213,4 +219,54 @@ function applySorting(sortValue) {
     currentPage = 1;
     renderCatalogPage();
     renderPagination();
+}
+
+function initProductSearch() {
+    const searchInput = document.querySelector('.form__search-input');
+    const searchBtn = document.querySelector('.form__search-btn');
+
+    if (!searchInput || !searchBtn) return;
+
+    async function searchProduct() {
+        const searchValue = searchInput.value.trim().toLowerCase();
+
+        if (!searchValue) {
+            searchInput.focus();
+            return;
+        }
+
+        try {
+            const response = await fetch('../assets/data.json');
+
+            if (!response.ok) {
+                throw new Error('Failed to load products data');
+            }
+
+            const json = await response.json();
+            const products = json.data;
+
+            const foundProduct = products.find(product =>
+                product.name.toLowerCase().includes(searchValue)
+            );
+
+            if (foundProduct) {
+                window.location.href =
+                    `/html/product.html?id=${encodeURIComponent(foundProduct.id)}`;
+            } else {
+                alert('Product not found');
+            }
+
+        } catch (error) {
+            console.error('Search error:', error);
+        }
+    }
+
+    searchBtn.addEventListener('click', searchProduct);
+
+    searchInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            searchProduct();
+        }
+    });
 }

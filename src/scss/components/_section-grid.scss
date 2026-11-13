@@ -80,6 +80,46 @@
                 grid-template-columns: minmax(0, 1fr);
             }
         }
+
+        &--slider {
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: flex-start;
+            align-items: stretch;
+
+            width: 100%;
+            min-width: 0;
+            overflow-x: auto;
+
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+
+            padding: 15px 5px;
+            margin: 0;
+            gap: 39px;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+
+            .suitcases-card {
+                flex: 0 0 296px;
+                width: 296px;
+                min-width: 296px;
+                max-width: 296px;
+
+                scroll-snap-align: start;
+            }
+
+            @media (max-width: 1440px) {
+                gap: 24px;
+            }
+
+            @media (max-width: 767px) {
+                gap: 16px;
+            }
+        }
     }
 
     &__underline {
