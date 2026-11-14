@@ -1,23 +1,127 @@
-$color-black: #000000;
-$color-white: #FFFFFF;
-$color-primary: #B92770;
-$color-hover: #B92770;
-$color-text-dark: #504E4A;
-$color-text-muted: #727174;
-$color-bg-light: #E7E8E9;
-$color-bg-dark: #504E4A;
-$color-border-light: #E9E9ED;
-$color-overlay-dark: rgba(0, 0, 0, 0.35);
+:root {
+    --color-black: #000000;
+    --color-white: #ffffff;
+    --color-primary: #b92770;
+    --color-hover: #b92770;
+    --color-hover-dark: #a72365;
+    --color-text-dark: #504e4a;
+    --color-text-muted: #727174;
+    --color-bg-light: #e7e8e9;
+    --color-bg-dark: #504e4a;
+    --color-border-light: #e9e9ed;
+    --color-overlay-dark: rgba(0, 0, 0, 0.35);
+
+    --border-width-thin: 1px;
+    --border-width-base: 2px;
+
+    --border-radius-zero: 0;
+    --border-radius-xm: 3px;
+    --border-radius-sm: 4px;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --border-radius-round: 50%;
+
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+    --transition-fast: 0.2s ease;
+    --transition-base: 0.3s ease;
+    --transition-slow: 0.4s ease;
+
+    --card-width: 296px;
+    --card-height: 569px;
+    --card-image-height: 400px;
+    --card-image-height-xl: 600px;
+
+    --icon-size-arrow: 8px;
+    --icon-size-xxs: 12px;
+    --icon-size-xs: 16px;
+    --icon-size-sm: 20px;
+    --icon-size-md: 24px;
+    --icon-size-lg: 34px;
+    --icon-size-xl: 50px;
+    --icon-size-xxl: 60px;
+    --icon-twitter-width: 25px;
+    --icon-action-height: 33px;
+    --icon-size-logo: 32px;
+
+    --cart-image-size: 90px;
+    --cart-image-size-mobile: 100px;
+
+    --star-width-xxs: 12px;
+    --star-width-xs: 16px;
+    --star-width: 17px;
+    --star-height-xxs: 11px;
+    --star-height: 15px;
+
+    --burger-width: 24px;
+    --burger-height: 18px;
+
+    --avatar-size-sm: 46px;
+    --avatar-size-md: 85px;
+    --avatar-size-lg: 93px;
+    --avatar-size-xl: 98px;
+
+    --thumbnail-size: 148px;
+    --thumbnail-size-tablet: 127px;
+
+    --button-primary-width: 175px;
+    --button-primary-height: 60px;
+
+    --button-width-xxs: 90px;
+    --button-width-xs: 130px;
+    --button-width-sm: 156px;
+    --button-width-md: 175px;
+    --button-width-lg: 200px;
+    --button-width-xl: 224px;
+
+    --button-height-xs: 40px;
+    --button-height-sm: 42px;
+    --button-height-md: 55px;
+    --button-height-lg: 60px;
+
+    --button-padding-top: 18px;
+    --button-padding-bottom: 20px;
+
+    --button-gap-sm: 7px;
+    --button-gap-md: 18px;
+    --button-gap-lg: 20px;
+
+    --button-pagination-width: 41px;
+    --button-pagination-height: 40px;
+
+    --button-secondary-width: 88px;
+    --button-secondary-height: 40px;
+
+    --button-quantity-width: 30px;
+    --button-quantity-height: 30px;
+
+    --button-qty-font-size: 20px;
+    --button-qty-input-width: 32px;
+
+    --button-close-width: 25px;
+    --button-close-height: 25px;
+
+    --button-checkbox-size: 14px;
+    --button-checkbox-size-lg: 16px;
+
+    --button-checkbox-check-left: 4px;
+    --button-checkbox-check-top: 1px;
+    --button-checkbox-check-width: 4px;
+    --button-checkbox-check-height: 8px;
+}
 
 $font-family-main: 'Montserrat', sans-serif;
 $font-family-alt: 'Helvetica Neue', sans-serif;
 $font-family-secondary: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+
 
 $font-size-xxss: 9px;
 $font-size-xss: 11px;
 $font-size-xs: 12px;
 $font-size-sm: 14px;
 $font-size-s: 13px;
+$font-size-s-base: 14px;
 $font-size-base: 15px;
 $font-size-base-md: 16px;
 $font-size-medium: 17px;
@@ -25,6 +129,7 @@ $font-size-lg: 18px;
 $font-size-xl: 19px;
 $font-size-xxl: 20px;
 $font-size-xxxl: 22px;
+
 $font-size-title-sm: 23px;
 $font-size-title-s: 25px;
 $font-size-title: 30px;
@@ -35,7 +140,15 @@ $font-size-title-xxl: 140px;
 $font-size-title-xxxl: 183px;
 $font-size-title-xxxxl: 223px;
 
+
 $font-weight-regular: 400;
 $font-weight-medium: 500;
 $font-weight-semibold: 600;
 $font-weight-bold: 700;
+
+
+$breakpoint-mobile: 480px;
+$breakpoint-tablet: 768px;
+$breakpoint-desktop: 1024px;
+$breakpoint-large: 1440px;
+$breakpoint-wide: 1640px;

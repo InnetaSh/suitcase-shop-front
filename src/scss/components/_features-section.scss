@@ -2,40 +2,43 @@
 @use '../abstracts/mixins' as *;
 
 .features-section {
+    @include full-width;
     padding: 60px 0;
-    background-color: #ffffff;
+    background-color: var(--color-white);
 
-    @media (max-width: 768px) {
+    @media (max-width: $breakpoint-tablet) {
         padding: 30px 0;
     }
 
     &__container {
-        width: 100%;
+        @include full-width;
+
         margin: 0 auto;
         box-sizing: border-box;
     }
 
     &__grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, auto);
+        justify-content: space-between;
         gap: 90px;
     }
 
-    @media (max-width: 1440px) {
+    @media (max-width: $breakpoint-large) {
         &__grid {
             grid-template-columns: minmax(203px, 1fr) minmax(203px, 1fr) 1fr minmax(203px, 1fr);
             gap: 40px;
         }
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: $breakpoint-desktop) {
         &__grid {
             grid-template-columns: repeat(2, 1fr);
             gap: 40px 20px;
         }
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: $breakpoint-tablet) {
         &__grid {
             grid-template-columns: 1fr;
             gap: 30px;
@@ -46,25 +49,28 @@
 .feature-card {
     @include flex-center(column, flex-start, center);
 
-
-    @media (max-width: 768px) {
+    @media (max-width: $breakpoint-tablet) {
         display: grid;
         grid-template-columns: 62px 1fr;
         align-items: center;
         justify-items: start;
+
         gap: 20px;
     }
 
     &__icon-wrap {
+        @include flex-center(row, center, center);
+
         width: 62px;
         min-width: 62px;
         height: 62px;
-        background-color: $color-primary;
-        @include flex-center(row, center, center);
-        color: $color-white;
+
+        background-color: var(--color-primary);
+        color: var(--color-white);
+
         margin-bottom: 20px;
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             margin-bottom: 0;
         }
     }
@@ -75,30 +81,32 @@
     }
 
     &__info {
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             @include flex-center(column, center, flex-start);
         }
     }
 
     &__title {
+        @include flex-center(row, center, center);
         font-size: $font-size-xxl;
         font-weight: $font-weight-bold;
-        color: $color-black;
-        margin-bottom: 23px;
-                @include flex-center(row, center, center);
+        color: var(--color-black);
 
-        @media (max-width: 768px) {
+        margin-bottom: 23px;
+
+        @media (max-width: $breakpoint-tablet) {
             margin-bottom: 5px;
         }
     }
 
     &__text {
         text-align: center;
+
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
-        color: $color-black;
+        color: var(--color-black);
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             text-align: left;
         }
     }

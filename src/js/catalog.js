@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         initCustomSelect('select-category', filtersData.category, 'Choose Category');
 
         initProductSearch();
+        initFilterButtons();
 
     } catch (error) {
         console.error('Error loading catalog data or filters:', error);
@@ -74,7 +75,7 @@ function createProductCard(item) {
                 <a href="product.html?id=${item.id}" class="product-card__title">${item.name}</a>
                 <p class="product-card__price">$${item.price}</p>
                 <div class="product-card__actions">
-                    <button class="btn btn__primary btn__primary--sm btn__primary--hight-s">${buttonText}</button>
+                    <button class="btn btn__primary btn--width-sm btn--height-xs">${buttonText}</button>
                 </div>
             </div>
         </article>

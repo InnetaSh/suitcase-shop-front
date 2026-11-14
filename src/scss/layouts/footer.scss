@@ -2,33 +2,36 @@
 @use '../abstracts/mixins' as *;
 
 .footer {
-    margin-top: 60px;
     @include flex-center(column, flex-start, flex-start);
-    gap: 120px;
-    width: 100%;
+    @include full-width;
 
-    @media (max-width: 1440px) {
+    margin-top: 60px;
+    gap: 120px;
+
+    @media (max-width: $breakpoint-large) {
         gap: 90px;
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: $breakpoint-desktop) {
         gap: 50px;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: $breakpoint-tablet) {
         gap: 30px;
     }
 
     &__benefits {
-        width: 100%;
+        @include full-width;
         min-height: 192px;
         height: auto;
-        background-color: $color-bg-dark;
+
+        background-color: var(--color-bg-dark);
         background-image: url('../assets/images/benefits/benefits-bg.svg');
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;
-        color: $color-white;
+        color: var(--color-white);
+
         padding: 37px 0 40px 0;
         position: relative;
         overflow: hidden;
@@ -37,11 +40,11 @@
             @include flex-center(column, flex-start, flex-start);
             gap: 37px;
 
-            @media (max-width: 1440px) {
+            @media (max-width: $breakpoint-large) {
                 gap: 30px;
             }
 
-            @media (max-width: 1024px) {
+            @media (max-width: $breakpoint-desktop) {
                 gap: 20px;
             }
         }
@@ -56,17 +59,16 @@
             grid-template-columns: repeat(4, 1fr);
             gap: 90px;
 
-            @media (max-width: 1440px) {
+            @media (max-width: $breakpoint-large) {
                 gap: 50px;
             }
 
-
-            @media (max-width: 1024px) {
+            @media (max-width: $breakpoint-desktop) {
                 grid-template-columns: repeat(2, 1fr);
                 gap: 40px;
             }
 
-            @media (width < 768px) {
+            @media (width < $breakpoint-tablet) {
                 grid-template-columns: repeat(1, 1fr);
             }
         }
@@ -76,31 +78,31 @@
             gap: 20px;
 
             img {
-                width: 60px;
-                height: 60px;
+                width: var(--icon-size-xxl);
+                height: var(--icon-size-xxl);
                 flex-shrink: 0;
             }
 
             p {
                 font-size: $font-size-base;
                 line-height: 1.4;
-                color: #E7E8E9;
+                color: var(--color-bg-light);
             }
 
-            @media (max-width: 1440px) {
+            @media (max-width: $breakpoint-large) {
                 gap: 15px;
             }
 
-            @media (max-width: 1024px) {
+            @media (max-width: $breakpoint-desktop) {
                 gap: 10px;
 
                 img {
-                    width: 50px;
-                    height: 50px;
+                    width: var(--icon-size-xl);
+                    height: var(--icon-size-xl);
                 }
             }
 
-            @media (max-width: 768px) {
+            @media (max-width: $breakpoint-tablet) {
                 @include flex-center(row, flex-start, center);
                 gap: 20px;
             }
@@ -108,31 +110,31 @@
     }
 
     &__main {
-        width: 100%;
-        background-color: $color-white;
-        color: $color-text-dark;
+        @include full-width;
+        background-color: var(--color-white);
+        color: var(--color-text-dark);
 
         &--container {
             @include flex-center(column, flex-start, center);
+            
             padding-bottom: 46px;
             gap: 110px;
 
 
-            @media (max-width: 1440px) {
+            @media (max-width: $breakpoint-large) {
                 padding-bottom: 36px;
                 gap: 90px;
             }
 
-            @media (max-width: 1024px) {
+            @media (max-width: $breakpoint-desktop) {
                 padding-bottom: 26px;
                 gap: 50px;
             }
 
-            @media (max-width: 768px) {
+            @media (max-width: $breakpoint-tablet) {
                 gap: 30px;
             }
         }
-
     }
 
     &__grid {
@@ -142,21 +144,21 @@
         row-gap: 40px;
 
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             grid-template-columns: 43% 43%;
             column-gap: 14%;
             row-gap: 30px;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             grid-template-columns: 56% 38%;
             column-gap: 6%;
             row-gap: 30px;
         }
 
 
-        @media (max-width: 768px) {
-            width: 100%;
+        @media (max-width: $breakpoint-tablet) {
+            @include full-width;
             @include flex-center(column, flex-start, flex-start);
         }
     }
@@ -176,32 +178,33 @@
             gap: 20px;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             gap: 10px;
         }
 
-        @media (max-width: 768px) {
-            width: 100%;
+        @media (max-width: $breakpoint-tablet) {
+            @include full-width;
             grid-template-columns: repeat(3, 1fr);
             gap: 10px;
         }
     }
 
-
     &__title {
         font-size: $font-size-base;
         font-weight: $font-weight-bold;
+
         margin-bottom: 24px;
 
-       
-        @media (max-width: 1024px) {
+
+        @media (max-width: $breakpoint-desktop) {
             font-size: $font-size-s;
+
             row-gap: 40px;
         }
 
         &--link {
             &:hover {
-                color: $color-hover;
+                color: var(--color-hover);
             }
         }
     }
@@ -211,19 +214,20 @@
         gap: 12px;
 
         a {
-            font-size: 14px;
-            color: $color-text-dark;
-            transition: color 0.2s ease;
+            font-size: $font-size-s-base;
+            color: var(--color-text-dark);
+
+            transition: color var(--transition-fast);
 
             &:hover {
-                color: $color-primary;
+                color: var(--color-primary);
             }
         }
     }
 
     &__text {
         font-size: $font-size-base;
-        color: $color-text-dark;
+        color: var(--color-text-dark);
     }
 
     &__contacts-grid {
@@ -231,17 +235,16 @@
         grid-template-columns: 190px 1fr;
         gap: 32px 23px;
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             grid-template-columns: 190px 1fr;
             gap: 22px 18px;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             @include flex-center(column, flex-start, flex-start);
-
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 15px 12px;
@@ -251,43 +254,40 @@
             @include flex-center(row, flex-start, center);
             gap: 12px;
             font-size: $font-size-base;
-
         }
     }
 
     &__contact-icon {
-        width: 24px;
-        height: 24px;
+         @include flex-center(row, center, center);
+
+        width: var(--icon-size-md);
+        height: var(--icon-size-md);
         flex-shrink: 0;
 
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
         img {
-            max-width: 100%;
-            max-height: 100%;
+            @include max-full-width;
+            @include max-full-height;
             object-fit: contain;
         }
     }
 
     .footer__contact-text {
-        width: 100%;
+        @include full-width;
         @include flex-center(row, flex-start, flex-start);
+
         gap: 4px;
 
-
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             flex-direction: column;
             gap: 2px;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             flex-direction: row;
             gap: 2px;
         }
 
-        @media (width< 768px) {
+        @media (width< $breakpoint-tablet) {
             flex-direction: column;
             gap: 2px;
         }
@@ -297,9 +297,9 @@
             font-weight: $font-weight-regular;
             font-size: $font-size-lg;
             font-family: $font-family-alt;
-            color: $color-black;
+            color: var(--color-black);
 
-            @media (max-width: 1024px) {
+            @media (max-width: $breakpoint-desktop) {
                 font-size: $font-size-base;
             }
         }
@@ -308,18 +308,19 @@
     .footer__contact-schedule {
         display: grid;
         grid-template-columns: auto 1fr;
+
         gap: 2px 6px;
 
-        @media (width < 768px) {
+        @media (width < $breakpoint-tablet) {
             display: grid;
             grid-template-columns: 1fr;
-
         }
     }
 
     &__copyright {
         text-align: center;
+        
         font-size: $font-size-sm;
-        color: $color-overlay-dark;
+        color: var(--color-overlay-dark);
     }
 }

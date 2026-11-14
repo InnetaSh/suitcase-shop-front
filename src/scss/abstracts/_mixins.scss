@@ -7,6 +7,26 @@
   align-items: $align;
 }
 
+@mixin full-width {
+    width: 100%;
+}
+@mixin max-full-width {
+    max-width: 100%;
+}
+@mixin min-width--zero {
+    min-width: 0;
+}
+
+@mixin full-height {
+    height: 100%;
+}
+@mixin max-full-height {
+    max-height: 100%;
+}
+@mixin min-height--zero {
+    min-height: 0;
+}
+
 @mixin respond-to($breakpoint) {
   @if $breakpoint == 'tablet' {
     @media (max-width: 768px) { @content; }

@@ -164,101 +164,140 @@ function initBurgerMenu() {
 
 
 
+let closeTimeout;
+
+const isDesktop = window.matchMedia(
+    '(hover: hover) and (pointer: fine) and (min-width: 1025px)'
+);
+
 function initFilterMenu() {
     const btn = document.getElementById('catalog__btn');
     const search = document.getElementById('search__container');
     const nav = document.querySelector('.header__nav');
     const burger = document.querySelector('.header__burger');
 
+    const hideBtn = document.getElementById('toggle-filters');
 
     if (!btn || !search) return;
 
-    const isDesktop = window.matchMedia(
-        '(hover: hover) and (pointer: fine) and (min-width: 1025px)'
-    );
-
-    let closeTimeout;
-
-    function openFilters() {
-        clearTimeout(closeTimeout);
-
-        search.classList.add('is-open');
-        btn.classList.add('is-active');
-        btn.setAttribute('aria-expanded', 'true');
-    }
-
-    function closeFilters() {
-        clearTimeout(closeTimeout);
-
-        search.classList.remove('is-open');
-        btn.classList.remove('is-active');
-        btn.setAttribute('aria-expanded', 'false');
-    }
-
-    function scheduleClose() {
-        clearTimeout(closeTimeout);
-
-        closeTimeout = setTimeout(() => {
-            closeFilters();
-        }, 200);
-    }
-
     btn.addEventListener('mouseenter', () => {
-        if (isDesktop.matches) {
-            openFilters();
-        }
+        if (isDesktop.matches) openFilters(btn, search);
     });
 
     btn.addEventListener('mouseleave', () => {
-        if (isDesktop.matches) {
-            scheduleClose();
-        }
+        if (isDesktop.matches) scheduleCloseFilters(btn, search);
     });
 
     search.addEventListener('mouseenter', () => {
-        if (isDesktop.matches) {
-            clearTimeout(closeTimeout);
-        }
+        if (isDesktop.matches) clearTimeout(closeTimeout);
     });
 
     search.addEventListener('mouseleave', () => {
-        if (isDesktop.matches) {
-            scheduleClose();
-        }
+        if (isDesktop.matches) scheduleCloseFilters(btn, search);
     });
 
     btn.addEventListener('click', (event) => {
-        if (!isDesktop.matches) {
-            event.preventDefault();
-            nav.classList.toggle('is-open');
-            burger.classList.toggle('is-active');
+        if (isDesktop.matches) return;
 
-            const isOpen = search.classList.contains('is-open');
+        event.preventDefault();
 
-            if (isOpen) {
-                closeFilters();
-            } else {
-                openFilters();
-            }
+        nav?.classList.toggle('is-open');
+        burger?.classList.toggle('is-active');
+
+        if (search.classList.contains('is-open')) {
+            closeFilters(btn, search);
+        } else {
+            openFilters(btn, search);
         }
+    });
+
+    hideBtn?.addEventListener('click', () => {
+        closeFilters(btn, search);
     });
 
     document.addEventListener('click', (event) => {
         if (isDesktop.matches) return;
 
-        const clickedInsideFilters = search.contains(event.target);
-        const clickedCatalogButton = btn.contains(event.target);
-
-        if (!clickedInsideFilters && !clickedCatalogButton) {
-            closeFilters();
+        if (
+            !search.contains(event.target) &&
+            !btn.contains(event.target)
+        ) {
+            closeFilters(btn, search);
         }
     });
 
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
-            closeFilters();
+            closeFilters(btn, search);
         }
     });
 
-    isDesktop.addEventListener('change', closeFilters);
+    isDesktop.addEventListener('change', () => {
+        closeFilters(btn, search);
+    });
+
+    initFilterButtons();
+}
+
+function openFilters(btn, search) {
+    clearTimeout(closeTimeout);
+
+    search.classList.add('is-open');
+    btn.classList.add('is-active');
+    btn.setAttribute('aria-expanded', 'true');
+}
+
+function closeFilters(btn, search) {
+    clearTimeout(closeTimeout);
+
+    search.classList.remove('is-open');
+    btn.classList.remove('is-active');
+    btn.setAttribute('aria-expanded', 'false');
+}
+
+function scheduleCloseFilters(btn, search) {
+    clearTimeout(closeTimeout);
+
+    closeTimeout = setTimeout(() => {
+        closeFilters(btn, search);
+    }, 200);
+}
+function initFilterButtons() {
+    const clearButton = document.getElementById('clear-filters');
+
+    if (!clearButton) return;
+
+    clearButton.addEventListener('click', () => {
+        document.querySelectorAll('.form__sorting-checkbox').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+
+        const selectValues = [
+            { id: 'select-size', placeholder: 'Choose Size' },
+            { id: 'select-color', placeholder: 'Choose Color' },
+            { id: 'select-category', placeholder: 'Choose Category' },
+            { id: 'select-sorting', placeholder: 'Choose sorting' }
+        ];
+
+        selectValues.forEach(({ id, placeholder }) => {
+            const dropdown = document.getElementById(id);
+
+            if (!dropdown) return;
+
+            const valueElement = dropdown
+                .closest('.form__sorting')
+                ?.querySelector('.form__sorting-value');
+
+            if (!valueElement) return;
+
+            valueElement.textContent = placeholder;
+            valueElement.dataset.value = '';
+        });
+
+        currentProducts = [...allProducts];
+        currentPage = 1;
+
+        renderCatalogPage();
+        renderPagination();
+    });
 }

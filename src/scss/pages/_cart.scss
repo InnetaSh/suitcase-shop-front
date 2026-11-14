@@ -4,81 +4,87 @@
 .main {
     &--cart {
         @include flex-center(column, center, flex-start);
+          @include full-width;
         gap: 130px;
         margin-bottom: 123px;
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             gap: 80px;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             gap: 50px;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             gap: 30px;
         }
     }
 }
 
 .cart {
-    width: 100%;
-    color: $color-text-dark;
+    @include full-width;
+    color: var(--color-text-dark);
     @include flex-center(column, center, flex-start);
 
     &__container {
         @include flex-center(column, center, center);
-        width: 100%;
+        @include full-width;
     }
 
     &__footer {
         @include flex-center(row, space-between, flex-start);
-        width: 100%;
+        @include full-width;
+
         margin-top: 40px;
         gap: 30px;
 
-        @media (width < 768px) {
+        @media (width < $breakpoint-tablet) {
             flex-direction: column;
         }
     }
 
     &__actions {
         @include flex-center(row, flex-start, flex-start);
+
         gap: 16px;
         flex-wrap: wrap;
 
-        @media (max-width: 1024px) {
-            width: 100%;
+        @media (max-width: $breakpoint-desktop) {
+            @include full-width;
             flex-direction: column;
-        } 
-        @media (width < 768px) {
-            width: 100%;
+        }
+
+        @media (width < $breakpoint-tablet) {
+            @include full-width;
             @include flex-center(column, center, center);
         }
     }
 }
 
 .cart__summary {
-    background-color: $color-bg-dark;
-    color: $color-white;
+    background-color: var(--color-bg-dark);
+    color: var(--color-white);
+
     padding: 42px;
     width: 571px;
     height: 320;
+
     box-sizing: border-box;
 
-    @media (width1< 768px) {
-        width: 100%;
+    @media (width1< $breakpoint-tablet) {
+        @include full-width;
     }
 }
 
 .card__summary--contain {
     @include flex-center(column, flex-start, flex-start);
-    width: 100%;
+    @include full-width;
 }
 
 .card__summary--row {
     @include flex-center(row, space-between, flex-start);
-    width: 100%;
+    @include full-width;
     margin-bottom: 15px;
 }
 
@@ -86,7 +92,7 @@
 
 
 .custom-table {
-    width: 100%;
+    @include full-width;
     font-family: $font-family-main;
 
     &__row {
@@ -95,22 +101,22 @@
 
         align-items: center;
         box-sizing: border-box;
-        width: 100%;
+        @include full-width;
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             display: flex;
             flex-wrap: wrap;
             position: relative;
             padding: 20px;
-            border: 1px solid $color-border-light;
-            border-radius: 8px;
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--border-radius-md);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         }
 
         &--head {
-            background-color: $color-bg-dark;
+            background-color: var(--color-bg-dark);
             height: 56px;
-            color: $color-white;
+            color: var(--color-white);
             font-size: $font-size-s;
             font-weight: $font-weight-semibold;
             text-transform: uppercase;
@@ -121,7 +127,7 @@
                 text-align: center;
             }
 
-            @media (max-width: 768px) {
+            @media (max-width: $breakpoint-tablet) {
                 display: none;
             }
         }
@@ -134,30 +140,33 @@
                 position: absolute;
                 bottom: 0;
                 left: 0;
-                width: 100%;
+                @include full-width;
                 height: 2px;
-                background-color: $color-primary;
+                background-color: var(--color-primary);
             }
         }
     }
 
     &__col {
         @include flex-center(row, center, center);
+
         font-size: $font-size-base;
         font-weight: $font-weight-bold;
-        color: $color-black;
+        color: var(--color-black);
+
         box-sizing: border-box;
 
         padding-left: 5px;
         padding-right: 5px;
 
-        @media (max-width: 768px) {
-            width: 100%;
+        @media (max-width: $breakpoint-tablet) {
+            @include full-width;
+
             justify-content: space-between;
             grid-column: auto !important;
             text-align: right;
             padding: 4px 0;
-            border-bottom: 1px dashed rgba(0, 0, 0, 0.05);
+            border-bottom: 1px dashed var(--color-overlay-dark);
 
             &:last-child {
                 border-bottom: none;
@@ -174,7 +183,7 @@
             }
 
 
-            @media (max-width: 768px) {
+            @media (max-width: $breakpoint-tablet) {
                 position: absolute;
                 top: 12px;
                 left: 12px;
@@ -198,30 +207,30 @@
 
         &--title {
             grid-column: 2;
+
             font-family: $font-family-secondary;
             font-size: $font-size-lg;
             font-weight: $font-weight-bold;
 
-            @media (max-width: 768px) {
+            @media (max-width: $breakpoint-tablet) {
                 font-size: $font-size-base;
                 text-align: center;
                 justify-content: center;
-
-
             }
         }
 
         &--price {
             grid-column: 3;
+
             font-family: $font-family-main;
             font-size: $font-size-medium;
             font-weight: $font-weight-bold;
 
-            @media (max-width: 768px) {
+            @media (max-width: $breakpoint-tablet) {
                 &::before {
                     content: "Price:";
-                    color: $color-text-muted;
-                    font-weight: 600;
+                    color: var(--color-text-muted);
+                    font-weight: $font-weight-semibold;
                 }
             }
         }
@@ -229,30 +238,29 @@
         &--quantity {
             grid-column: 4;
 
-            @media (max-width: 768px) {
+            @media (max-width: $breakpoint-tablet) {
 
                 &::before {
                     content: "Quantity:";
-                    color: $color-text-muted;
-                    font-weight: 600;
+                    color: var(--color-text-muted);
+                    font-weight: $font-weight-semibold;
                 }
             }
         }
 
         &--total {
             grid-column: 5;
+
             font-family: $font-family-main;
             font-size: $font-size-medium;
             font-weight: $font-weight-bold;
 
-            @media (max-width: 768px) {
+            @media (max-width: $breakpoint-tablet) {
 
                 &::before {
                     content: "Total:";
-                    color: $color-text-muted;
-                    font-weight: 600;
-
-
+                    color: var(--color-text-muted);
+                    font-weight: $font-weight-semibold;
                 }
             }
         }
@@ -261,7 +269,7 @@
         &--price,
         &--quantity,
         &--total {
-            @media (max-width: 768px) {
+            @media (max-width: $breakpoint-tablet) {
                 padding-left: 90px;
             }
         }
@@ -274,7 +282,7 @@
                 height: 20px;
             }
 
-            @media (max-width: 768px) {
+            @media (max-width: $breakpoint-tablet) {
                 position: absolute;
                 top: 12px;
                 right: 12px;

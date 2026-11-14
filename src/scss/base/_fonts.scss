@@ -4,8 +4,8 @@
 
 body {
   font-family: $font-family-main;
-  color: $color-text-dark;
-  background-color: $color-white;
+  color: var(--color-black);
+  background-color: var(--color-white);
 }
 
 .footer {

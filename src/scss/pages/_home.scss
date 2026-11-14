@@ -5,18 +5,19 @@
 .main {
     &--home {
         @include flex-center(column, center, flex-start);
+        @include full-width;
         gap: 119px;
 
-        
-         @media (max-width: 1440px) {
+
+        @media (max-width: $breakpoint-large) {
             gap: 80px;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             gap: 50px;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             gap: 30px;
         }
     }
@@ -24,33 +25,33 @@
 
 // --- Hero Section ---
 .hero {
-    width: 100%;
-    background-color: $color-bg-light;
+    @include full-width;
+    background-color: var(--color-bg-light);
     padding: 116px 0 120px 0;
 
-    @media (max-width: 1440px) {
+    @media (max-width: $breakpoint-large) {
         padding: 86px 0;
 
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: $breakpoint-desktop) {
         padding: 70px 0;
 
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: $breakpoint-tablet) {
         padding: 50px 0;
     }
 
     &__container {
         @include flex-center(row, space-between, center);
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             display: grid;
             grid-template-columns: 50% 1fr;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             display: grid;
             grid-template-columns: 65% 1fr;
         }
@@ -63,21 +64,20 @@
     &__title {
         font-size: $font-size-title-xl;
         font-weight: $font-weight-bold;
+        color: var(--color-black);
+
         margin-bottom: 20px;
-        color: $color-black;
         line-height: 1.2;
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             font-size: $font-size-title-lg;
-
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             font-size: $font-size-title-lg;
-
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             font-size: $font-size-title-s;
         }
     }
@@ -85,21 +85,20 @@
     &__text {
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
-        color: $color-text-dark;
+        color: var(--color-text-dark);
+
         margin-bottom: 30px;
         line-height: 1.2;
     }
 
     &__image-wrapper {
         flex: 1;
-        display: flex;
-        justify-content: center;
+        @include flex-center(row, center, center);
 
         img {
-            width: 100%;
+            @include full-width;
             height: auto;
             object-fit: contain;
-
         }
     }
 }
@@ -107,64 +106,67 @@
 // --- Promo Section (Discount & Author) ---
 .promo {
     margin-top: -238px;
-    width: 100%;
+    @include full-width;
 
-    @media (max-width: 1440px) {
+    @media (max-width: $breakpoint-large) {
         margin-top: -200px;
-
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: $breakpoint-desktop) {
         margin-top: -159px;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: $breakpoint-tablet) {
         margin-top: -119px;
     }
 
     &__container {
         @include flex-center(row, space-between, center);
-        overflow: hidden;
-        background-color: transparent;
         height: 566px;
 
-        @media (max-width: 768px) {
+        overflow: hidden;
+        background-color: transparent;
+
+
+        @media (max-width: $breakpoint-tablet) {
             flex-direction: column;
             height: auto;
         }
     }
 
     &__card {
+        @include full-height;
         width: 50%;
-        height: 100%;
+
     }
 
     &__card--testimonial {
-        height: 100%;
-        background-color: $color-white;
+        @include full-height;
+        background-color: var(--color-white);
         padding: 91px 86px 76px 70px;
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             @include flex-center(column, center, flex-start);
             padding: 71px 66px 56px 50px;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             padding: 31px 26px 36px 30px;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             @include flex-center(column, center, flex-start);
-            width: 100%;
+            @include full-width;
         }
     }
 
     &__card--author {
-        height: auto;
         @include flex-center(row, center, center);
+
+        height: auto;
         gap: 16px;
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             justify-content: flex-start;
             margin-bottom: 20px;
         }
@@ -175,29 +177,30 @@
         flex: 1;
         @include flex-center(column, center, flex-start);
         gap: 7px;
-
     }
 
     &__author-avatar {
-        width: 85px;
-        height: 93px;
-        border-radius: 50%;
+        width: var(--avatar-size-md);
+        height: var(--avatar-size-lg);
+        border-radius: var(--border-radius-round);
+
         object-fit: cover;
     }
 
     &__author-name {
         font-size: $font-size-xxl;
         font-weight: $font-weight-bold;
+        color: var(--color-black);
+
         margin: 0;
-        color: $color-black;
     }
 
     &__author-role {
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
-        color: $color-black;
+        color: var(--color-black);
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             font-size: $font-size-base;
             margin-bottom: 10px;
         }
@@ -206,9 +209,11 @@
     &__title {
         font-size: $font-size-title-lg;
         font-weight: $font-weight-bold;
+        color: var(--color-black);
+
         margin-bottom: 30px;
         margin-top: 28px;
-        color: $color-black;
+
 
         @media (max-width: 1400px) {
             font-size: $font-size-title;
@@ -216,7 +221,7 @@
             margin-top: 18px;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             font-size: $font-size-xxxl
         }
     }
@@ -224,18 +229,19 @@
     &__text {
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
-        color: $color-text-dark;
+        color: var(--color-text-dark);
+
         margin-bottom: 29px;
 
         &:last-child {
             margin-bottom: 0;
         }
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             margin-bottom: 20px;
         }
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             font-size: $font-size-base;
             margin-bottom: 10px;
         }
@@ -243,11 +249,12 @@
 
     &__card--discount {
         @include flex-center(column, flex-start, flex-start);
+
         position: relative;
         padding: 0;
 
-        @media (max-width: 768px) {
-            width: 100%;
+        @media (max-width: $breakpoint-tablet) {
+            @include full-width;
         }
     }
 
@@ -255,8 +262,8 @@
         position: absolute;
         top: 0;
         left: 0;
-        width: 100%;
-        height: 100%;
+        @include full-width;
+        @include full-height;
         display: block;
         object-fit: cover;
         object-position: center;
@@ -269,18 +276,19 @@
         gap: 30px;
         z-index: 5;
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             @include flex-center(column, center, flex-start);
+            @include full-height;
+
             padding: 50px;
-            height: 100%;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
+            @include full-height;
             padding: 40px;
-            height: 100%;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             @include flex-center(column, flex-start, flex-start);
             padding: 89px 50px 59px 70px;
             gap: 30px;
@@ -290,13 +298,13 @@
     &__discount-title {
         font-size: $font-size-title-xl;
         font-weight: $font-weight-bold;
-        color: $color-white;
+        color: var(--color-white);
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             font-size: $font-size-title-lg;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             font-size: $font-size-title-xl;
         }
     }
@@ -304,65 +312,72 @@
     &__discount-text {
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
+        color: var(--color-white);
+
         margin-bottom: 24px;
-        color: $color-white;
     }
 }
 
-.suitcases{
- width: 100%;
-     @include flex-center(column, center, center);
+.suitcases {
+    @include full-width;
+    @include flex-center(column, center, center);
 
     &-slider {
-    position: relative;
-    width: 100%;
-    height: auto;
-    display: flex;
-    align-items: center;
+        position: relative;
+        @include full-width;
+        height: auto;
+        display: flex;
+        align-items: center;
 
-    &__btn {
-        display: none;
-        //   @include flex-center(row, center, center);
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        z-index: 10;
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        border: none;
-        background-color: rgba(255, 255, 255, 0.9);
-        color: #000;
-        font-size: 20px;
-        cursor: pointer;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        transition: background-color 0.3s ease, transform 0.2s ease;
+        &__btn {
+            display: none;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            width: 44px;
+            height: 44px;
+            border-radius: var(--border-radius-round);
+            border: none;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #000;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: background-color var(--transition-base), transform var(--transition-fast);
 
-         @media (max-width: 1640px) {
-             @include flex-center(row, center, center);
-         }
-            
-        
-        &:hover {
-            background-color: #fff;
-            transform: translateY(-50%) scale(1.08);
+            @media (max-width: 1640px) {
+                @include flex-center(row, center, center);
+            }
+
+
+            &:hover {
+                background-color: var(--color-white);
+                transform: translateY(-50%) scale(1.08);
+            }
+
+            &--prev {
+                left: -20px;
+
+                @media (max-width: $breakpoint-tablet) {
+                    left: 10px;
+                }
+            }
+
+            &--next {
+                right: -20px;
+
+                @media (max-width: $breakpoint-tablet) {
+                    right: 10px;
+                }
+            }
         }
 
-        &--prev {
-            left: -20px;
-            @media (max-width: 768px) { left: 10px; }
-        }
-
-        &--next {
-            right: -20px;
-            @media (max-width: 768px) { right: 10px; }
-        }
     }
-     
 }
-}
+
 .testimonials-section,
-.products-section{
-     width: 100%;
-     @include flex-center(column, center, center);
+.products-section {
+    @include full-width;
+    @include flex-center(column, center, center);
 }

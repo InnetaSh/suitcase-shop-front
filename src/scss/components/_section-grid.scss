@@ -2,13 +2,14 @@
 @use '../abstracts/mixins' as *;
 
 .section-grid {
-    width: 100%;
+    @include full-width;
     @include flex-center(column, center, center);
 
     &__container {
         @include flex-center(column, center, center);
-        width: 100%;
-        max-width: 100%;
+        @include full-width;
+        @include max-full-width;
+
         height: auto;
         gap: 60px;
     }
@@ -22,22 +23,22 @@
     &__title {
         font-size: $font-size-title-lg;
         font-weight: $font-weight-bold;
-        color: $color-black;
+        color: var(--color-black);
     }
 
     &__subtitle {
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
-        color: $color-text-dark;
+        color: var(--color-text-dark);
     }
 
     &__grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 39px;
-        width: 100%;
+        @include full-width;
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
             justify-content: center;
             align-items: center;
@@ -45,7 +46,7 @@
             gap: 24px;
         }
 
-        @media (width < 768px) {
+        @media (width < $breakpoint-tablet) {
             grid-template-columns: minmax(0, 1fr);
             justify-content: center;
             align-items: center;
@@ -57,12 +58,12 @@
             gap: 20px;
             padding-bottom: 60px;
 
-            @media (max-width: 1024px) {
-                grid-template-columns: repeat(2, minmax(0, 1fr)); // На планшетах делаем 2 колонки
+            @media (max-width: $breakpoint-desktop) {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
             @media (max-width: 576px) {
-                grid-template-columns: minmax(0, 1fr); // На мобилках 1 колонка
+                grid-template-columns: minmax(0, 1fr);
             }
         }
 
@@ -72,7 +73,7 @@
 
             padding-bottom: 60px;
 
-            @media (max-width: 1024px) {
+            @media (max-width: $breakpoint-desktop) {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
@@ -87,8 +88,9 @@
             justify-content: flex-start;
             align-items: stretch;
 
-            width: 100%;
-            min-width: 0;
+            @include full-width;
+            @include min-width--zero;
+
             overflow-x: auto;
 
             scroll-snap-type: x mandatory;
@@ -99,20 +101,25 @@
             margin: 0;
             gap: 39px;
 
+
+            @media (min-width: 1700.01px) {
+                justify-content: space-between;
+            }
+
             &::-webkit-scrollbar {
                 display: none;
             }
 
             .suitcases-card {
-                flex: 0 0 296px;
-                width: 296px;
-                min-width: 296px;
-                max-width: 296px;
+                flex: 0 0 var(--card-width);
+                width: var(--card-width);
+                min-width: var(--card-width);
+                max-width: var(--card-width);
 
                 scroll-snap-align: start;
             }
 
-            @media (max-width: 1440px) {
+            @media (max-width: $breakpoint-large) {
                 gap: 24px;
             }
 
@@ -125,6 +132,7 @@
     &__underline {
         position: relative;
         display: inline-block;
+
         padding-bottom: 6px;
 
         &::after {
@@ -132,9 +140,9 @@
             position: absolute;
             bottom: 0;
             left: 0;
-            width: 100%;
+            @include full-width;
             height: 2px;
-            background-color: $color-primary;
+            background-color: var(--color-primary);
         }
     }
 }

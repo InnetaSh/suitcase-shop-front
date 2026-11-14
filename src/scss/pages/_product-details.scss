@@ -9,39 +9,39 @@
 
 
 .product-details {
-    width: 100%;
+    @include full-width;
     margin-bottom: 100px;
 
     &__container {
         @include flex-center(column, flex-start, center);
         gap: 77px;
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             gap: 60px;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             gap: 50px;
         }
 
     }
 
     &__layout {
-        width: 100%;
+        @include full-width;
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         height: 1018px;
         gap: 43px;
         align-items: stretch;
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             grid-template-columns: minmax(310px, 1fr) 1fr;
             ;
             height: auto;
             align-items: start;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             grid-template-columns: 1fr;
             gap: 40px;
         }
@@ -50,10 +50,10 @@
     &__gallery {
         @include flex-center(column, flex-start, center);
         gap: 5px;
-        width: 100%;
+        @include full-width;
         overflow: hidden;
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             display: grid;
             grid-template-columns: 1fr minmax(0, 147px);
             height: 450px;
@@ -64,29 +64,29 @@
         @include flex-center(row, center, center);
         max-width: 645px;
         height: 860px;
-        width: 100%;
-        background-color: $color-white;
+        @include full-width;
+        background-color: var(--color-white);
         overflow: hidden;
 
         img {
-            width: 100%;
-            height: 100%;
+            @include full-width;
+            @include full-height;
             object-fit: cover;
-            transition: transform 0.3s ease;
+            transition: transform var(--transition-base);
         }
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             height: auto;
         }
 
-        @media (max-width: 1024px) {
-            height: 400px;
-            width: 100%;
+        @media (max-width: $breakpoint-desktop) {
+            height: var(--card-image-height);
+            @include full-width;
         }
 
-        @media (max-width: 768px) {
-            height: 100%;
-            width: 100%;
+        @media (max-width: $breakpoint-tablet) {
+            @include full-height;
+            @include full-width;
         }
 
     }
@@ -94,19 +94,19 @@
     &__thumbnails {
         @include flex-center(row, center, center);
         gap: 16px;
-        width: 100%;
+        @include full-width;
         padding-bottom: 8px;
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             display: grid;
             grid-template-columns: repeat(auto-fill, 147px);
             justify-content: space-between;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             @include flex-center(column, flex-start, center);
             gap: 10px;
-            height: 100%;
+            @include full-height;
 
             overflow-y: auto;
             overflow-x: hidden;
@@ -121,11 +121,11 @@
             }
 
             &::-webkit-scrollbar-thumb {
-                background: $color-border-light;
-                border-radius: 3px;
+                background: var(--color-border-light);
+                border-radius: var(--border-radius-xm);
 
                 &:hover {
-                    background: $color-primary;
+                    background: var(--color-primary);
                 }
             }
         }
@@ -138,29 +138,29 @@
         height: 148px;
         background-color: transparent;
         border: 2px solid transparent;
-        border-radius: 4px;
+        border-radius: var(--border-radius-sm);
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
         padding: 6px;
-        transition: border-color 0.2s ease;
+        transition: border-color var(--transition-fast);
 
         img {
-            max-width: 100%;
-            max-height: 100%;
+            @include max-full-width;
+            @include full-height;
             object-fit: contain;
         }
 
         &:hover {
-            border-color: lighten($color-primary, 20%);
+            border-color: var(--color-primary);
         }
 
         &.active {
-            border-color: $color-primary;
+            border-color: var(--color-primary);
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             flex: 0 0 90px;
             width: 127px;
             height: 127px;
@@ -169,10 +169,10 @@
 
     &__info {
         @include flex-center(column, flex-start, flex-start);
-        width: 100%;
-        height: 100%;
+        @include full-width;
+        @include full-height;
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             display: contents;
         }
     }
@@ -180,7 +180,7 @@
     &__title {
         font-size: $font-size-title;
         font-weight: $font-weight-bold;
-        color: $color-black;
+        color: var(--color-black);
         margin-bottom: 17px;
     }
 
@@ -193,8 +193,8 @@
         @include flex-center(row, flex-start, flex-start);
 
         img {
-            width: 17px;
-            height: 15px;
+            width: var(--star-width);
+            height: var(--star-height);
         }
     }
 
@@ -203,7 +203,7 @@
         flex-direction: column;
         gap: 12px;
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             flex-direction: row;
             align-items: center;
             justify-content: space-between;
@@ -221,16 +221,16 @@
     &__reviews-count {
         font-size: $font-size-s;
         font-weight: $font-weight-regular;
-        color: $color-text-dark;
+        color: var(--color-text-dark);
     }
 
     &__price {
         font-size: $font-size-xxl;
         font-weight: $font-weight-bold;
-        color: $color-black;
+        color: var(--color-black);
         margin-bottom: 40px;
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             margin-bottom: 20px;
         }
     }
@@ -240,9 +240,9 @@
         gap: 39px;
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
-        color: $color-text-dark;
+        color: var(--color-text-dark);
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             font-size: $font-size-base;
             gap: 19px;
         }
@@ -251,15 +251,15 @@
     &__form {
         @include flex-center(column, flex-start, flex-start);
         gap: 29px;
-        width: 100%;
-        height: 100%;
+        @include full-width;
+        @include full-height;
         margin-top: 69px;
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             margin-top: auto;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             grid-column: 1 / -1;
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -268,7 +268,7 @@
             margin-top: 20px;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             grid-template-columns: 1fr;
         }
 
@@ -278,13 +278,13 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
-        width: 100%;
+        @include full-width;
 
         .form__sorting {
-            width: 100%;
+            @include full-width;
 
             &-select {
-                width: 100%;
+                @include full-width;
             }
         }
     }
@@ -295,13 +295,13 @@
         gap: 59px;
         margin-top: auto;
         height: 148px;
-        width: 100%;
+        @include full-width;
 
-        @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             margin-top: 10px;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             grid-column: 1 / -1;
             margin-top: 10px;
             height: auto;
@@ -311,7 +311,7 @@
 
     &__actions {
         @include flex-center(row, flex-start, center);
-        width: 100%;
+        @include full-width;
         gap: 12px;
 
     }
@@ -319,8 +319,8 @@
     &__quantity {
         flex-shrink: 0;
 
-        @media (max-width: 768px) {
-            width: 100%;
+        @media (max-width: $breakpoint-tablet) {
+            @include full-width;
         }
     }
 
@@ -328,8 +328,8 @@
         flex: 1;
         width: auto;
 
-        @media (max-width: 768px) {
-            width: 100%;
+        @media (max-width: $breakpoint-tablet) {
+            @include full-width;
         }
     }
 
@@ -341,7 +341,7 @@
         &-label {
             font-size: $font-size-title-sm;
             font-weight: $font-weight-bold;
-            color: $color-text-dark;
+            color: var(--color-text-dark);
         }
 
         &-methods {
@@ -356,7 +356,7 @@
 
     &__tabs {
         @include flex-center(column, flex-start, center);
-        width: 100%;
+        @include full-width;
         gap: 39px;
     }
 
@@ -365,7 +365,7 @@
             @include flex-center(row, center, center);
             gap: 120px;
 
-            @media (max-width: 768px) {
+            @media (max-width: $breakpoint-tablet) {
                 gap: 30px;
             }
         }
@@ -375,10 +375,10 @@
             border: none;
             font-size: $font-size-medium;
             font-weight: $font-weight-bold;
-            color: $color-black;
+            color: var(--color-black);
             cursor: pointer;
             position: relative;
-            transition: color 0.2s ease;
+            transition: color var(--transition-fast);
 
 
             &:hover,
@@ -389,9 +389,9 @@
                     position: absolute;
                     bottom: -2px;
                     left: 0;
-                    width: 100%;
+                    @include full-width;
                     height: 2px;
-                    background-color: $color-primary;
+                    background-color: var(--color-primary);
                 }
             }
         }
@@ -399,14 +399,14 @@
         &__content {
             @include flex-center(column, flex-start, center);
 
-            width: 100%;
+            @include full-width;
             gap: 35px;
         }
 
         &__pane {
             display: none;
             font-size: $font-size-sm;
-            color: $color-text-dark;
+            color: var(--color-text-dark);
             line-height: 1.7;
             flex-direction: column;
             gap: 14px;
@@ -421,10 +421,10 @@
 .reviews-section {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    width: 100%;
+    @include full-width;
     gap: 146px;
 
-    @media (max-width: 768px) {
+    @media (max-width: $breakpoint-tablet) {
         grid-template-columns: 1fr;
         flex-wrap: wrap;
         gap: 8px;
@@ -437,15 +437,15 @@
     &__title {
         font-size: $font-size-medium;
         font-weight: $font-weight-bold;
-        color: $color-black;
+        color: var(--color-black);
 
     }
 
 
     &__content {
-        width: 100%;
+        @include full-width;
         @include flex-center(column, flex-start, flex-start);
-        width: 100%;
+        @include full-width;
 
         &--count {
             margin-bottom: 92px;
@@ -460,33 +460,33 @@
 
 .review-card {
     @include flex-center(row, flex-start, flex-start);
-    width: 100%;
+    @include full-width;
     gap: 25px;
 
     &--list {
         @include flex-center(column, flex-start, flex-start);
-        width: 100%;
+        @include full-width;
         gap: 35px;
     }
 
     &__avatar {
-        width: 46px;
-        height: 46px;
+        width: var(--avatar-size-sm);
+        height: var(--avatar-size-sm);
 
         img {
-            border-radius: 50%;
+            border-radius: var(--border-radius-round);
         }
     }
 
     &__info {
         @include flex-center(column, flex-start, flex-start);
-        width: 100%;
+        @include full-width;
         gap: 29px;
     }
 
     &__header {
         @include flex-center(row, space-between, flex-start);
-        width: 100%;
+        @include full-width;
     }
 
     &__meta {
@@ -505,7 +505,7 @@
 
     &__stars {
         @include flex-center(row, flex-start, flex-start);
-        width: 100%;
+        @include full-width;
     }
 
 
@@ -523,26 +523,26 @@
     &__text {
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
-        color: $color-black;
+        color: var(--color-black);
     }
 
 }
 
 .add-review-container {
     @include flex-center(column, flex-end, flex-start);
-    width: 100%;
+    @include full-width;
     gap: 20px;
 
     &__subtitle {
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
-        color: $color-black;
+        color: var(--color-black);
         margin-bottom: 9px
     }
 
     &__rating-field {
         @include flex-center(row, flex-start, center);
-        width: 100%;
+        @include full-width;
         gap: 16px;
     }
 
@@ -554,7 +554,7 @@
 
     &__form-row {
         @include flex-center(row, space-between, center);
-        width: 100%;
+        @include full-width;
         gap: 21px;
         margin-top: 17px;
     }
@@ -563,11 +563,11 @@
 
 .star-rating {
     @include flex-center(row, flex-start, center);
-    width: 100%;
+    @include full-width;
     gap: 4.6px;
 
     img {
-        width: 16px;
-        height: 14.9px;
+        width: var(--star-width-xs);
+        height: var(--star-height);
     }
 }

@@ -5,98 +5,72 @@
 .btn {
   &__primary {
     @include flex-center(row, center, center);
+
     padding: 18px 0 20px 0;
-    width: 175px;
-    height: 60px;
-    background-color: $color-primary;
-    color: $color-white;
+
+    width: var(--button-primary-width);
+    height: var(--button-primary-height);
+
+    background-color: var(--color-primary);
+    color: var(--color-white);
+
     font-size: $font-size-lg;
     font-weight: $font-weight-bold;
     text-decoration: none;
-    border-radius: 0;
-    transition: background-color 0.3s ease;
+
+    border-radius: var(--border-radius-zero);
+    transition: background-color var(--transition-base);
 
     &:hover {
-      background-color: darken($color-primary, 10%);
-    }
-
-    &--xs {
-      width: 90px;
-      font-size: $font-size-xs;
-    }
-
-    &--sm {
-      width: 156px;
-    }
-
-    &--xl {
-      width: 200px;
-    }
-
-    &--xxl {
-      width: 224px;
-    }
-
-    &--xxxl {
-      width: 100%;
-    }
-
-    &--hight-s {
-      height: 40px;
-    }
-
-
-    &--hight-sm {
-      height: 42px;
-    }
-
-    &--text-sm {
-      font-size: $font-size-base;
+      background-color: var(--color-hover-dark);
     }
   }
 
   &__pagination {
-    width: 41px;
-    height: 40px;
-    background-color: transparent;
-    border-radius: 4px;
     @include flex-center(row, center, center);
+
+    width: var(--button-pagination-width);
+    height: var(--button-pagination-height);
+
+    background-color: transparent;
+    border-radius: var(--border-radius-sm);
+
     font-size: $font-size-base-md;
     font-weight: $font-weight-medium;
-    color: $color-black;
     font-family: $font-family-alt;
+    color: var(--color-black);
+
     cursor: pointer;
 
     &--active {
-      background-color: $color-primary;
-      color: $color-white;
+      background-color: var(--color-primary);
+      color: var(--color-white);
     }
   }
 
   &__secondary {
-    height: 40px;
-    width: 88px;
-    background-color: transparent;
-    border: 2px solid $color-primary;
-    border-radius: 4px;
     @include flex-center(row, center, center);
-    gap: 12px;
+
+    width: var(--button-secondary-width);
+    height: var(--button-secondary-height);
+    gap: var(--button-secondary-gap);
+
+    background-color: transparent;
+    border: var(--border-width-base) solid var(--color-primary);
+    border-radius: var(--border-radius-sm);
+
     font-size: $font-size-xss;
     font-weight: $font-weight-bold;
-    color: $color-black;
+    color: var(--color-black);
     font-family: $font-family-alt;
+
     cursor: pointer;
     text-decoration: none;
-    transition: background-color 0.2s ease, color 0.2s ease;
-
-    &--xl {
-      width: 130px;
-      height: 55px;
-    }
+    transition: background-color var(--transition-fast), color var(--transition-fast);
 
     img {
-      width: 8px;
-      height: 8px;
+      width: var(--icon-size-arrow);
+      height: var(--icon-size-arrow);
     }
 
     &--back {
@@ -107,8 +81,8 @@
 
 
     &:hover {
-      background-color: $color-primary;
-      color: $color-white;
+      background-color: var(--color-primary);
+      color: var(--color-white);
     }
 
     &--disabled {
@@ -124,10 +98,13 @@
     &__qty-btn {
       background: transparent;
       border: none;
-      font-size: 20px;
+
+      font-size: $font-size-xxl;
       font-weight: $font-weight-bold;
-      color: $color-black;
+      color: var(--color-black);
+
       cursor: pointer;
+
       padding: 4px 10px;
       line-height: 1;
 
@@ -137,13 +114,17 @@
     }
 
     &__qty-input {
-      width: 32px;
+      width: var(--button-qty-input-width);
+
+      background: transparent;
       border: none;
       text-align: center;
-      color: $color-text-dark;
+
+
+      color: var(--color-text-dark);
       font-size: $font-size-base-md;
       font-weight: $font-weight-bold;
-      background: transparent;
+
       outline: none;
 
       &::-webkit-inner-spin-button,
@@ -161,18 +142,23 @@
 
     button {
       @include flex-center(row, center, center);
-      width: 30px;
-      height: 30px;
+
+      width: var(--button-quantity-width);
+      height: var(--button-quantity-height);
+
       background: none;
       border: none;
+
+      color: var(--color-black);
       font-size: $font-size-lg;
       font-weight: $font-weight-bold;
+
       cursor: pointer;
-      color: $color-black;
+
       transition: color 0.2s;
 
       &:hover {
-        color: $color-primary;
+        color: var(--color-primary);
       }
     }
 
@@ -183,6 +169,7 @@
     span {
       min-width: 24px;
       text-align: center;
+
       font-family: $font-family-main;
       font-size: $font-size-medium;
       font-weight: $font-weight-bold;
@@ -191,10 +178,11 @@
 
   &__close {
     @include flex-center(row, center, center);
-    width: 25px;
-    height: 25px;
+    width: var(--button-close-width);
+    height: var(--button-close-height);
+
     font-size: $font-size-title;
-    transition: font-size 0.3s ease;
+    transition: font-size var(--transition-base);
 
     &:hover {
       font-size: $font-size-title-lg;
@@ -204,10 +192,13 @@
   &--checkbox {
     display: inline-flex;
     align-items: center;
+
     gap: 7px;
+
     font-size: $font-size-xxss;
     font-weight: $font-weight-regular;
-    color: $color-text-muted;
+    color: var(--color-text-muted);
+
     cursor: pointer;
     user-select: none;
 
@@ -219,27 +210,29 @@
       width: 0;
     }
 
-
     .checkbox-custom {
-      width: 14px;
-      height: 14px;
-      min-width: 14px;
-      border: 1px solid $color-text-muted;
-      background-color: $color-white;
+      width: var(--button-checkbox-size);
+      height: var(--button-checkbox-size);
+      min-width: var(--button-checkbox-size);
+
+      border: var(--border-width-thin) solid var(--color-text-muted);
+      background-color: var(--color-white);
+
       display: inline-block;
       position: relative;
-      transition: all 0.2s ease;
+
+      transition: all var(--transition-fast);
     }
 
     &:hover {
       .checkbox-custom {
-        border-color: $color-primary;
+        border-color: var(--color-primary);
       }
     }
 
     input[type="checkbox"]:checked+.checkbox-custom {
-      background-color: $color-primary; // Ваш активный цвет (розовый)
-      border-color: $color-primary;
+      background-color: var(--color-primary);
+      border-color: var(--color-primary);
 
       &::after {
         content: "";
@@ -248,7 +241,7 @@
         top: 1px;
         width: 4px;
         height: 8px;
-        border: solid white;
+        border: solid var(--color-white);
         border-width: 0 2px 2px 0;
         transform: rotate(45deg);
       }
@@ -270,14 +263,16 @@
 
     .checkbox-custom-star {
       display: inline-block;
-      width: 16px;
-      height: 14px;
-      min-width: 14px;
+      width: var(--button-checkbox-size-lg);
+      height: var(--button-checkbox-size);
+      min-width: var(--button-checkbox-size);
+
       background-image: url("../assets/icons/ui/star-empty--gold.svg");
       background-repeat: no-repeat;
       background-position: center;
       background-size: contain;
-      transition: background-image 0.2s ease;
+
+      transition: background-image var(--transition-fast);
     }
 
     &:hover .checkbox-custom-star {
@@ -289,14 +284,71 @@
     }
 
     input[type="checkbox"]:focus-visible+.checkbox-custom-star {
-      outline: 2px solid $color-text-muted;
+      outline: var(--border-width-base) solid var(--color-text-muted);
       outline-offset: 2px;
     }
   }
 
   &__full-width {
-    @media (max-width: 768px) {
-      width: 100%;
+    @media (max-width: $breakpoint-tablet) {
+      @include full-width;
     }
+  }
+
+  &--width-xxs {
+    width: var(--button-width-xxs);
+  }
+
+  &--width-xs {
+    width: var(--button-width-xs);
+  }
+
+  &--width-sm {
+    width: var(--button-width-sm);
+  }
+
+  &--width-md {
+    width: var(--button-width-md);
+  }
+
+  &--width-lg {
+    width: var(--button-width-lg);
+  }
+
+  &--width-xl {
+    width: var(--button-width-xl);
+  }
+
+  &--width-full {
+    @include full-width;
+  }
+
+  &__full-width-tablet {
+    @media (max-width: $breakpoint-tablet) {
+      @include full-width;
+    }
+  }
+
+  &--height-xs {
+    height: var(--button-height-xs);
+  }
+
+  &--height-sm {
+    height: var(--button-height-sm);
+  }
+   &--height-md {
+    height: var(--button-height-md);
+  }
+
+  &--height-lg {
+    height: var(--button-height-ld);
+  }
+
+  &--text-xs {
+    font-size: $font-size-xs;
+  }
+
+  &--text-sm {
+    font-size: $font-size-base;
   }
 }

@@ -4,35 +4,39 @@
 // --- product-card ---
 .product-card {
     @include flex-center(column, flex-start, center);
+    @include full-width;
+
     position: relative;
-    width: 100%;
-    min-width: 296px;
-    height: 569px;
+    min-width: var(--card-width);
+
     overflow: hidden;
-    color: $color-white;
+    color: var(--color-white);
     gap: 16px;
 
-    @media (max-width: 1024px) {
+    @media (max-width: $breakpoint-desktop) {
         gap: 14px;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: $breakpoint-tablet) {
         gap: 12px;
     }
-
 
     &__bg {
         @include flex-center(column, center, center);
         position: relative;
-        background-color: $color-white;
-        min-width: 296px;
-        height: 400px;
+
+        height: var(--card-image-height);
+
+        background-color: var(--color-white);
+        min-width: var(--card-width);
+        height: var(--card-image-height);
+
         overflow: hidden;
     }
 
     &__image {
-        min-width: 296px;
-        height: 400px;
+        min-width: var(--card-width);
+        height: var(--card-image-height);
         object-fit: contain;
     }
 
@@ -40,27 +44,32 @@
         position: absolute;
         top: 15px;
         left: 15px;
-        background-color: $color-primary;
-        color: $color-white;
+
+        background-color: var(--color-primary);
+
+        color: var(--color-white);
         font-size: $font-size-xs;
         font-weight: $font-weight-bold;
+
         padding: 6px 10.25px 7px 10.75px;
         text-transform: uppercase;
         z-index: 2;
     }
 
     &__content {
-        flex: 1;
-        width: 296px;
-        height: auto;
         @include flex-center(column, flex-start, center);
+        flex: 1;
+
+        width: var(--card-width);
+        height: auto;
+
         gap: 15px;
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             gap: 20px;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             gap: 4px;
         }
     }
@@ -68,13 +77,15 @@
     &__title {
         @include flex-center(column, flex-start, center);
         text-align: center;
+
         font-size: $font-size-xl;
         font-weight: $font-weight-bold;
-        color: $color-black;
+        color: var(--color-black);
+
         margin-top: 0;
         height: 52px;
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             min-height: auto;
         }
     }
@@ -82,57 +93,65 @@
     &__price {
         font-size: $font-size-xl;
         font-weight: $font-weight-bold;
-        color: $color-text-dark;
+        color: var(--color-text-dark);
+
         height: 23px;
     }
 
     &__actions {
-        width: 100%;
-        margin-bottom: 0;
+        @include full-width;
         @include flex-center(row, center, flex-end);
+
+        margin-bottom: 0;
         gap: 10px;
     }
 }
-
-
 
 // --- suitcases-card ---
 .suitcases-card {
     @include flex-center(column, flex-start, flex-start);
     position: relative;
+
     min-width: auto;
-    width: 296px;
-    height: 569px;
-    color: $color-white;
-    transition: box-shadow 0.4s ease;
+    width: var(--card-width);
+    height: var(--card-image-height-xl);
+    color: var(--color-white);
+
+    transition: box-shadow var(--transition-slow);
 
 
     &__inner {
         position: absolute;
+
         top: 0;
         left: 0;
-        width: 100%;
-        height: 100%;
+        @include full-width;
+        @include full-height;
+
         overflow: hidden;
     }
 
     &__bg {
         position: absolute;
+
         top: 0;
         left: 0;
-        width: 100%;
-        height: 100%;
+        @include full-width;
+        @include full-height;
+
         object-fit: cover;
         z-index: 0;
-        transition: transform 0.4s ease;
+        transition: transform var(--transition-slow);
     }
 
     &__overlay {
         position: absolute;
+
         top: 0;
         left: 0;
-        width: 100%;
-        height: 100%;
+        @include full-width;
+        @include full-height;
+
         background: linear-gradient(180deg,
                 rgba(0, 0, 0, 0.1) 0%,
                 rgba(0, 0, 0, 0.75) 100%);
@@ -140,8 +159,9 @@
     }
 
     &__content {
-        height: 100%;
+        @include full-height;
         @include flex-center(column, flex-end, center);
+
         padding: 0 73px 44px 40px;
         position: relative;
         z-index: 2;
@@ -151,22 +171,21 @@
     &__title {
         font-size: $font-size-xl;
         font-weight: $font-weight-bold;
-        color: $color-white;
+        color: var(--color-white);
     }
 
     &__description {
         font-size: $font-size-xl;
         font-weight: $font-weight-regular;
-        color: $color-white;
+        color: var(--color-white);
     }
 
     &:hover {
-        box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.9);
     }
 
     &:hover &__bg {
         transform: scale(1.1);
-
     }
 }
 
@@ -174,15 +193,19 @@
 // --- testimonial-card ---
 
 .testimonial-card {
-    background-color: $color-white;
     @include flex-center(column, center, center);
     flex: 1;
+
+    background-color: var(--color-white);
+
     max-width: 420px;
     height: 336px;
+
     gap: 25px;
     padding: 0 42.8px 0 39.2px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    transition: transform 0.3s ease;
+
+    transition: transform var(--transition-base);
 
     &:hover {
         transform: translateY(-5px);
@@ -191,25 +214,27 @@
     &__bg {
         width: 98px;
         height: 98px;
-        border-radius: 50%;
+
+        border-radius: var(--border-radius-round);
         overflow: hidden;
     }
 
     &__avatar {
-        width: 100%;
-        height: 100%;
+        @include full-width;
+        @include full-height;
+
         object-fit: cover;
     }
 
     &__text {
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
-        color: $color-black;
+        color: var(--color-black);
     }
 
     &__author {
         font-size: $font-size-medium;
         font-weight: $font-weight-bold;
-        color: $color-primary;
+        color: var(--color-primary);
     }
 }

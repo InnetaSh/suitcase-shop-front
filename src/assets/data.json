@@ -141,7 +141,7 @@
     "salesStatus": false,
     "rating": 4.5,
     "popularity": 82,
-    "blocks": []
+    "blocks": ["Selected Products"]
   },
   {
     "id": "SU012",
@@ -180,7 +180,7 @@
     "salesStatus": false,
     "rating": 4.2,
     "popularity": 78,
-    "blocks": []
+    "blocks": ["New Products Arrival"]
   },
   {
     "id": "KL015",

@@ -5,18 +5,19 @@
 .main {
     &--about {
         @include flex-center(column, center, flex-start);
+        @include full-width;
         gap: 130px;
         margin-bottom: 123px;
 
-         @media (max-width: 1440px) {
+        @media (max-width: $breakpoint-large) {
             gap: 80px;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: $breakpoint-desktop) {
             gap: 50px;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: $breakpoint-tablet) {
             gap: 30px;
         }
     }
@@ -27,40 +28,43 @@
 }
 
 .promo-section {
-    background-color: $color-white;
+    background-color: var(--color-white);
 
     &__container {
         @include flex-center(row, center, center);
+        @include full-width;
+
         align-items: stretch;
-        width: 100%;
         box-sizing: border-box;
+
         gap: 38px;
     }
 
     &__content {
         @include flex-center(column, center, flex-start);
+        @include min-width--zero;
         flex: 1;
-        min-width: 0;
     }
 
     &__media {
+        @include min-width--zero;
+         @include flex-center(column, center, flex-end);
         width: 47%;
-        min-width: 0;
-        display: flex;
-        align-items: stretch;
     }
 
     &__title {
         font-size: $font-size-title-lg;
         font-weight: $font-weight-bold;
-        color: $color-black;
+        color: var(--color-black);
+
         margin-bottom: 30px;
     }
 
     &__text {
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
-        color: $color-black;
+        color: var(--color-black);
+
         margin-bottom: 30px;
     }
 
@@ -70,10 +74,12 @@
 
     &__image {
         display: block;
-        width: 100%;
-        height: 100%;
+
+        @include full-width;
+        @include full-height;
         min-height: 352px;
         max-width: 615px;
+
         object-fit: cover;
     }
 
@@ -84,7 +90,7 @@
     }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: $breakpoint-desktop) {
     .promo-section {
         padding: 40px 0;
 
@@ -94,57 +100,63 @@
         }
 
         &__content {
-            width: 100%;
+            @include full-width;
             @include flex-center(column, center, center);
         }
 
         &__media {
-            width: 100%;
+            @include full-width;
             order: -1;
         }
 
         &__image {
-            width: 100%;
+            @include full-width;
+            @include min-height--zero;
+
             max-width: none;
             height: auto;
-            min-height: 0;
         }
-
     }
 }
 
 .team-card {
-    @include flex-center(column, flex-start, flex-start);
+    @include flex-center(column, flex-start, center);
+    @include full-width;
+
     position: relative;
-    width: 100%;
     overflow: hidden;
-    color: $color-white;
+
+    color: var(--color-white);
     gap: 27px;
 
 
     &__image {
-        width: 100%;
+        @include full-width;
+
         height: 340px;
         object-fit: contain;
     }
 
     &__content {
         flex: 1;
-        width: 100%;
+
+        @include full-width;
         @include flex-center(column, center, center);
+
         gap: 24px;
     }
 
     &__title {
         text-align: center;
+        
         font-size: $font-size-xxxl;
         font-weight: $font-weight-bold;
-        color: $color-black;
+        color: var(--color-black);
     }
 
     &__subtitle {
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
-        color: $color-text-dark;
+        color: var(--color-text-dark);
     }
 }

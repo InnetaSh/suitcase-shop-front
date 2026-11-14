@@ -160,7 +160,7 @@ function createProductCard(item) {
                 <p class="product-card__price">$${item.price}</p>
 
                 <div class="product-card__actions">
-                    <button class="btn btn__primary btn__primary--sm btn__primary--hight-s">
+                    <button class="btn btn__primary btn--width-sm btn--height-xs">
                         ${buttonText}
                     </button>
                 </div>

@@ -114,9 +114,72 @@
                         <a href="#" class="forgot-password">Forgot Your Password?</a>
                     </div>
 
-                    <button type="submit" class="btn btn__primary btn__primary--xxxl">LOG IN</button>
+                    <button type="submit" class="btn btn__primary btn--width-full">LOG IN</button>
                 </form>
             </div>
+        </div>
+       <div class="header__search-container">
+               <div class="search container" id="search__container">
+                    <form class="search__container">
+                        <div class="search__grid underline underline__after underline__before">
+                            <div class="product-details__option">
+                                <label class="form__label" for="select-size">Size</label>
+                                <div class="form__sorting" id="customSelect">
+                                    <div class="form__sorting-current">
+                                        <span class="form__sorting-value" data-value="default">Default Sorting</span>
+                                        <img src="../assets/icons/ui/arrow-down.svg" alt="Arrow"
+                                            class="form__sorting-arrow">
+                                    </div>
+
+                                    <ul class="form__sorting-dropdown" id="select-size" aria-label="Choose Size">
+
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="product-details__option">
+                                <label class="form__label">Color</label>
+                                <div class="form__sorting">
+                                    <div class="form__sorting-current">
+                                        <span class="form__sorting-value" data-value="">Choose Color</span>
+                                        <img src="../assets/icons/ui/arrow-down.svg" alt="Arrow"
+                                            class="form__sorting-arrow">
+                                    </div>
+                                    <ul class="form__sorting-dropdown" id="select-color">
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="product-details__option">
+                                <label class="form__label">Category</label>
+                                <div class="form__sorting">
+                                    <div class="form__sorting-current">
+                                        <span class="form__sorting-value" data-value="">Choose Category</span>
+                                        <img src="../assets/icons/ui/arrow-down.svg" alt="Arrow"
+                                            class="form__sorting-arrow">
+                                    </div>
+                                    <ul class="form__sorting-dropdown" id="select-category">
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="product-details__option">
+                                <label class="form__label" for="select-sales">Sales</label>
+                                <div class="form__checkbox--container">
+                                    <input class="form__sorting-checkbox" type="checkbox" id="select-sales"
+                                        aria-label="Sales">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="search__container--btn">
+                            <button type="button" class="btn btn__primary btn--width-xl" id="clear-filters">
+                                CLEAR FILTERS
+                            </button>
+
+                            <button type="button" class="btn btn__primary btn--width-xl" id="toggle-filters">
+                                HIDE FILTERS
+                            </button>
+                        </div>
+                    </form>
+                </div>
         </div>
     </header>
 
@@ -174,8 +237,13 @@
                             </div>
                         </div>
                         <div class="search__container--btn">
-                            <button type="submit" class="btn btn__primary btn__primary--xxl">CLEAR FILTERS</button>
-                            <button type="submit" class="btn btn__primary btn__primary--xxl">HIDE FILTERS</button>
+                            <button type="button" class="btn btn__primary btn--width-xl" id="clear-filters">
+                                CLEAR FILTERS
+                            </button>
+
+                            <button type="button" class="btn btn__primary btn--width-xl" id="toggle-filters">
+                                HIDE FILTERS
+                            </button>
                         </div>
                     </form>
                 </div>
