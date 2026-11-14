@@ -137,8 +137,6 @@ function initSuitcasesSlider() {
 }
 
 
-
-
 function createProductCard(item) {
     const isSale = item.salesStatus
         ? '<span class="product-card__badge">SALE</span>'
@@ -150,10 +148,10 @@ function createProductCard(item) {
 
     return `
         <article class="product-card" data-id="${item.id}">
-            <div class="product-card__bg">
+             <a href="html/product.html?id=${item.id}" class="product-card__bg">
                 ${isSale}
                 <img src="${item.imageUrl}" alt="${item.name}" class="product-card__image">
-            </div>
+            </a>
 
             <div class="product-card__content">
                 <h3 class="product-card__title">${item.name}</h3>

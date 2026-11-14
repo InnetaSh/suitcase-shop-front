@@ -8,6 +8,7 @@
         @include full-width;
         gap: 130px;
         margin-bottom: 123px;
+        
 
         @media (max-width: $breakpoint-large) {
             gap: 80px;
@@ -19,6 +20,7 @@
 
         @media (max-width: $breakpoint-tablet) {
             gap: 30px;
+            margin-top: 90px;
         }
     }
 }

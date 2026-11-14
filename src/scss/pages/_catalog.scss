@@ -5,6 +5,21 @@
     &--catalog {
         @include full-width;
         display: block;
+        margin-bottom: 123px;
+
+
+        @media (max-width: $breakpoint-large) {
+            gap: 80px;
+        }
+
+        @media (max-width: $breakpoint-desktop) {
+            gap: 50px;
+        }
+
+        @media (max-width: $breakpoint-tablet) {
+            gap: 30px;
+            margin-top: 90px;
+        }
     }
 }
 
@@ -144,7 +159,7 @@
             margin-bottom: 20px;
 
             @media (max-width: $breakpoint-tablet) {
-                 @include flex-center(row, center, center);
+                @include flex-center(row, center, center);
             }
         }
     }
@@ -161,10 +176,11 @@
         gap: 26px;
 
         @media (max-width: $breakpoint-desktop) {
-             grid-template-columns: repeat(3, 1fr);
-              gap: 16px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
         }
-          @media (max-width: $breakpoint-tablet) {
+
+        @media (max-width: $breakpoint-tablet) {
             @include flex-center(column, space-between, center);
             @include full-width;
             @include full-height;
@@ -178,6 +194,7 @@
 
 .pagination {
     @extend %grid-layout;
+    margin-bottom: 0;
 
     &__list {
         @include flex-center(row, space-between, center);

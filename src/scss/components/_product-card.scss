@@ -9,7 +9,7 @@
     position: relative;
     min-width: var(--card-width);
 
-    overflow: hidden;
+    // overflow: hidden;
     color: var(--color-white);
     gap: 16px;
 
@@ -26,6 +26,7 @@
         position: relative;
 
         height: var(--card-image-height);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 
         background-color: var(--color-white);
         min-width: var(--card-width);

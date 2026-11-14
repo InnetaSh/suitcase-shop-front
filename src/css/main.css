@@ -814,7 +814,6 @@ img {
   width: 100%;
   position: relative;
   min-width: var(--card-width);
-  overflow: hidden;
   color: var(--color-white);
   gap: 16px;
 }
@@ -835,6 +834,7 @@ img {
   align-items: center;
   position: relative;
   height: var(--card-image-height);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
   background-color: var(--color-white);
   min-width: var(--card-width);
   height: var(--card-image-height);
@@ -1896,7 +1896,6 @@ img {
   justify-content: flex-start;
   align-items: flex-start;
   width: 100%;
-  margin-top: 60px;
   gap: 120px;
 }
 @media (max-width: 1440px) {
@@ -2238,6 +2237,7 @@ img {
   align-items: flex-start;
   width: 100%;
   gap: 119px;
+  margin-bottom: 63px;
 }
 @media (max-width: 1440px) {
   .main--home {
@@ -2252,13 +2252,42 @@ img {
 @media (max-width: 768px) {
   .main--home {
     gap: 30px;
+    margin-top: 30px;
+  }
+}
+
+.hero-section {
+  height: auto;
+  padding-bottom: 446px;
+}
+@media (max-width: 1440px) {
+  .hero-section {
+    padding-bottom: 466px;
+  }
+}
+@media (max-width: 1024px) {
+  .hero-section {
+    padding-bottom: 482px;
+  }
+}
+@media (max-width: 768px) {
+  .hero-section {
+    padding-bottom: 722px;
   }
 }
 
 .hero {
   width: 100%;
-  background-color: var(--color-bg-light);
+  height: 100%;
   padding: 116px 0 120px 0;
+  height: auto;
+  background-color: var(--color-bg-light);
+}
+.hero-promo-wrapper {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  position: relative;
 }
 @media (max-width: 1440px) {
   .hero {
@@ -2280,6 +2309,7 @@ img {
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
+  height: auto;
 }
 @media (max-width: 1024px) {
   .hero__container {
@@ -2290,7 +2320,7 @@ img {
 @media (max-width: 768px) {
   .hero__container {
     display: grid;
-    grid-template-columns: 65% 1fr;
+    grid-template-columns: 1fr 1fr;
   }
 }
 .hero__content {
@@ -2339,23 +2369,12 @@ img {
 }
 
 .promo {
-  margin-top: -238px;
   width: 100%;
-}
-@media (max-width: 1440px) {
-  .promo {
-    margin-top: -200px;
-  }
-}
-@media (max-width: 1024px) {
-  .promo {
-    margin-top: -159px;
-  }
-}
-@media (max-width: 768px) {
-  .promo {
-    margin-top: -119px;
-  }
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 7px;
+  height: 566px;
 }
 .promo__container {
   display: flex;
@@ -2363,13 +2382,13 @@ img {
   justify-content: space-between;
   align-items: center;
   height: 566px;
-  overflow: hidden;
   background-color: transparent;
 }
 @media (max-width: 768px) {
   .promo__container {
     flex-direction: column;
     height: auto;
+    max-height: 769px;
   }
 }
 .promo__card {
@@ -2543,8 +2562,16 @@ img {
     flex-direction: column;
     justify-content: flex-start;
     align-items: flex-start;
-    padding: 89px 50px 59px 70px;
-    gap: 30px;
+    padding: 49px 40px 49px 60px;
+    gap: 25px;
+  }
+}
+@media (max-width: 480px) {
+  .promo__discount--content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
   }
 }
 .promo__discount-title {
@@ -2560,6 +2587,11 @@ img {
 @media (max-width: 768px) {
   .promo__discount-title {
     font-size: 50px;
+  }
+}
+@media (max-width: 480px) {
+  .promo__discount-title {
+    font-size: 30px;
   }
 }
 .promo__discount-text {
@@ -2660,6 +2692,7 @@ img {
 @media (max-width: 768px) {
   .main--about {
     gap: 30px;
+    margin-top: 90px;
   }
 }
 
@@ -2808,6 +2841,7 @@ img {
 @media (max-width: 768px) {
   .main--cart {
     gap: 30px;
+    margin-top: 90px;
   }
 }
 
@@ -2872,7 +2906,7 @@ img {
   height: 320;
   box-sizing: border-box;
 }
-@media (width1 < 768px) {
+@media (width < 768px) {
   .cart__summary {
     width: 100%;
   }
@@ -3090,6 +3124,23 @@ img {
 .main--catalog {
   width: 100%;
   display: block;
+  margin-bottom: 123px;
+}
+@media (max-width: 1440px) {
+  .main--catalog {
+    gap: 80px;
+  }
+}
+@media (max-width: 1024px) {
+  .main--catalog {
+    gap: 50px;
+  }
+}
+@media (max-width: 768px) {
+  .main--catalog {
+    gap: 30px;
+    margin-top: 90px;
+  }
 }
 
 .pagination, .catalog__top, .catalog__layout {
@@ -3257,6 +3308,9 @@ img {
   display: none;
 }
 
+.pagination {
+  margin-bottom: 0;
+}
 .pagination__list {
   display: flex;
   flex-direction: row;
@@ -3334,6 +3388,7 @@ img {
 @media (max-width: 768px) {
   .main--contact {
     gap: 30px;
+    margin-top: 90px;
   }
 }
 
