@@ -180,7 +180,7 @@
 
 
                             <div class="product-details__option">
-                                <label class="form__label" for="select-size">Size</label>
+                                <span class="form__label">Size</span>
                                 <div class="form__sorting" id="customSelect">
                                     <div class="form__sorting-current">
                                         <span class="form__sorting-value" data-value="default">Default Sorting</span>
@@ -194,7 +194,7 @@
                                 </div>
                             </div>
                             <div class="product-details__option">
-                                <label class="form__label" for="select-color">Color</label>
+                                <span class="form__label">Color</span>
                                 <div class="form__sorting">
                                     <div class="form__sorting-current">
                                         <span class="form__sorting-value" data-value="">Choose Color</span>
@@ -207,7 +207,7 @@
                             </div>
 
                             <div class="product-details__option">
-                                <label class="form__label"  for="select-category">Category</label>
+                                <span class="form__label">Category</span>
                                 <div class="form__sorting">
                                     <div class="form__sorting-current">
                                         <span class="form__sorting-value" data-value="">Choose Category</span>
@@ -297,27 +297,32 @@
 
                             <form class="form form__review">
                                 <div class="add-review-container__rating-field">
-                                    <label class="form__label--black-s add-review-container__title" for="star-rating">RATE PRODUCT</label>
+                                    <span class="form__label--black-s add-review-container__title">RATE PRODUCT</span>
                                     <div class="star-rating" id="star-rating">
-                                        <label class="btn--checkbox-star star-rating__item" data-value="1" for="star-1">
-                                            <input type="checkbox" id="star-1">
+                                        <label class="btn--checkbox-star star-rating__item" data-value="1" for="star-1" aria-label="1 star">
+                                            <input type="checkbox" id="star-1" aria-label="1 star">
                                             <span class="checkbox-custom-star"></span>
+                                            <span class="visually-hidden">1 star</span>
                                         </label>
-                                        <label class="btn--checkbox-star star-rating__item" data-value="2" for="star-2">
-                                            <input type="checkbox" id="star-2">
+                                        <label class="btn--checkbox-star star-rating__item" data-value="2" for="star-2" aria-label="2 stars">
+                                            <input type="checkbox" id="star-2" aria-label="2 stars">
                                             <span class="checkbox-custom-star"></span>
+                                            <span class="visually-hidden">2 stars</span>
                                         </label>
-                                        <label class="btn--checkbox-star star-rating__item" data-value="3" for="star-3">
-                                            <input type="checkbox" id="star-3">
+                                        <label class="btn--checkbox-star star-rating__item" data-value="3" for="star-3" aria-label="3 stars">
+                                            <input type="checkbox" id="star-3" aria-label="3 stars">
                                             <span class="checkbox-custom-star"></span>
+                                            <span class="visually-hidden">3 stars</span>
                                         </label>
-                                        <label class="btn--checkbox-star star-rating__item" data-value="4" for="star-4">
-                                            <input type="checkbox" id="star-4">
+                                        <label class="btn--checkbox-star star-rating__item" data-value="4" for="star-4" aria-label="4 stars">
+                                            <input type="checkbox" id="star-4" aria-label="4 stars">
                                             <span class="checkbox-custom-star"></span>
+                                            <span class="visually-hidden">4 stars</span>
                                         </label>
-                                        <label class="btn--checkbox-star star-rating__item" data-value="5" for="star-5">
-                                            <input type="checkbox" id="star-5">
+                                        <label class="btn--checkbox-star star-rating__item" data-value="5" for="star-5" aria-label="5 stars">
+                                            <input type="checkbox" id="star-5" aria-label="5 stars">
                                             <span class="checkbox-custom-star"></span>
+                                            <span class="visually-hidden">5 stars</span>
                                         </label>
                                     </div>
                                 </div>
