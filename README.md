@@ -2,10 +2,13 @@
 
 A responsive multi-page e-commerce website for luggage and suitcases based on a Figma design specification. The application is built using semantic **HTML5**, modular **SCSS** (following BEM methodology), and modern **Vanilla JavaScript (ES6+ Modules)** without any external CSS or JS frameworks.
 
+🌐 **Live Demo:** [https://fundamentals-project-template-delta.vercel.app](https://fundamentals-project-template-delta.vercel.app)
+
 ---
 
 ## 📋 Table of Contents
 
+- [Live Demo](#-live-demo)
 - [Features & Pages](#-features--pages)
 - [Project Structure](#-project-structure)
 - [Prerequisites](#-prerequisites)
@@ -13,6 +16,13 @@ A responsive multi-page e-commerce website for luggage and suitcases based on a 
 - [Available Scripts](#-available-scripts)
 - [Code Quality & Linting](#-code-quality--linting)
 - [Technologies](#-technologies)
+
+---
+
+## 🌐 Live Demo
+
+The project is deployed and available online at:
+🔗 **[https://fundamentals-project-template-delta.vercel.app](https://fundamentals-project-template-delta.vercel.app)**
 
 ---
 
@@ -66,7 +76,7 @@ fundamentals-project-template/
 │   │   ├── icons/           # Categorized SVG icons (benefits, social, UI, etc.)
 │   │   ├── images/          # Product and banner images
 │   │   ├── data.json        # Main product catalogue JSON
-│   │   └── *Data.js         # Modular datasets (features, testimonials, etc.)
+│   │   └── filters.json     # Filter options JSON
 │   ├── css/                 # Compiled CSS output for development
 │   ├── html/                # Multi-page HTML templates
 │   │   ├── about.html
@@ -75,13 +85,14 @@ fundamentals-project-template/
 │   │   ├── contact.html
 │   │   └── product.html
 │   ├── js/                  # Vanilla JS ES6 modules
+│   │   ├── data/            # Modular datasets (*Data.js: suitcases, team, etc.)
 │   │   ├── about.js         # About page interactions
 │   │   ├── cart.js          # Cart page view and rendering
 │   │   ├── cartManager.js   # Centralized cart state & LocalStorage logic
 │   │   ├── catalog.js       # Filtering, sorting, and pagination
 │   │   ├── contact.js       # Form validation and handling
 │   │   ├── header.js        # Navigation, sticky header, and auth modal
-│   │   ├── main.js          # Homepage logic and slider
+│   │   ├── home.js          # Homepage logic and slider
 │   │   ├── product.js       # Product details & recommendations
 │   │   └── selectManager.js # Dropdown/select UI helpers
 │   ├── scss/                # Modular SCSS architecture
