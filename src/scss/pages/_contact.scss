@@ -32,10 +32,9 @@
     @include full-width;
 
     &__container {
-        @include flex-center(row, center, center);
+        @include flex-center(row, center, stretch);
         @include full-width;
 
-        align-items: stretch;
         box-sizing: border-box;
         gap: 40px;
 

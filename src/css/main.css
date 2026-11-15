@@ -2687,9 +2687,8 @@ img {
   display: flex;
   flex-direction: row;
   justify-content: center;
-  align-items: center;
-  width: 100%;
   align-items: stretch;
+  width: 100%;
   box-sizing: border-box;
   gap: 38px;
 }
@@ -3379,9 +3378,8 @@ img {
   display: flex;
   flex-direction: row;
   justify-content: center;
-  align-items: center;
-  width: 100%;
   align-items: stretch;
+  width: 100%;
   box-sizing: border-box;
   gap: 40px;
 }
