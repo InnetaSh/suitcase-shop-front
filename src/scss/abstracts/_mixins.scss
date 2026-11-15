@@ -10,28 +10,32 @@
 @mixin full-width {
     width: 100%;
 }
+
 @mixin max-full-width {
     max-width: 100%;
 }
-@mixin min-width--zero {
+
+@mixin min-width-zero {
     min-width: 0;
 }
 
 @mixin full-height {
     height: 100%;
 }
+
 @mixin max-full-height {
     max-height: 100%;
 }
-@mixin min-height--zero {
+
+@mixin min-height-zero {
     min-height: 0;
 }
 
 @mixin respond-to($breakpoint) {
   @if $breakpoint == 'tablet' {
-    @media (max-width: 768px) { @content; }
+    @media (width <= 768px) { @content; }
   } @else if $breakpoint == 'desktop' {
-    @media (min-width: 1024px) { @content; }
+    @media (width >= 1024px) { @content; }
   }
 }
 

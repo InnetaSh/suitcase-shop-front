@@ -3,22 +3,23 @@
 
 .header {
     @include full-width;
+
     position: sticky;
     top: 0;
     z-index: 1000;
-
     background-color: var(--color-white);
 
     &__container {
         @include flex-center(row, space-between, center);
+
         padding: 50px 200.5px 46px 186px;
 
         @media (max-width: $breakpoint-large) {
-            padding: 50px 150px 46px 150px;
+            padding: 50px 150px 46px;
         }
 
         @media (max-width: $breakpoint-desktop) {
-            padding: 50px 100px 46px 100px;
+            padding: 50px 100px 46px;
         }
 
         @media (max-width: $breakpoint-tablet) {
@@ -28,6 +29,7 @@
 
     &__socials {
         @include flex-center(row, center, center);
+
         gap: 20px;
 
         @media (max-width: $breakpoint-desktop) {
@@ -37,8 +39,10 @@
 
     &__actions {
         @include flex-center(row, center, center);
+
         gap: 15px;
     }
+
     &__search-container{
         position: relative;
     }
@@ -80,6 +84,7 @@
 
     &__logo {
         @include flex-center(row, center, center);
+
         gap: 12px;
 
         &-icon {
@@ -91,7 +96,6 @@
             font-size: $font-size-lg;
             font-weight: $font-weight-bold;
             color: var(--color-primary);
-
             letter-spacing: 0.5px;
         }
     }
@@ -117,26 +121,26 @@
             width: 18px;
             height: 18px;
             border-radius: var(--border-radius-round);
+
             @include flex-center(row, center, center);
         }
     }
 
     &__burger {
         display: none;
-
         width: var(--burger-width);
         height: var(--burger-height);
-
         background: transparent;
         border: none;
-
         cursor: pointer;
         padding: 0;
         z-index: 1001;
 
         span {
             display: block;
+
             @include full-width;
+
             height: 2px;
             background-color: var(--color-black);
             transition: all var(--transition-base);
@@ -174,12 +178,13 @@
             position: absolute;
             top: 100%;
             left: 0;
+
             @include full-width;
+
             background-color: var(--color-white);
             border-top: 1px solid var(--color-bg-light);
-            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 15px 25px rgb(0 0 0 / 8%);
             padding: 30px 84px;
-
             max-height: 0;
             overflow: hidden;
             visibility: hidden;
@@ -201,8 +206,9 @@
 
     &__menu {
         @include flex-center(row, center, center);
+
         gap: 29px;
-        padding: 29px 0 0 0;
+        padding: 29px 0 0;
 
         @media (max-width: $breakpoint-desktop) {
             @include flex-center(column, center, flex-start);
@@ -218,9 +224,7 @@
             font-size: $font-size-lg;
             font-weight: $font-weight-bold;
             color: var(--color-black);
-
             transition: color var(--transition-fast);
-
             gap: 4px;
 
             @media (max-width: $breakpoint-desktop) {
@@ -230,7 +234,6 @@
             .dropdown-icon {
                 width: var(--icon-size-xxs);
                 height: var(--icon-size-xxs);
-
                 object-fit: contain;
             }
 
@@ -249,7 +252,6 @@
             @include full-width;
 
             gap: 16px;
-
             padding-bottom: 16px;
             border-bottom: var(--border-width-base) solid var(--color-bg-light);
         }

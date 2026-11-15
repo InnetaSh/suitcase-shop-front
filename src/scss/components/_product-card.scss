@@ -8,8 +8,6 @@
 
     position: relative;
     min-width: var(--card-width);
-
-    // overflow: hidden;
     color: var(--color-white);
     gap: 16px;
 
@@ -23,15 +21,12 @@
 
     &__bg {
         @include flex-center(column, center, center);
+
         position: relative;
-
-        height: var(--card-image-height);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-
+        box-shadow: 0 10px 30px rgb(0 0 0 / 20%);
         background-color: var(--color-white);
         min-width: var(--card-width);
         height: var(--card-image-height);
-
         overflow: hidden;
     }
 
@@ -45,13 +40,10 @@
         position: absolute;
         top: 15px;
         left: 15px;
-
         background-color: var(--color-primary);
-
         color: var(--color-white);
         font-size: $font-size-xs;
         font-weight: $font-weight-bold;
-
         padding: 6px 10.25px 7px 10.75px;
         text-transform: uppercase;
         z-index: 2;
@@ -59,11 +51,10 @@
 
     &__content {
         @include flex-center(column, flex-start, center);
-        flex: 1;
 
+        flex: 1;
         width: var(--card-width);
         height: auto;
-
         gap: 15px;
 
         @media (max-width: $breakpoint-desktop) {
@@ -77,12 +68,11 @@
 
     &__title {
         @include flex-center(column, flex-start, center);
-        text-align: center;
 
+        text-align: center;
         font-size: $font-size-xl;
         font-weight: $font-weight-bold;
         color: var(--color-black);
-
         margin-top: 0;
         height: 52px;
 
@@ -95,7 +85,6 @@
         font-size: $font-size-xl;
         font-weight: $font-weight-bold;
         color: var(--color-text-dark);
-
         height: 23px;
     }
 
@@ -111,21 +100,20 @@
 // --- suitcases-card ---
 .suitcases-card {
     @include flex-center(column, flex-start, flex-start);
-    position: relative;
 
+    position: relative;
     min-width: auto;
     width: var(--card-width);
     height: var(--card-image-height-xl);
     color: var(--color-white);
-
     transition: box-shadow var(--transition-slow);
 
 
     &__inner {
         position: absolute;
-
         top: 0;
         left: 0;
+
         @include full-width;
         @include full-height;
 
@@ -134,9 +122,9 @@
 
     &__bg {
         position: absolute;
-
         top: 0;
         left: 0;
+
         @include full-width;
         @include full-height;
 
@@ -147,15 +135,15 @@
 
     &__overlay {
         position: absolute;
-
         top: 0;
         left: 0;
+
         @include full-width;
         @include full-height;
 
         background: linear-gradient(180deg,
-                rgba(0, 0, 0, 0.1) 0%,
-                rgba(0, 0, 0, 0.75) 100%);
+                rgb(0 0 0 / 10%) 0%,
+                rgb(0 0 0 / 75%) 100%);
         z-index: 1;
     }
 
@@ -182,7 +170,7 @@
     }
 
     &:hover {
-        box-shadow: 0 0 15px rgba(0, 0, 0, 0.9);
+        box-shadow: 0 0 15px rgb(0 0 0 / 90%);
     }
 
     &:hover &__bg {
@@ -195,17 +183,14 @@
 
 .testimonial-card {
     @include flex-center(column, center, center);
+
     flex: 1;
-
     background-color: var(--color-white);
-
     max-width: 420px;
     height: 336px;
-
     gap: 25px;
     padding: 0 42.8px 0 39.2px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-
+    box-shadow: 0 10px 30px rgb(0 0 0 / 25%);
     transition: transform var(--transition-base);
 
     &:hover {
@@ -215,7 +200,6 @@
     &__bg {
         width: 98px;
         height: 98px;
-
         border-radius: var(--border-radius-round);
         overflow: hidden;
     }

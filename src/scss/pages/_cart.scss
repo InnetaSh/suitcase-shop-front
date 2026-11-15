@@ -5,6 +5,7 @@
     &--cart {
         @include flex-center(column, center, flex-start);
           @include full-width;
+
         gap: 130px;
         margin-bottom: 123px;
 
@@ -25,7 +26,9 @@
 
 .cart {
     @include full-width;
+
     color: var(--color-text-dark);
+
     @include flex-center(column, center, flex-start);
 
     &__container {
@@ -53,6 +56,7 @@
 
         @media (max-width: $breakpoint-desktop) {
             @include full-width;
+
             flex-direction: column;
         }
 
@@ -66,11 +70,9 @@
 .cart__summary {
     background-color: var(--color-bg-dark);
     color: var(--color-white);
-
     padding: 42px;
     width: 571px;
     height: 320;
-
     box-sizing: border-box;
 
     @media (width < $breakpoint-tablet) {
@@ -86,6 +88,7 @@
 .card__summary--row {
     @include flex-center(row, space-between, flex-start);
     @include full-width;
+
     margin-bottom: 15px;
 }
 
@@ -94,14 +97,15 @@
 
 .custom-table {
     @include full-width;
+
     font-family: $font-family-main;
 
     &__row {
         display: grid;
         grid-template-columns: 14.00% 24.15% 16.85% 16.38% 14.00% 14.62%;
-
         align-items: center;
         box-sizing: border-box;
+
         @include full-width;
 
         @media (max-width: $breakpoint-tablet) {
@@ -111,7 +115,7 @@
             padding: 20px;
             border: 1px solid var(--color-border-light);
             border-radius: var(--border-radius-md);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 4px 12px rgb(0 0 0 / 5%);
         }
 
         &--head {
@@ -141,7 +145,9 @@
                 position: absolute;
                 bottom: 0;
                 left: 0;
+
                 @include full-width;
+
                 height: 2px;
                 background-color: var(--color-primary);
             }
@@ -154,9 +160,7 @@
         font-size: $font-size-base;
         font-weight: $font-weight-bold;
         color: var(--color-black);
-
         box-sizing: border-box;
-
         padding-left: 5px;
         padding-right: 5px;
 
@@ -188,10 +192,11 @@
                 position: absolute;
                 top: 12px;
                 left: 12px;
-                width: auto;
                 padding: 0;
                 border-bottom: none;
+
                 @include flex-center(column, center, center);
+
                 width: 90px;
                 height: 100%;
 
@@ -208,7 +213,6 @@
 
         &--title {
             grid-column: 2;
-
             font-family: $font-family-secondary;
             font-size: $font-size-lg;
             font-weight: $font-weight-bold;
@@ -222,7 +226,6 @@
 
         &--price {
             grid-column: 3;
-
             font-family: $font-family-main;
             font-size: $font-size-medium;
             font-weight: $font-weight-bold;
@@ -240,7 +243,6 @@
             grid-column: 4;
 
             @media (max-width: $breakpoint-tablet) {
-
                 &::before {
                     content: "Quantity:";
                     color: var(--color-text-muted);
@@ -251,13 +253,11 @@
 
         &--total {
             grid-column: 5;
-
             font-family: $font-family-main;
             font-size: $font-size-medium;
             font-weight: $font-weight-bold;
 
             @media (max-width: $breakpoint-tablet) {
-
                 &::before {
                     content: "Total:";
                     color: var(--color-text-muted);

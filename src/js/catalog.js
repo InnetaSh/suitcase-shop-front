@@ -1,4 +1,4 @@
-import { bestSetsData } from '../../assets/bestSetsData.js';
+import { bestSetsData } from './data/bestSetsData.js';
 import { updateCartCounter, initCartButtonHandler } from './cartManager.js';
 import { initCustomSelect } from './selectManager.js';
 
@@ -29,12 +29,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         initCustomSelect('select-sorting', filtersData.sorting, 'Choose sorting', (value) => {
             applySorting(value);
+        }, true);
+
+        initCustomSelect('select-size', filtersData.size, 'Choose Size', () => {
+            applyFilters();
+        });
+        initCustomSelect('select-color', filtersData.color, 'Choose Color', () => {
+            applyFilters();
+        });
+        initCustomSelect('select-category', filtersData.category, 'Choose Category', () => {
+            applyFilters();
         });
 
-        initCustomSelect('select-size', filtersData.size, 'Choose Size');
-        initCustomSelect('select-color', filtersData.color, 'Choose Color');
-        initCustomSelect('select-category', filtersData.category, 'Choose Category');
-
+        initSalesCheckbox();
         initProductSearch();
         initFilterButtons();
 
@@ -64,7 +71,13 @@ function createProductCard(item) {
     const fixedImageUrl = `../../${item.imageUrl}`;
 
     return `
-        <article class="product-card" data-id="${item.id}">
+        <article class="product-card"
+            data-id="${item.id}"
+            data-name="${item.name}"
+            data-price="${item.price}"
+            data-size="${item.size || ''}"
+            data-color="${item.color || ''}"
+            data-category="${item.category || ''}">
             <a href="product.html?id=${item.id}" class="product-card__link-wrapper">
                 <div class="product-card__bg">
                     ${isSale}
@@ -195,9 +208,60 @@ function renderStars(rating) {
     return starsHTML;
 }
 
-function applySorting(sortValue) {
-    currentProducts = [...allProducts];
+function getActiveFilters() {
+    const size = document.getElementById('select-size')
+        ?.closest('.form__sorting')
+        ?.querySelector('.form__sorting-value')
+        ?.dataset.value || '';
 
+    const color = document.getElementById('select-color')
+        ?.closest('.form__sorting')
+        ?.querySelector('.form__sorting-value')
+        ?.dataset.value || '';
+
+    const category = document.getElementById('select-category')
+        ?.closest('.form__sorting')
+        ?.querySelector('.form__sorting-value')
+        ?.dataset.value || '';
+
+    const onSale = document.getElementById('select-sales')?.checked || false;
+
+    const sortValue = document.getElementById('select-sorting')
+        ?.closest('.form__sorting')
+        ?.querySelector('.form__sorting-value')
+        ?.dataset.value || '';
+
+    return { size, color, category, onSale, sortValue };
+}
+
+function applyFilters() {
+    const { size, color, category, onSale, sortValue } = getActiveFilters();
+
+    currentProducts = allProducts.filter(product => {
+        if (size && product.size !== size) return false;
+        if (color && product.color !== color) return false;
+        if (category && product.category !== category) return false;
+        if (onSale && !product.salesStatus) return false;
+        return true;
+    });
+
+    applySortingToCurrentProducts(sortValue);
+}
+
+function initSalesCheckbox() {
+    const salesCheckbox = document.getElementById('select-sales');
+    if (!salesCheckbox) return;
+
+    salesCheckbox.addEventListener('change', () => {
+        applyFilters();
+    });
+}
+
+function applySorting() {
+    applyFilters();
+}
+
+function applySortingToCurrentProducts(sortValue) {
     switch (sortValue) {
         case 'price-low':
             currentProducts.sort((a, b) => a.price - b.price);
@@ -213,7 +277,6 @@ function applySorting(sortValue) {
             break;
         case 'default':
         default:
-            currentProducts = [...allProducts];
             break;
     }
 
@@ -269,5 +332,44 @@ function initProductSearch() {
             event.preventDefault();
             searchProduct();
         }
+    });
+}
+function initFilterButtons() {
+    const clearButton = document.getElementById('clear-filters');
+
+    if (!clearButton) return;
+
+    clearButton.addEventListener('click', () => {
+        document.querySelectorAll('.form__sorting-checkbox').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+
+        const selectValues = [
+            { id: 'select-size', placeholder: 'Choose Size' },
+            { id: 'select-color', placeholder: 'Choose Color' },
+            { id: 'select-category', placeholder: 'Choose Category' },
+            { id: 'select-sorting', placeholder: 'Choose sorting' }
+        ];
+
+        selectValues.forEach(({ id, placeholder }) => {
+            const dropdown = document.getElementById(id);
+
+            if (!dropdown) return;
+
+            const valueElement = dropdown
+                .closest('.form__sorting')
+                ?.querySelector('.form__sorting-value');
+
+            if (!valueElement) return;
+
+            valueElement.textContent = placeholder;
+            valueElement.dataset.value = '';
+        });
+
+        currentProducts = [...allProducts];
+        currentPage = 1;
+
+        renderCatalogPage();
+        renderPagination();
     });
 }

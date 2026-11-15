@@ -1,4 +1,8 @@
-export function initCustomSelect(containerId, options, defaultText = 'Choose option', onSelect) {
+const isDesktop = window.matchMedia(
+    '(hover: hover) and (pointer: fine) and (min-width: 1025px)'
+);
+
+export function initCustomSelect(containerId, options, defaultText = 'Choose option', onSelect, clickOnly = false) {
     const dropdownList = document.getElementById(containerId);
     if (!dropdownList) return;
 
@@ -6,7 +10,9 @@ export function initCustomSelect(containerId, options, defaultText = 'Choose opt
     if (!customSelectWrapper) return;
 
     const currentBlock = customSelectWrapper.querySelector('.form__sorting-current');
-    const valueSpan = customSelectWrapper.querySelector('.form__sorting-value');
+    const valueSpan    = customSelectWrapper.querySelector('.form__sorting-value');
+
+    let closeTimeout;
 
     valueSpan.textContent = defaultText;
     valueSpan.setAttribute('data-value', '');
@@ -14,30 +20,64 @@ export function initCustomSelect(containerId, options, defaultText = 'Choose opt
     if (options && options.length > 0) {
         dropdownList.innerHTML = options
             .map(opt => {
-                const val = typeof opt === 'object' ? opt.value : opt;
+                const val  = typeof opt === 'object' ? opt.value : opt;
                 const text = typeof opt === 'object' ? opt.label : opt;
                 return `<li class="form__sorting-item" data-value="${val}">${text}</li>`;
             })
             .join('');
     } else {
-        dropdownList.innerHTML = `<li class="form__sorting-item" data-value="" style="pointer-events: none; color: #888;">No options available</li>`;
+        dropdownList.innerHTML = `<li class="form__sorting-item" data-value="" style="pointer-events:none;color:#888;">No options available</li>`;
     }
 
     const items = dropdownList.querySelectorAll('.form__sorting-item');
 
-    currentBlock.addEventListener('click', (e) => {
-        e.stopPropagation();
-
+    function openSelect() {
+        clearTimeout(closeTimeout);
         document.querySelectorAll('.form__sorting').forEach(el => {
             if (el !== customSelectWrapper) el.classList.remove('is-open');
         });
+        customSelectWrapper.classList.add('is-open');
+    }
 
-        customSelectWrapper.classList.toggle('is-open');
+    function closeSelect() {
+        clearTimeout(closeTimeout);
+        customSelectWrapper.classList.remove('is-open');
+    }
+
+    function scheduleClose() {
+        clearTimeout(closeTimeout);
+        closeTimeout = setTimeout(closeSelect, 200);
+    }
+
+    currentBlock.addEventListener('mouseenter', () => {
+        if (clickOnly || !isDesktop.matches) return;
+        openSelect();
+    });
+
+    currentBlock.addEventListener('mouseleave', () => {
+        if (clickOnly || !isDesktop.matches) return;
+        scheduleClose();
+    });
+
+    dropdownList.addEventListener('mouseenter', () => {
+        if (clickOnly || !isDesktop.matches) return;
+        clearTimeout(closeTimeout);
+    });
+
+    dropdownList.addEventListener('mouseleave', () => {
+        if (clickOnly || !isDesktop.matches) return;
+        scheduleClose();
+    });
+
+    currentBlock.addEventListener('click', (e) => {
+        if (!clickOnly && isDesktop.matches) return;
+        e.stopPropagation();
+        customSelectWrapper.classList.contains('is-open') ? closeSelect() : openSelect();
     });
 
     items.forEach(item => {
         item.addEventListener('click', () => {
-            const text = item.textContent;
+            const text  = item.textContent.trim();
             const value = item.dataset.value;
 
             if (!value) return;
@@ -45,12 +85,16 @@ export function initCustomSelect(containerId, options, defaultText = 'Choose opt
             valueSpan.textContent = text;
             valueSpan.setAttribute('data-value', value);
 
-            customSelectWrapper.classList.remove('is-open');
+            closeSelect();
 
             if (onSelect) {
                 onSelect(value);
             }
         });
+    });
+
+    isDesktop.addEventListener('change', () => {
+        closeSelect();
     });
 }
 

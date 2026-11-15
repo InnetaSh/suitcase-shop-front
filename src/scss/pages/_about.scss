@@ -6,6 +6,7 @@
     &--about {
         @include flex-center(column, center, flex-start);
         @include full-width;
+
         gap: 130px;
         margin-bottom: 123px;
 
@@ -37,19 +38,20 @@
 
         align-items: stretch;
         box-sizing: border-box;
-
         gap: 38px;
     }
 
     &__content {
         @include flex-center(column, center, flex-start);
-        @include min-width--zero;
+        @include min-width-zero;
+
         flex: 1;
     }
 
     &__media {
-        @include min-width--zero;
+        @include min-width-zero;
         @include flex-center(column, center, flex-end);
+
         width: 47%;
     }
 
@@ -57,7 +59,6 @@
         font-size: $font-size-title-lg;
         font-weight: $font-weight-bold;
         color: var(--color-black);
-
         margin-bottom: 30px;
     }
 
@@ -65,7 +66,6 @@
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
         color: var(--color-black);
-
         margin-bottom: 30px;
     }
 
@@ -78,9 +78,9 @@
 
         @include full-width;
         @include full-height;
+
         min-height: 352px;
         max-width: 615px;
-
         object-fit: cover;
     }
 
@@ -107,12 +107,13 @@
 
         &__media {
             @include full-width;
+
             order: -1;
         }
 
         &__image {
             @include full-width;
-            @include min-height--zero;
+            @include min-height-zero;
 
             max-width: none;
             height: auto;
@@ -126,7 +127,6 @@
 
     position: relative;
     overflow: hidden;
-
     color: var(--color-white);
     gap: 27px;
 
@@ -149,7 +149,6 @@
 
     &__title {
         text-align: center;
-
         font-size: $font-size-xxxl;
         font-weight: $font-weight-bold;
         color: var(--color-black);

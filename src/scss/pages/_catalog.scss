@@ -4,6 +4,7 @@
 .main {
     &--catalog {
         @include full-width;
+
         display: block;
         margin-bottom: 123px;
 
@@ -25,9 +26,9 @@
 
 %grid-layout {
     @include full-width;
+
     display: grid;
     grid-template-columns: minmax(0, 1fr) 339px;
-
     gap: 49px;
     align-items: start;
     margin-bottom: 40px;
@@ -71,12 +72,14 @@
 
     &__controls {
         @include flex-center(row, space-between, center);
+
         flex-wrap: wrap;
     }
 
     &__top,
     &__layout {
         @extend %grid-layout;
+
         position: relative;
     }
 
@@ -90,7 +93,6 @@
         display: grid;
         grid-template-columns: repeat(auto-fill, var(--card-width));
         justify-content: space-between;
-
         row-gap: 50px;
 
         @media (max-width: $breakpoint-desktop) {
@@ -113,6 +115,7 @@
 
         .sidebar__products {
             @include flex-center(column, flex-start, flex-start);
+
             gap: 24px;
         }
     }
@@ -121,18 +124,17 @@
 
 .search {
     @include full-width;
+
     position: absolute;
     top: 0;
     left: 0;
     margin-top: 0;
     z-index: 50;
     background-color: var(--color-white);
-
     max-height: 0;
     overflow: hidden;
     visibility: hidden;
     opacity: 0;
-
     transition:
         max-height var(--transition-slow),
         opacity var(--transition-base),
@@ -166,11 +168,10 @@
 
     &__grid {
         @include full-width;
-        padding: 16px 8px 29px 8px;
 
+        padding: 16px 8px 29px;
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-
         align-items: flex-start;
         flex-wrap: wrap;
         gap: 26px;
@@ -194,10 +195,12 @@
 
 .pagination {
     @extend %grid-layout;
+
     margin-bottom: 0;
 
     &__list {
         @include flex-center(row, space-between, center);
+
         grid-column: 1 / 2;
     }
 
@@ -209,6 +212,7 @@
 
 .sidebar-product {
     @include flex-center(row, flex-start, slex-start);
+
     gap: 20px;
 
     &__image {
@@ -233,6 +237,7 @@
 
     &__rating {
         @include flex-center(row, flex-start, center);
+
         gap: 5.55px;
 
         img {

@@ -16,6 +16,7 @@
 
     &__header {
         @include flex-center(column, center, center);
+
         gap: 10px;
         text-align: center;
     }
@@ -36,21 +37,20 @@
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 39px;
+
         @include full-width;
 
         @media (max-width: $breakpoint-large) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
             justify-content: center;
-            align-items: center;
-            justify-items: center;
+            place-items: center center;
             gap: 24px;
         }
 
         @media (width < $breakpoint-tablet) {
             grid-template-columns: minmax(0, 1fr);
             justify-content: center;
-            align-items: center;
-            justify-items: center;
+            place-items: center center;
         }
 
         &--3-cols {
@@ -62,7 +62,7 @@
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
-            @media (max-width: 576px) {
+            @media (width <= 576px) {
                 grid-template-columns: minmax(0, 1fr);
             }
         }
@@ -70,14 +70,13 @@
         &--3-cols-sm {
             grid-template-columns: repeat(3, 1fr);
             gap: 35px;
-
             padding-bottom: 60px;
 
             @media (max-width: $breakpoint-desktop) {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
-            @media (max-width: 576px) {
+            @media (width <= 576px) {
                 grid-template-columns: minmax(0, 1fr);
             }
         }
@@ -89,20 +88,18 @@
             align-items: stretch;
 
             @include full-width;
-            @include min-width--zero;
+            @include min-width-zero;
 
             overflow-x: auto;
-
             scroll-snap-type: x mandatory;
             scroll-behavior: smooth;
             scrollbar-width: none;
-
             padding: 15px 5px;
             margin: 0;
             gap: 39px;
 
 
-            @media (min-width: 1700.01px) {
+            @media (width >= 1700.01px) {
                 justify-content: space-between;
             }
 
@@ -115,7 +112,6 @@
                 width: var(--card-width);
                 min-width: var(--card-width);
                 max-width: var(--card-width);
-
                 scroll-snap-align: start;
             }
 
@@ -123,7 +119,7 @@
                 gap: 24px;
             }
 
-            @media (max-width: 767px) {
+            @media (width <= 767px) {
                 gap: 16px;
             }
         }
@@ -132,7 +128,6 @@
     &__underline {
         position: relative;
         display: inline-block;
-
         padding-bottom: 6px;
 
         &::after {
@@ -140,7 +135,9 @@
             position: absolute;
             bottom: 0;
             left: 0;
+
             @include full-width;
+
             height: 2px;
             background-color: var(--color-primary);
         }

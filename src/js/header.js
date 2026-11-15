@@ -38,7 +38,6 @@ function closeModal() {
     }
 }
 
-
 function updateCartCounter() {
     const cartCountElement = document.querySelector('.cart-count');
     if (!cartCountElement) return;
@@ -162,8 +161,6 @@ function initBurgerMenu() {
     });
 }
 
-
-
 let closeTimeout;
 
 const isDesktop = window.matchMedia(
@@ -236,7 +233,6 @@ function initFilterMenu() {
         closeFilters(btn, search);
     });
 
-    initFilterButtons();
 }
 
 function openFilters(btn, search) {
@@ -261,43 +257,4 @@ function scheduleCloseFilters(btn, search) {
     closeTimeout = setTimeout(() => {
         closeFilters(btn, search);
     }, 200);
-}
-function initFilterButtons() {
-    const clearButton = document.getElementById('clear-filters');
-
-    if (!clearButton) return;
-
-    clearButton.addEventListener('click', () => {
-        document.querySelectorAll('.form__sorting-checkbox').forEach(checkbox => {
-            checkbox.checked = false;
-        });
-
-        const selectValues = [
-            { id: 'select-size', placeholder: 'Choose Size' },
-            { id: 'select-color', placeholder: 'Choose Color' },
-            { id: 'select-category', placeholder: 'Choose Category' },
-            { id: 'select-sorting', placeholder: 'Choose sorting' }
-        ];
-
-        selectValues.forEach(({ id, placeholder }) => {
-            const dropdown = document.getElementById(id);
-
-            if (!dropdown) return;
-
-            const valueElement = dropdown
-                .closest('.form__sorting')
-                ?.querySelector('.form__sorting-value');
-
-            if (!valueElement) return;
-
-            valueElement.textContent = placeholder;
-            valueElement.dataset.value = '';
-        });
-
-        currentProducts = [...allProducts];
-        currentPage = 1;
-
-        renderCatalogPage();
-        renderPagination();
-    });
 }

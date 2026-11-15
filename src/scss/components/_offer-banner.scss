@@ -3,7 +3,9 @@
 
 .offer-banner {
     position: relative;
+
     @include full-width;
+
     height: 407px;
     background-color: var(--color-white);
     margin: 0;
@@ -17,7 +19,6 @@
         @include full-width;
 
         position: relative;
-
         height: 407px;
         overflow: hidden;
         z-index: 2;
@@ -30,9 +31,9 @@
 
     &__bg {
         position: absolute;
-
         top: 0;
         left: 0;
+
         @include full-width;
         @include full-height;
 
@@ -54,12 +55,12 @@
 
 
         @media (max-width: $breakpoint-large) {
-            padding: 0 60px 0 60px;
+            padding: 0 60px;
             gap: 90px;
         }
 
         @media (max-width: $breakpoint-large) {
-            padding: 0 60px 0 60px;
+            padding: 0 60px;
             gap: 50px;
         }
 
@@ -69,29 +70,27 @@
 
             padding: 0 20px;
             gap: 10px;
-
             text-align: center;
         }
     }
 
     &__col {
-
         @include full-height;
         @include flex-center(row, flex-end, center);
-        flex: 1;
 
-        padding: 29px 0 96px 0;
+        flex: 1;
+        padding: 29px 0 96px;
 
         @media (max-width: $breakpoint-large) {
-            padding: 29px 0 66px 0;
+            padding: 29px 0 66px;
         }
 
         @media (max-width: $breakpoint-desktop) {
-            padding: 29px 0 46px 0;
+            padding: 29px 0 46px;
         }
 
         @media (max-width: $breakpoint-tablet) {
-            padding: 29px 0 26px 0;
+            padding: 29px 0 26px;
         }
 
         &--left {
@@ -131,7 +130,6 @@
         font-size: $font-size-title-xxxxl;
         font-weight: $font-weight-bold;
         color: var(--color-white);
-
         height: 272px;
         
         @media (max-width: $breakpoint-large) {
@@ -154,7 +152,6 @@
         font-size: $font-size-xxl;
         font-weight: $font-weight-regular;
         color: var(--color-white);
-
         margin-top: -10px;
 
         @media (max-width: $breakpoint-large) {
@@ -170,7 +167,6 @@
         font-size: $font-size-title-lg;
         font-weight: $font-weight-bold;
         color: var(--color-white);
-
         line-height: 1;
         text-align: left;
 
@@ -187,7 +183,6 @@
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
         color: var(--color-white);
-        
         text-align: left;
 
         @media (max-width: $breakpoint-desktop) {

@@ -15,12 +15,21 @@
     "watch:scss": "sass --watch src/scss/main.scss:src/css/main.css",
     "build": "sass src/scss/main.scss dist/css/main.css && cpx \"src/assets/**/*\" dist/assets",
     "dev": "concurrently \"npm run watch:scss\" \"live-server src\"",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint:js": "eslint src/",
+    "lint:scss": "stylelint \"src/scss/**/*.scss\"",
+    "lint": "npm run lint:js && npm run lint:scss",
+    "lint:fix": "npm run lint:js -- --fix && npm run lint:scss -- --fix"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "concurrently": "^10.0.6",
     "cpx2": "^8.0.2",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
     "live-server": "^1.2.2",
-    "sass": "^1.107.1"
+    "sass": "^1.107.1",
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard-scss": "^17.0.0"
   }
 }

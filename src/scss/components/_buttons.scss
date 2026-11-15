@@ -6,18 +6,14 @@
   &__primary {
     @include flex-center(row, center, center);
 
-    padding: 18px 0 20px 0;
-
+    padding: 18px 0 20px;
     width: var(--button-primary-width);
     height: var(--button-primary-height);
-
     background-color: var(--color-primary);
     color: var(--color-white);
-
     font-size: $font-size-lg;
     font-weight: $font-weight-bold;
     text-decoration: none;
-
     border-radius: var(--border-radius-zero);
     transition: background-color var(--transition-base);
 
@@ -31,15 +27,12 @@
 
     width: var(--button-pagination-width);
     height: var(--button-pagination-height);
-
     background-color: transparent;
     border-radius: var(--border-radius-sm);
-
     font-size: $font-size-base-md;
     font-weight: $font-weight-medium;
     font-family: $font-family-alt;
     color: var(--color-black);
-
     cursor: pointer;
 
     &--active {
@@ -54,16 +47,13 @@
     width: var(--button-secondary-width);
     height: var(--button-secondary-height);
     gap: var(--button-secondary-gap);
-
     background-color: transparent;
     border: var(--border-width-base) solid var(--color-primary);
     border-radius: var(--border-radius-sm);
-
     font-size: $font-size-xss;
     font-weight: $font-weight-bold;
     color: var(--color-black);
     font-family: $font-family-alt;
-
     cursor: pointer;
     text-decoration: none;
     transition: background-color var(--transition-fast), color var(--transition-fast);
@@ -98,13 +88,10 @@
     &__qty-btn {
       background: transparent;
       border: none;
-
       font-size: $font-size-xxl;
       font-weight: $font-weight-bold;
       color: var(--color-black);
-
       cursor: pointer;
-
       padding: 4px 10px;
       line-height: 1;
 
@@ -115,21 +102,17 @@
 
     &__qty-input {
       width: var(--button-qty-input-width);
-
       background: transparent;
       border: none;
       text-align: center;
-
-
       color: var(--color-text-dark);
       font-size: $font-size-base-md;
       font-weight: $font-weight-bold;
-
       outline: none;
 
       &::-webkit-inner-spin-button,
       &::-webkit-outer-spin-button {
-        -webkit-appearance: none;
+        appearance: none;
         margin: 0;
       }
     }
@@ -138,6 +121,7 @@
 
   &__quantity {
     @include flex-center(row, center, center);
+
     gap: 20px;
 
     button {
@@ -145,16 +129,12 @@
 
       width: var(--button-quantity-width);
       height: var(--button-quantity-height);
-
       background: none;
       border: none;
-
       color: var(--color-black);
       font-size: $font-size-lg;
       font-weight: $font-weight-bold;
-
       cursor: pointer;
-
       transition: color 0.2s;
 
       &:hover {
@@ -169,7 +149,6 @@
     span {
       min-width: 24px;
       text-align: center;
-
       font-family: $font-family-main;
       font-size: $font-size-medium;
       font-weight: $font-weight-bold;
@@ -178,9 +157,9 @@
 
   &__close {
     @include flex-center(row, center, center);
+
     width: var(--button-close-width);
     height: var(--button-close-height);
-
     font-size: $font-size-title;
     transition: font-size var(--transition-base);
 
@@ -192,13 +171,10 @@
   &--checkbox {
     display: inline-flex;
     align-items: center;
-
     gap: 7px;
-
     font-size: $font-size-xxss;
     font-weight: $font-weight-regular;
     color: var(--color-text-muted);
-
     cursor: pointer;
     user-select: none;
 
@@ -214,13 +190,10 @@
       width: var(--button-checkbox-size);
       height: var(--button-checkbox-size);
       min-width: var(--button-checkbox-size);
-
       border: var(--border-width-thin) solid var(--color-text-muted);
       background-color: var(--color-white);
-
       display: inline-block;
       position: relative;
-
       transition: all var(--transition-fast);
     }
 
@@ -266,12 +239,10 @@
       width: var(--button-checkbox-size-lg);
       height: var(--button-checkbox-size);
       min-width: var(--button-checkbox-size);
-
       background-image: url("../assets/icons/ui/star-empty--gold.svg");
       background-repeat: no-repeat;
       background-position: center;
       background-size: contain;
-
       transition: background-image var(--transition-fast);
     }
 
@@ -336,6 +307,7 @@
   &--height-sm {
     height: var(--button-height-sm);
   }
+
    &--height-md {
     height: var(--button-height-md);
   }

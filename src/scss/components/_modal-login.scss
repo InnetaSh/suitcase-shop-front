@@ -7,12 +7,9 @@
     @include flex-center(row, center, center);
 
     position: fixed;
-
     top: 0;
     left: 0;
-
     z-index: 1000;
-
     opacity: 0;
     visibility: hidden;
     transition: opacity var(--transition-base), visibility var(--transition-base);
@@ -29,27 +26,22 @@
         position: absolute;
         top: 0;
         left: 0;
-
         background-color: var(--color-overlay-dark);
     }
 
     &__content {
         position: relative;
         background: var(--color-white);
-
         padding: 40px;
         width: 480px;
         height: 384px;
-
         z-index: 1;
     }
 
     &__close {
         position: absolute;
-
         top: 15px;
         right: 15px;
-
         background: none;
         border: none;
         cursor: pointer;

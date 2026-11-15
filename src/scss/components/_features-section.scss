@@ -3,6 +3,7 @@
 
 .features-section {
     @include full-width;
+
     padding: 60px 0;
     background-color: var(--color-white);
 
@@ -52,9 +53,7 @@
     @media (max-width: $breakpoint-tablet) {
         display: grid;
         grid-template-columns: 62px 1fr;
-        align-items: center;
-        justify-items: start;
-
+        place-items: center start;
         gap: 20px;
     }
 
@@ -64,10 +63,8 @@
         width: 62px;
         min-width: 62px;
         height: 62px;
-
         background-color: var(--color-primary);
         color: var(--color-white);
-
         margin-bottom: 20px;
 
         @media (max-width: $breakpoint-tablet) {
@@ -88,10 +85,10 @@
 
     &__title {
         @include flex-center(row, center, center);
+
         font-size: $font-size-xxl;
         font-weight: $font-weight-bold;
         color: var(--color-black);
-
         margin-bottom: 23px;
 
         @media (max-width: $breakpoint-tablet) {
@@ -101,7 +98,6 @@
 
     &__text {
         text-align: center;
-
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
         color: var(--color-black);

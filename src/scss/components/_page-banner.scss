@@ -8,9 +8,7 @@
 
     position: relative;
     min-height: 554px;
-
     color: var(--color-white);
-
     overflow: hidden;
     text-align: center;
 
@@ -21,9 +19,9 @@
 
 .page-banner__bg {
     position: absolute;
-
     top: 0;
     left: 0;
+
     @include full-width;
     @include full-height;
 
@@ -40,17 +38,18 @@
 
 .page-banner__overlay {
     position: absolute;
-
     top: 0;
     left: 0;
+
     @include full-width;
     @include full-height;
     
-    background-color: rgba(0, 0, 0, 0.45);
+    background-color: rgb(0 0 0 / 45%);
 }
 
 .page-banner__container {
     @include flex-center(row, center, center);
+
     position: relative;
     gap: 20px;
     z-index: 2;

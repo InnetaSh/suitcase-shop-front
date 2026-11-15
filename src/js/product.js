@@ -1,6 +1,6 @@
-import { reviewsData } from '../assets/reviewsData.js';
-import { usersData } from '../assets/usersData.js';
-import { updateCartCounter, initCartButtonHandler } from './cartManager.js';
+import { reviewsData } from './data/reviewsData.js';
+import { usersData } from './data/usersData.js';
+import { updateCartCounter, initCartButtonHandler, addToCart } from './cartManager.js';
 import { initCustomSelect } from './selectManager.js';
 
 document.addEventListener('DOMContentLoaded', initProductPage);
@@ -26,7 +26,7 @@ async function initProductPage() {
         renderProductUI(product, filtersData);
 
         initQuantityControls();
-        initTabs();
+        initTabs(product);
         initAddToCart(product);
         await GetLikesProducts();
         initReviewToCart(product);
@@ -45,6 +45,16 @@ function renderProductUI(product, filtersData) {
 
     const mainImgEl = document.getElementById('product-main-img');
     const thumbsContainer = document.getElementById('product-thumbnails');
+
+    const description = `Vestibulum commodo sapien non elit porttitor, vitae volutpat nibh mollis. Nulla porta risus id neque tempor, in efficitur justo imperdiet. Etiam a ex at 
+ante tincidunt imperdiet. Nunc congue ex vel nisl viverra, sit amet aliquet lectus ullamcorper. Praesent luctus lacus non lorem elementum, eu tristique 
+sapien suscipit. Sed bibendum, ipsum nec viverra malesuada, erat nisi sodales purus, eget hendrerit dui ligula eu enim. Ut non est nisi. Pellentesque 
+tristique pretium dolor eu commodo. Proin iaculis nibh vitae lectus mollis bibendum. Quisque varius eget urna sit amet luctus. Suspendisse potenti. 
+Curabitur ac placerat est, sit amet sodales risus. Pellentesque viverra dui auctor, ullamcorper turpis pharetra, facilisis quam.
+\n\n Proin iaculis nibh vitae lectus mollis bibendum.Quisque varius eget urna sit amet luctus. Suspendisse potenti. Curabitur ac placerat est, sit amet sodales 
+risus. Pellentesque viverra dui auctor, ullamcorper turpis pharetra, facilisis quam. Proin iaculis nibh vitae lectus mollis bibendum. 
+\n\n Quisque varius eget urna sit amet luctus. Suspendisse potenti. Curabitur ac placerat est, sit amet sodales risus. Pellentesque viverra dui auctor, 
+ullamcorper turpis pharetra, facilisis quam.`;
 
     const imageUrl = product.imageUrl ? `../../${product.imageUrl}` : '';
 
@@ -94,7 +104,14 @@ function renderProductUI(product, filtersData) {
     const tabDetailsEl = document.getElementById('tab-details');
     const tabShippingEl = document.getElementById('tab-shipping');
 
-    if (tabDetailsEl) tabDetailsEl.innerHTML = product.description || '<p>Default product description goes here.</p>';
+    const formattedDescription = description
+        .split('\n\n')
+        .map(paragraph => `<p>${paragraph.trim()}</p>`)
+        .join('');
+
+    if (tabDetailsEl) {
+        tabDetailsEl.innerHTML = product.description || formattedDescription;
+    }
     if (tabShippingEl) tabShippingEl.innerHTML = '<p>Standard shipping details and return policy go here.</p>';
 }
 
@@ -118,10 +135,11 @@ function initQuantityControls() {
     });
 }
 
-function initTabs() {
+function initTabs(product) {
     const tabButtons = document.querySelectorAll('.tabs__btn');
     const tabPanes = document.querySelectorAll('.tabs__pane');
     const reviewSection = document.getElementById('review-section');
+    const reviewsCount = document.getElementById('reviews-count');
 
     tabButtons.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -139,6 +157,10 @@ function initTabs() {
             if (reviewSection) {
                 if (targetTab === 'reviews') {
                     reviewSection.classList.remove('reviews-section--hide');
+
+                    const сount = reviewsData.filter(prod => prod.productId === product.id).length;
+                    reviewsCount.innerHTML = `${сount} review for ${product.name}`;
+
                 } else {
                     reviewSection.classList.add('reviews-section--hide');
                 }
@@ -154,52 +176,27 @@ function initAddToCart(product) {
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
-        const sizeSpan = document.querySelector('#select-size')
+        const size = document.querySelector('#select-size')
             ?.closest('.form__sorting')
-            ?.querySelector('.form__sorting-value');
+            ?.querySelector('.form__sorting-value')
+            ?.getAttribute('data-value') || product.size || '';
 
-        const colorSpan = document.querySelector('#select-color')
+        const color = document.querySelector('#select-color')
             ?.closest('.form__sorting')
-            ?.querySelector('.form__sorting-value');
+            ?.querySelector('.form__sorting-value')
+            ?.getAttribute('data-value') || product.color || '';
 
-        const categorySpan = document.querySelector('#select-category')
+        const category = document.querySelector('#select-category')
             ?.closest('.form__sorting')
-            ?.querySelector('.form__sorting-value');
-
-        const size = sizeSpan?.getAttribute('data-value') || '';
-        const color = colorSpan?.getAttribute('data-value') || '';
-        const category = categorySpan?.getAttribute('data-value') || '';
+            ?.querySelector('.form__sorting-value')
+            ?.getAttribute('data-value') || product.category || '';
 
         const qty = Math.max(
             1,
             parseInt(document.getElementById('qty-input')?.value, 10) || 1
         );
 
-        let cart = JSON.parse(localStorage.getItem('cart')) || [];
-
-        const existingItem = cart.find(item =>
-            String(item.id) === String(product.id) &&
-            item.size === size &&
-            item.color === color &&
-            item.category === category
-        );
-
-        if (existingItem) {
-            existingItem.quantity = (Number(existingItem.quantity) || 1) + qty;
-        } else {
-            cart.push({
-                id: product.id,
-                size: size,
-                color: color,
-                category: category,
-                quantity: qty
-            });
-        }
-
-        localStorage.setItem('cart', JSON.stringify(cart));
-        updateCartCounter();
-
-        console.log('Added to cart:', {
+        addToCart({
             id: product.id,
             name: product.name,
             price: product.price,
@@ -287,7 +284,13 @@ async function GetLikesProducts() {
             const fixedImageUrl = `../../${item.imageUrl}`;
 
             return `
-                <article class="product-card" data-id="${item.id}">
+                <article class="product-card"
+                    data-id="${item.id}"
+                    data-name="${item.name}"
+                    data-price="${item.price}"
+                    data-size="${item.size || ''}"
+                    data-color="${item.color || ''}"
+                    data-category="${item.category || ''}">
                     <a href="product.html?id=${item.id}" class="product-card__link-wrapper">
                         <div class="product-card__bg">
                         ${isSale}

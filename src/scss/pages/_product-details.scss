@@ -4,17 +4,9 @@
 .main {
     &--product {
         @include flex-center(column, center, flex-start);
-    }
-}
 
-
-.product-details {
-    @include full-width;
-    margin-bottom: 100px;
-
-    &__container {
-        @include flex-center(column, flex-start, center);
-        gap: 77px;
+        margin-bottom: 100px;
+        gap: 100px;
 
         @media (max-width: $breakpoint-large) {
             gap: 60px;
@@ -22,12 +14,24 @@
 
         @media (max-width: $breakpoint-desktop) {
             gap: 50px;
+            margin-top: 90px;
         }
+    }
+}
 
+.product-details {
+    @include full-width;
+
+
+    &__container {
+        @include flex-center(column, flex-start, center);
+
+        gap: 77px;
     }
 
     &__layout {
         @include full-width;
+
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         height: 1018px;
@@ -36,7 +40,6 @@
 
         @media (max-width: $breakpoint-desktop) {
             grid-template-columns: minmax(310px, 1fr) 1fr;
-            ;
             height: auto;
             align-items: start;
         }
@@ -49,8 +52,9 @@
 
     &__gallery {
         @include flex-center(column, flex-start, center);
-        gap: 5px;
         @include full-width;
+
+        gap: 5px;
         overflow: hidden;
 
         @media (max-width: $breakpoint-tablet) {
@@ -62,15 +66,19 @@
 
     &__main-image {
         @include flex-center(row, center, center);
+
         max-width: 645px;
         height: 860px;
+
         @include full-width;
+
         background-color: var(--color-white);
         overflow: hidden;
 
         img {
             @include full-width;
             @include full-height;
+
             object-fit: cover;
             transition: transform var(--transition-base);
         }
@@ -81,6 +89,7 @@
 
         @media (max-width: $breakpoint-desktop) {
             height: var(--card-image-height);
+
             @include full-width;
         }
 
@@ -93,8 +102,11 @@
 
     &__thumbnails {
         @include flex-center(row, center, center);
+
         gap: 16px;
+
         @include full-width;
+
         padding-bottom: 8px;
 
         @media (max-width: $breakpoint-large) {
@@ -105,11 +117,12 @@
 
         @media (max-width: $breakpoint-tablet) {
             @include flex-center(column, flex-start, center);
+
             gap: 10px;
+
             @include full-height;
 
-            overflow-y: auto;
-            overflow-x: hidden;
+            overflow: hidden auto;
             box-sizing: border-box;
 
             &::-webkit-scrollbar {
@@ -129,7 +142,6 @@
                 }
             }
         }
-
     }
 
     &__thumb {
@@ -149,6 +161,7 @@
         img {
             @include max-full-width;
             @include full-height;
+
             object-fit: contain;
         }
 
@@ -186,6 +199,7 @@
 
     &__rating {
         @include flex-center(row, flex-start, flex-start);
+
         margin-bottom: 14px;
     }
 
@@ -237,6 +251,7 @@
 
     &__description {
         @include flex-center(column, flex-start, flex-start);
+
         gap: 39px;
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
@@ -250,9 +265,12 @@
 
     &__form {
         @include flex-center(column, flex-start, flex-start);
+
         gap: 29px;
+
         @include full-width;
         @include full-height;
+
         margin-top: 69px;
 
         @media (max-width: $breakpoint-large) {
@@ -278,6 +296,7 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
+
         @include full-width;
 
         .form__sorting {
@@ -292,9 +311,11 @@
 
     &__bottom {
         @include flex-center(column, flex-start, flex-start);
+
         gap: 59px;
         margin-top: auto;
         height: 148px;
+
         @include full-width;
 
         @media (max-width: $breakpoint-large) {
@@ -312,6 +333,7 @@
     &__actions {
         @include flex-center(row, flex-start, center);
         @include full-width;
+
         gap: 12px;
 
     }
@@ -335,6 +357,7 @@
 
     &__payment {
         @include flex-center(row, flex-start, center);
+
         gap: 20px;
         flex-wrap: wrap;
 
@@ -346,6 +369,7 @@
 
         &-methods {
             @include flex-center(row, flex-start, center);
+
             gap: 30px;
             flex-wrap: wrap;
 
@@ -357,12 +381,14 @@
     &__tabs {
         @include flex-center(column, flex-start, center);
         @include full-width;
+
         gap: 39px;
     }
 
     .tabs {
         &__nav {
             @include flex-center(row, center, center);
+
             gap: 120px;
 
             @media (max-width: $breakpoint-tablet) {
@@ -383,13 +409,14 @@
 
             &:hover,
             &--active {
-
                 &::after {
                     content: '';
                     position: absolute;
                     bottom: -2px;
                     left: 0;
+
                     @include full-width;
+
                     height: 2px;
                     background-color: var(--color-primary);
                 }
@@ -398,8 +425,8 @@
 
         &__content {
             @include flex-center(column, flex-start, center);
-
             @include full-width;
+
             gap: 35px;
         }
 
@@ -421,7 +448,9 @@
 .reviews-section {
     display: grid;
     grid-template-columns: 1fr 1fr;
+
     @include full-width;
+
     gap: 146px;
 
     @media (max-width: $breakpoint-tablet) {
@@ -445,7 +474,6 @@
     &__content {
         @include full-width;
         @include flex-center(column, flex-start, flex-start);
-        @include full-width;
 
         &--count {
             margin-bottom: 92px;
@@ -461,11 +489,13 @@
 .review-card {
     @include flex-center(row, flex-start, flex-start);
     @include full-width;
+
     gap: 25px;
 
     &--list {
         @include flex-center(column, flex-start, flex-start);
         @include full-width;
+
         gap: 35px;
     }
 
@@ -481,6 +511,7 @@
     &__info {
         @include flex-center(column, flex-start, flex-start);
         @include full-width;
+
         gap: 29px;
     }
 
@@ -492,11 +523,14 @@
     &__meta {
         flex: 0 0 auto;
         min-width: 0;
+
         @include flex-center(row, flex-start, flex-start);
+
         gap: 18px;
 
-        @media (max-width: 1424px) {
+        @media (width <=1424px) {
             @include flex-center(column, flex-start, flex-start);
+
             flex-wrap: wrap;
             gap: 8px;
         }
@@ -510,13 +544,14 @@
 
 
     &__slash {
-        @media (max-width: 1424px) {
+        @media (width <=1424px) {
             display: none;
         }
     }
 
     &__rating {
         flex: 0 0 auto;
+
         @include flex-center(row, flex-end, flex-start);
     }
 
@@ -531,18 +566,20 @@
 .add-review-container {
     @include flex-center(column, flex-end, flex-start);
     @include full-width;
+
     gap: 20px;
 
     &__subtitle {
         font-size: $font-size-medium;
         font-weight: $font-weight-regular;
         color: var(--color-black);
-        margin-bottom: 9px
+        margin-bottom: 9px;
     }
 
     &__rating-field {
         @include flex-center(row, flex-start, center);
         @include full-width;
+
         gap: 16px;
     }
 
@@ -555,6 +592,7 @@
     &__form-row {
         @include flex-center(row, space-between, center);
         @include full-width;
+
         gap: 21px;
         margin-top: 17px;
     }
@@ -564,10 +602,30 @@
 .star-rating {
     @include flex-center(row, flex-start, center);
     @include full-width;
+
     gap: 4.6px;
 
     img {
         width: var(--star-width-xs);
         height: var(--star-height);
+    }
+}
+
+#product-tab-details p:not(:last-child) {
+    margin-bottom: 35px;
+}
+
+.form__review{
+    justify-content: flex-start;
+    align-items: flex-start;
+
+    &--field{
+            margin-top: 9px;
+        margin-bottom: 5px;
+    }
+
+    &--checkbox{
+        margin-top: 13px;
+        margin-bottom: 11px;
     }
 }
