@@ -36,9 +36,43 @@
     }
 
     &__field {
-        @include flex-center(column, center center);
+        @include full-width;
+        @include flex-center(column, flex-start, flex-start);
 
+        position: relative;
         gap: 8px;
+
+        .form__input {
+            @include full-width;
+
+            box-sizing: border-box;
+            padding: 16px;
+            transition: border-color var(--transition-fast);
+
+            &:focus~.form__field-placeholder,
+            &:not(:placeholder-shown)~.form__field-placeholder {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+        }
+
+        .form__textarea {
+            @include full-width;
+
+            box-sizing: border-box;
+            padding: 16px;
+            transition: border-color var(--transition-fast);
+            min-height: 120px;
+            resize: vertical;
+
+            &:focus~.form__field-placeholder,
+            &:not(:placeholder-shown)~.form__field-placeholder {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+        }
     }
 
     &__options {
@@ -73,11 +107,6 @@
             color: var(--color-text-muted);
             font-size: $font-size-s;
             font-weight: $font-weight-regular;
-            opacity: 1;
-        }
-
-        &::placeholder {
-            color: var(--color-text-muted);
             opacity: 1;
         }
     }
@@ -226,34 +255,6 @@
     input[type="password"]::-webkit-credentials-auto-fill-button {
         visibility: hidden;
         pointer-events: none;
-    }
-}
-
-.form__field {
-    @include full-width;
-    @include flex-center(column, flex-start, flex-start);
-
-    position: relative;
-
-    .form__input,
-    .form__textarea {
-        @include full-width;
-
-        box-sizing: border-box;
-        padding: 16px;
-        transition: border-color var(--transition-fast);
-
-        &:focus~.form__field-placeholder,
-        &:not(:placeholder-shown)~.form__field-placeholder {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-    }
-
-    .form__textarea {
-        min-height: 120px;
-        resize: vertical;
     }
 }
 

@@ -327,23 +327,28 @@ async function GetLikesProducts() {
         console.error('Error loading data.json:', error);
     }
 }
-function initStarRating() {
-    const starRatings = document.querySelectorAll('.star-rating');
+function updateStarRating(stars, selectedValue) {
+    stars.forEach(item => {
+        const value = Number(item.dataset.value);
+        const checkbox = item.querySelector('input[type="checkbox"]');
+        if (checkbox) {
+            checkbox.checked = value <= selectedValue;
+        }
+    });
+}
 
-    starRatings.forEach(rating => {
-        const stars = rating.querySelectorAll('.star-rating__item');
+function initSingleStarRating(rating) {
+    const stars = rating.querySelectorAll('.star-rating__item');
 
-        stars.forEach(star => {
-            star.addEventListener('change', () => {
-                const selectedValue = Number(star.dataset.value);
-
-                stars.forEach(item => {
-                    const value = Number(item.dataset.value);
-                    const checkbox = item.querySelector('input[type="checkbox"]');
-
-                    checkbox.checked = value <= selectedValue;
-                });
-            });
+    stars.forEach(star => {
+        star.addEventListener('change', () => {
+            const selectedValue = Number(star.dataset.value);
+            updateStarRating(stars, selectedValue);
         });
     });
+}
+
+function initStarRating() {
+    const starRatings = document.querySelectorAll('.star-rating');
+    starRatings.forEach(initSingleStarRating);
 }

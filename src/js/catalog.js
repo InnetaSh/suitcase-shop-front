@@ -27,8 +27,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderPagination();
         initSidebar();
 
-        initCustomSelect('select-sorting', filtersData.sorting, 'Choose sorting', (value) => {
-            applySorting(value);
+        initCustomSelect('select-sorting', filtersData.sorting, 'Choose sorting', () => {
+            applySorting();
         }, true);
 
         initCustomSelect('select-size', filtersData.size, 'Choose Size', () => {
@@ -237,14 +237,12 @@ function getActiveFilters() {
 function applyFilters() {
     const { size, color, category, onSale, sortValue } = getActiveFilters();
 
-    currentProducts = allProducts.filter(product => {
-        if (size && product.size !== size) return false;
-        if (color && product.color !== color) return false;
-        if (category && product.category !== category) return false;
-        if (onSale && !product.salesStatus) return false;
-        return true;
-    });
-
+    currentProducts = allProducts.filter(product =>
+        (!size || product.size === size) &&
+        (!color || product.color === color) &&
+        (!category || product.category === category) &&
+        (!onSale || Boolean(product.salesStatus))
+    );
     applySortingToCurrentProducts(sortValue);
 }
 

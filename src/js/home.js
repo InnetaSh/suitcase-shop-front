@@ -184,7 +184,7 @@ function renderProductsBlock(isSelected, products, blockName, containerId) {
     if (!container) return;
 
     const filteredItems = products.filter(item =>
-        item.blocks && item.blocks.includes(blockName)
+        item.blocks?.includes(blockName)
     );
 
     container.innerHTML = filteredItems

@@ -1,16 +1,1 @@
-@use '../abstracts/variables' as *;
 @import 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap';
-
-body {
-  font-family: $font-family-main;
-  color: var(--color-black);
-  background-color: var(--color-white);
-}
-
-.footer {
-    font-family: $font-family-alt;
-}
-
-.table{
-  font-family:  $font-family-secondary;
-}

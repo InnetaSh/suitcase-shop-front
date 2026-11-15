@@ -89,20 +89,6 @@
   --button-checkbox-check-height: 8px;
 }
 
-body {
-  font-family: "Montserrat", sans-serif;
-  color: var(--color-black);
-  background-color: var(--color-white);
-}
-
-.footer {
-  font-family: "Helvetica Neue", sans-serif;
-}
-
-.table {
-  font-family: -apple-system, blinkmacsystemfont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", arial, sans-serif;
-}
-
 *,
 *::before,
 *::after {
@@ -117,6 +103,9 @@ body {
   justify-content: flex-start;
   align-items: center;
   width: 100%;
+  font-family: "Montserrat", sans-serif;
+  color: var(--color-black);
+  background-color: var(--color-white);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   margin: 0 auto;
@@ -539,11 +528,37 @@ img {
   gap: 30px;
 }
 .form__field {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: center center;
-  align-items: center;
+  justify-content: flex-start;
+  align-items: flex-start;
+  position: relative;
   gap: 8px;
+}
+.form__field .form__input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  transition: border-color var(--transition-fast);
+}
+.form__field .form__input:focus ~ .form__field-placeholder, .form__field .form__input:not(:placeholder-shown) ~ .form__field-placeholder {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.form__field .form__textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  transition: border-color var(--transition-fast);
+  min-height: 120px;
+  resize: vertical;
+}
+.form__field .form__textarea:focus ~ .form__field-placeholder, .form__field .form__textarea:not(:placeholder-shown) ~ .form__field-placeholder {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 .form__options {
   width: 100%;
@@ -575,10 +590,6 @@ img {
   color: var(--color-text-muted);
   font-size: 13px;
   font-weight: 400;
-  opacity: 1;
-}
-.form__search::placeholder, .form__input::placeholder, .form__textarea::placeholder {
-  color: var(--color-text-muted);
   opacity: 1;
 }
 .form__input {
@@ -705,33 +716,6 @@ img {
 .form input[type=password]::-webkit-credentials-auto-fill-button {
   visibility: hidden;
   pointer-events: none;
-}
-
-.form__field {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
-  position: relative;
-}
-.form__field .form__input,
-.form__field .form__textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 16px;
-  transition: border-color var(--transition-fast);
-}
-.form__field .form__input:focus ~ .form__field-placeholder, .form__field .form__input:not(:placeholder-shown) ~ .form__field-placeholder,
-.form__field .form__textarea:focus ~ .form__field-placeholder,
-.form__field .form__textarea:not(:placeholder-shown) ~ .form__field-placeholder {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.form__field .form__textarea {
-  min-height: 120px;
-  resize: vertical;
 }
 
 .form__field-placeholder {
@@ -1883,6 +1867,7 @@ img {
   justify-content: flex-start;
   align-items: flex-start;
   width: 100%;
+  font-family: "Helvetica Neue", sans-serif;
   gap: 120px;
 }
 @media (max-width: 1440px) {

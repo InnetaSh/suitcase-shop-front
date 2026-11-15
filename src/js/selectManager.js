@@ -2,7 +2,7 @@ const isDesktop = window.matchMedia(
     '(hover: hover) and (pointer: fine) and (min-width: 1025px)'
 );
 
-export function initCustomSelect(containerId, options, defaultText = 'Choose option', onSelect, clickOnly = false) {
+export function initCustomSelect(containerId, options, defaultText, onSelect = null, clickOnly = false) {
     const dropdownList = document.getElementById(containerId);
     if (!dropdownList) return;
 
@@ -14,7 +14,7 @@ export function initCustomSelect(containerId, options, defaultText = 'Choose opt
 
     let closeTimeout;
 
-    valueSpan.textContent = defaultText;
+    valueSpan.textContent = defaultText || 'Choose option';
     valueSpan.setAttribute('data-value', '');
 
     if (options && options.length > 0) {

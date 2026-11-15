@@ -5,6 +5,7 @@
     @include flex-center(column, flex-start, flex-start);
     @include full-width;
 
+    font-family: $font-family-alt;
     gap: 120px;
 
     @media (max-width: $breakpoint-large) {
