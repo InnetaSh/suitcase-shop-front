@@ -14,7 +14,7 @@ body {
   @include flex-center(column, flex-start, center);
   @include full-width;
 
-  min-width: 320px;
+  // min-width: 320px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   margin: 0 auto;
