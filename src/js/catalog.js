@@ -1,6 +1,7 @@
 import { bestSetsData } from './data/bestSetsData.js';
 import { updateCartCounter, initCartButtonHandler } from './cartManager.js';
 import { initCustomSelect } from './selectManager.js';
+import { flattenVariantsToCards } from './flattenVariantsToCards.js';
 
 let allProducts = [];
 let currentProducts = [];
@@ -13,15 +14,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
         const [responseProducts, responseFilters] = await Promise.all([
-            fetch('../../assets/data.json'),
+            fetch('http://localhost:5000/api/suitcases'),
             fetch('../../assets/filters.json')
         ]);
 
         const dataJson = await responseProducts.json();
         const filtersData = await responseFilters.json();
 
-        allProducts = dataJson.data;
+        allProducts = flattenVariantsToCards(dataJson.data);
         currentProducts = [...allProducts];
+
+        console.log('Products allProducts:', allProducts);
 
         renderCatalogPage();
         renderPagination();
@@ -68,24 +71,27 @@ function renderCatalogPage() {
 function createProductCard(item) {
     const isSale = item.salesStatus ? '<span class="product-card__badge">SALE</span>' : '';
     const buttonText = 'Add To Cart';
-    const fixedImageUrl = `../../${item.imageUrl}`;
+    const variantLabel = [item.color, item.size].filter(Boolean).join(', ');
 
     return `
         <article class="product-card"
             data-id="${item.id}"
+            data-variant-id="${item.variantId}"
             data-name="${item.name}"
             data-price="${item.price}"
-            data-size="${item.size || ''}"
-            data-color="${item.color || ''}"
-            data-category="${item.category || ''}">
-            <a href="product.html?id=${item.id}" class="product-card__link-wrapper">
+            data-size="${item.size}"
+            data-color="${item.color}"
+            data-category="${item.category}">
+            <a href="product.html?id=${encodeURIComponent(item.id)}&variant=${encodeURIComponent(item.variantId)}" class="product-card__link-wrapper">
                 <div class="product-card__bg">
                     ${isSale}
-                    <img src="${fixedImageUrl}" alt="${item.name}" class="product-card__image">
+                    <img src="${item.imageUrl}" alt="${item.name}" class="product-card__image">
                 </div>
             </a>
             <div class="product-card__content">
-                <a href="product.html?id=${item.id}" class="product-card__title">${item.name}</a>
+                <a href="product.html?id=${encodeURIComponent(item.id)}&variant=${encodeURIComponent(item.variantId)}" class="product-card__title">
+                    ${item.name}${variantLabel ? ` (${variantLabel})` : ''}
+                </a>
                 <p class="product-card__price">$${item.price}</p>
                 <div class="product-card__actions">
                     <button class="btn btn__primary btn--width-sm btn--height-xs">${buttonText}</button>

@@ -3,6 +3,8 @@ import { suitcasesData } from './data/suitcasesData.js';
 import { testimonialsData } from './data/testimonialsData.js';
 
 import { updateCartCounter, initCartButtonHandler } from './cartManager.js';
+import { flattenVariantsToCards } from './flattenVariantsToCards.js';
+
 
 document.addEventListener('DOMContentLoaded', initHomePage);
 
@@ -148,7 +150,7 @@ function createProductCard(item, isSelected) {
         ? `<button class="btn btn__primary btn--width-sm btn--height-xs">
                 ${buttonText}
            </button>`
-        : `<a href="html/product.html?id=${item.id}" 
+        : ` <a href="/html/product.html?id=${encodeURIComponent(item.id)}&variant=${encodeURIComponent(item.variantId)}" 
                 class="btn btn__primary btn--width-sm btn--height-xs">
                 ${buttonText}
            </a>`;
@@ -161,7 +163,7 @@ function createProductCard(item, isSelected) {
             data-size="${item.size || ''}"
             data-color="${item.color || ''}"
             data-category="${item.category || ''}">
-             <a href="html/product.html?id=${item.id}" class="product-card__bg">
+             <a href="/html/product.html?id=${encodeURIComponent(item.id)}&variant=${encodeURIComponent(item.variantId)}" class="product-card__bg">
                 ${isSale}
                 <img src="${item.imageUrl}" alt="${item.name}" class="product-card__image">
             </a>
@@ -194,14 +196,15 @@ function renderProductsBlock(isSelected, products, blockName, containerId) {
 
 async function initProducts() {
     try {
-        const response = await fetch('../assets/data.json');
+        const response = await fetch('http://localhost:5000/api/suitcases');
 
         if (!response.ok) {
             throw new Error(`HTTP error: ${response.status}`);
         }
 
         const dataJson = await response.json();
-        const products = dataJson.data;
+        const products = flattenVariantsToCards(dataJson.data);
+        console.log('Products:', products);
 
         renderProductsBlock(
             true,

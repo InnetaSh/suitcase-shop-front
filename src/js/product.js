@@ -2,8 +2,17 @@ import { reviewsData } from './data/reviewsData.js';
 import { usersData } from './data/usersData.js';
 import { updateCartCounter, initCartButtonHandler, addToCart } from './cartManager.js';
 import { initCustomSelect } from './selectManager.js';
+import { flattenVariantsToCards } from './flattenVariantsToCards.js';
+
 
 document.addEventListener('DOMContentLoaded', initProductPage);
+const appState = {
+  allProducts: [],
+  currentId: 'SU006',
+  variantId: null,
+  currentProduct: null,
+  filtersData: null,
+};
 
 async function initProductPage() {
     updateCartCounter();
@@ -11,17 +20,25 @@ async function initProductPage() {
 
     const urlParams = new URLSearchParams(window.location.search);
     const currentId = urlParams.get('id') || 'SU006';
+    const variantId = urlParams.get('variant') || null;
+
+    appState.currentId = currentId;
+    appState.variantId = variantId;
 
     try {
         const [responseProducts, responseFilters] = await Promise.all([
-            fetch('/assets/data.json'),
+            fetch('http://localhost:5000/api/suitcases'),
             fetch('/assets/filters.json')
         ]);
 
-        const { data } = await responseProducts.json();
+   const dataJson = await responseProducts.json();
         const filtersData = await responseFilters.json();
 
-        const product = data.find(item => item.id === currentId) || data[0];
+        const allProducts = flattenVariantsToCards(dataJson.data);
+        appState.allProducts = allProducts;
+
+        const product = allProducts.find(item => item.variantId === variantId) || allProducts[0];
+        appState.currentProduct = product;
 
         renderProductUI(product, filtersData);
 
@@ -46,7 +63,7 @@ function renderProductUI(product, filtersData) {
     const mainImgEl = document.getElementById('product-main-img');
     const thumbsContainer = document.getElementById('product-thumbnails');
 
-    const description = `Vestibulum commodo sapien non elit porttitor, vitae volutpat nibh mollis. Nulla porta risus id neque tempor, in efficitur justo imperdiet. Etiam a ex at 
+    const description = product.description || `Vestibulum commodo sapien non elit porttitor, vitae volutpat nibh mollis. Nulla porta risus id neque tempor, in efficitur justo imperdiet. Etiam a ex at 
 ante tincidunt imperdiet. Nunc congue ex vel nisl viverra, sit amet aliquet lectus ullamcorper. Praesent luctus lacus non lorem elementum, eu tristique 
 sapien suscipit. Sed bibendum, ipsum nec viverra malesuada, erat nisi sodales purus, eget hendrerit dui ligula eu enim. Ut non est nisi. Pellentesque 
 tristique pretium dolor eu commodo. Proin iaculis nibh vitae lectus mollis bibendum. Quisque varius eget urna sit amet luctus. Suspendisse potenti. 
@@ -56,24 +73,46 @@ risus. Pellentesque viverra dui auctor, ullamcorper turpis pharetra, facilisis q
 \n\n Quisque varius eget urna sit amet luctus. Suspendisse potenti. Curabitur ac placerat est, sit amet sodales risus. Pellentesque viverra dui auctor, 
 ullamcorper turpis pharetra, facilisis quam.`;
 
-    const imageUrl = product.imageUrl ? `../../${product.imageUrl}` : '';
+    const gallery = Array.isArray(product.gallery) && product.gallery.length > 0
+        ? product.gallery
+        : (product.imageUrl ? [product.imageUrl] : []);
+
+    const imageUrl = product.imageUrl || gallery[0] || '';
 
     if (mainImgEl && imageUrl) {
         mainImgEl.src = imageUrl;
-        mainImgEl.alt = product.name;
+        mainImgEl.alt = product.name || '';
     }
 
-    if (thumbsContainer) {
-        const thumbButtons = thumbsContainer.querySelectorAll('.product-details__thumb');
-        thumbButtons.forEach(btn => {
+   if (thumbsContainer) {
+        thumbsContainer.innerHTML = '';
+
+        gallery.forEach((imgSrc, index) => {
+            if (!imgSrc) return;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `product-details__thumb${index === 0 ? ' active' : ''}`;
+            btn.setAttribute('data-src', imgSrc);
+
+            const img = document.createElement('img');
+            img.src = imgSrc;
+            img.alt = `${product.name || 'Thumbnail'} ${index + 1}`;
+
+            btn.appendChild(img);
+
             btn.addEventListener('click', () => {
                 const newSrc = btn.getAttribute('data-src');
                 if (mainImgEl && newSrc) {
                     mainImgEl.src = newSrc;
                 }
-                thumbButtons.forEach(b => b.classList.remove('active'));
+                thumbsContainer
+                    .querySelectorAll('.product-details__thumb')
+                    .forEach((b) => b.classList.remove('active'));
                 btn.classList.add('active');
             });
+
+            thumbsContainer.appendChild(btn);
         });
     }
 
@@ -97,9 +136,13 @@ ullamcorper turpis pharetra, facilisis quam.`;
         reviewsCountEl.textContent = `(${product.reviewsCount || 0} Clients Review)`;
     }
 
-    initCustomSelect('select-size', filtersData.size, 'Choose Size');
-    initCustomSelect('select-color', filtersData.color, 'Choose Color');
-    initCustomSelect('select-category', filtersData.category, 'Choose Category');
+    initCustomSelect('select-size', product.variantSize, `${product.size}`,() => {
+            applyFilters();
+        });
+    initCustomSelect('select-color', product.variantColor, `${product.color}`,() => {
+            applyFilters();
+        });
+    // initCustomSelect('select-category', filtersData.category, 'Choose Category');
 
     const tabDetailsEl = document.getElementById('tab-details');
     const tabShippingEl = document.getElementById('tab-shipping');
@@ -113,6 +156,57 @@ ullamcorper turpis pharetra, facilisis quam.`;
         tabDetailsEl.innerHTML = product.description || formattedDescription;
     }
     if (tabShippingEl) tabShippingEl.innerHTML = '<p>Standard shipping details and return policy go here.</p>';
+}
+
+function applyFilters() {
+    const { size, color } = getActiveFilters();
+
+    const matchedProduct =
+         appState.allProducts.find(
+            item =>
+                item.id === appState.currentId &&
+                (!size || item.size === size) &&
+                (!color || item.color === color)
+        ) ||
+         appState.allProducts.find(
+            item =>
+                item.id === appState.currentId &&
+                ((size && item.size === size) || (color && item.color === color))
+        );
+
+    if (!matchedProduct) return;
+
+    if (matchedProduct.variantId === appState.currentProduct.variantId) {
+        return;
+    };
+
+    window.location.href = `product.html?id=${encodeURIComponent(matchedProduct.id)}&variant=${encodeURIComponent(matchedProduct.variantId)}`;
+}
+
+function getActiveFilters() {
+    const size = document.getElementById('select-size')
+        ?.closest('.form__sorting')
+        ?.querySelector('.form__sorting-value')
+        ?.dataset.value || '';
+
+    const color = document.getElementById('select-color')
+        ?.closest('.form__sorting')
+        ?.querySelector('.form__sorting-value')
+        ?.dataset.value || '';
+
+    const category = document.getElementById('select-category')
+        ?.closest('.form__sorting')
+        ?.querySelector('.form__sorting-value')
+        ?.dataset.value || '';
+
+    const onSale = document.getElementById('select-sales')?.checked || false;
+
+    const sortValue = document.getElementById('select-sorting')
+        ?.closest('.form__sorting')
+        ?.querySelector('.form__sorting-value')
+        ?.dataset.value || '';
+
+    return { size, color, category, onSale, sortValue };
 }
 
 function initQuantityControls() {
