@@ -30,7 +30,13 @@
 
             <div class="header__actions">
                 <a href="#" class="header__action-link header__account-link auth-modal-open" aria-label="Account">
-                    <img src="/assets/icons/ui/user.svg" alt="User account icon">
+                    <span class="header__account-name"></span>
+                    <img
+                        src="/assets/icons/ui/user.svg"
+                        data-default-icon="/assets/icons/ui/user.svg"
+                        data-logout-icon="/assets/icons/ui/logout.svg"
+                        alt="User account icon"
+                    >
                 </a>
                 <a href="/html/cart.html" class="header__action-link header__cart-link" aria-label="Cart">
                     <img src="/assets/icons/ui/shopping-cart.svg" alt="Shopping cart icon">
@@ -48,8 +54,13 @@
         <nav class="header__nav">
             <div class="header__mobile-extras">
                 <a href="#" class="header__mobile-account auth-modal-open">
-                    <img src="/assets/icons/ui/user.svg" alt="User">
-                    <span>My Account</span>
+                   <span class="header__account-name"></span>
+                    <img
+                        src="/assets/icons/ui/user.svg"
+                        data-default-icon="/assets/icons/ui/user.svg"
+                        data-logout-icon="/assets/icons/ui/logout.svg"
+                        alt="User account icon"
+                    >
                 </a>
                 <div class="header__mobile-socials">
                     <a href="#" aria-label="Facebook"><img src="/assets/icons/social/facebook.svg" alt=""></a>
@@ -82,6 +93,15 @@
 
                 <form class="form form__login">
                     <div class="form__field">
+                        <label for="name" class="form__label--black-sm ">
+                            Name
+                            <span class="form__input--pink-star">
+                                *
+                            </span></label>
+                        <input type="text" class="form__input form__input--pink" id="name" required>
+                    </div>
+
+                    <div class="form__field">
                         <label for="email" class="form__label--black-sm ">
                             Email address
                             <span class="form__input--pink-star">
@@ -104,13 +124,30 @@
                         </div>
                     </div>
 
+                    <div class="form__field">
+                        <label for="confirm-password" class="form__label--black-sm ">
+                            Confirm Password
+                            <span class="form__input--pink-star">
+                                *
+                            </span></label>
+                        <div class="password-wrapper form__input form__input--pink form__input-with-icon">
+                            <input type="password" id="confirm-password" autocomplete="new-password" required>
+                            <button type="button" class="form__btn" aria-label="Account">
+                                <img src="../assets/icons/ui/eye.svg" alt="User account icon">
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="form__options">
                         <label class="btn--checkbox">
                             <input type="checkbox">
                             <span class="checkbox-custom"></span>
                             <span class="remember-text">Remember me</span>
                         </label>
-                        <a href="#" class="forgot-password">Forgot Your Password?</a>
+                        <p class="form__options--text">
+                            <span id="auth-switch-text">Don't have an account?</span>
+                            <button type="button" id="register-link" class="form__options--link">Sign up</button>
+                        </p>
                     </div>
 
                     <button type="submit" class="btn btn__primary btn--width-full">LOG IN</button>
@@ -190,20 +227,6 @@
                                 </div>
                             </div>
 
-                            <!-- <div class="product-details__option">
-                                <span class="form__label">Category</span>
-                                <div class="form__sorting">
-                                    <div class="form__sorting-current">
-                                        <span class="form__sorting-value" data-value="">Choose Category</span>
-                                        <img src="../assets/icons/ui/arrow-down.svg" alt="Arrow"
-                                            class="form__sorting-arrow">
-                                    </div>
-                                    <ul class="form__sorting-dropdown" id="select-category">
-                                    </ul>
-                                </div>
-                            </div> -->
-
-
                             <div class="product-details__bottom">
 
                                 <div class="product-details__actions">
@@ -265,7 +288,8 @@
 
                     <div class="reviews-section reviews-section--hide" id="review-section">
                         <div class="reviews-section__content">
-                            <h3 class="reviews-section__title reviews-section__content--count" id="reviews-count">1 review for Global
+                            <h3 class="reviews-section__title reviews-section__content--count" id="reviews-count">1
+                                review for Global
                                 Explorer Max Comfort
                                 Suitcase Pro</h3>
 
@@ -283,27 +307,32 @@
                                 <div class="add-review-container__rating-field">
                                     <span class="form__label--black-s add-review-container__title">RATE PRODUCT</span>
                                     <div class="star-rating" id="star-rating">
-                                        <label class="btn--checkbox-star star-rating__item" data-value="1" for="star-1" aria-label="1 star">
+                                        <label class="btn--checkbox-star star-rating__item" data-value="1" for="star-1"
+                                            aria-label="1 star">
                                             <input type="checkbox" id="star-1" aria-label="1 star">
                                             <span class="checkbox-custom-star"></span>
                                             <span class="visually-hidden">1 star</span>
                                         </label>
-                                        <label class="btn--checkbox-star star-rating__item" data-value="2" for="star-2" aria-label="2 stars">
+                                        <label class="btn--checkbox-star star-rating__item" data-value="2" for="star-2"
+                                            aria-label="2 stars">
                                             <input type="checkbox" id="star-2" aria-label="2 stars">
                                             <span class="checkbox-custom-star"></span>
                                             <span class="visually-hidden">2 stars</span>
                                         </label>
-                                        <label class="btn--checkbox-star star-rating__item" data-value="3" for="star-3" aria-label="3 stars">
+                                        <label class="btn--checkbox-star star-rating__item" data-value="3" for="star-3"
+                                            aria-label="3 stars">
                                             <input type="checkbox" id="star-3" aria-label="3 stars">
                                             <span class="checkbox-custom-star"></span>
                                             <span class="visually-hidden">3 stars</span>
                                         </label>
-                                        <label class="btn--checkbox-star star-rating__item" data-value="4" for="star-4" aria-label="4 stars">
+                                        <label class="btn--checkbox-star star-rating__item" data-value="4" for="star-4"
+                                            aria-label="4 stars">
                                             <input type="checkbox" id="star-4" aria-label="4 stars">
                                             <span class="checkbox-custom-star"></span>
                                             <span class="visually-hidden">4 stars</span>
                                         </label>
-                                        <label class="btn--checkbox-star star-rating__item" data-value="5" for="star-5" aria-label="5 stars">
+                                        <label class="btn--checkbox-star star-rating__item" data-value="5" for="star-5"
+                                            aria-label="5 stars">
                                             <input type="checkbox" id="star-5" aria-label="5 stars">
                                             <span class="checkbox-custom-star"></span>
                                             <span class="visually-hidden">5 stars</span>
@@ -476,7 +505,7 @@
     </footer>
 
     <script type="module" src="../js/product.js"></script>
-    <script src="../js/header.js" defer></script>
+    <script type="module" src="../js/header.js" defer></script>
 </body>
 
 </html>

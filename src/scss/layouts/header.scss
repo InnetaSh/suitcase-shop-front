@@ -43,7 +43,7 @@
         gap: 15px;
     }
 
-    &__search-container{
+    &__search-container {
         position: relative;
     }
 
@@ -70,13 +70,22 @@
     &__social-link,
     &__action-link {
         @include flex-center(row, center, center);
+        gap: 15px;
 
         img {
             object-fit: contain;
             transition: transform var(--transition-fast);
         }
 
-        &:hover img {
+        span {
+            font-size: $font-size-medium;
+            font-weight: $font-weight-semibold;
+            line-height: 1.4;
+            color: var(--color-primary);
+            text-decoration:underline;
+        }
+
+       img:hover  {
             transform: scale(1.15);
         }
     }
@@ -300,4 +309,3 @@
         }
     }
 }
-

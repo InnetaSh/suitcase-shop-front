@@ -579,11 +579,16 @@ img {
   justify-content: space-between;
   align-items: center;
 }
-.form__options a {
+.form__options--link {
   color: var(--color-primary);
   font-size: 14px;
   font-weight: 700;
   text-align: end;
+}
+.form__options--text {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-dark);
 }
 .form__search, .form__input, .form__textarea {
   border: var(--border-width-base) solid var(--color-border-light);
@@ -1577,7 +1582,8 @@ img {
   background: var(--color-white);
   padding: 40px;
   width: 480px;
-  height: 384px;
+  min-height: 384px;
+  height: auto;
   z-index: 1;
 }
 .auth-modal__close {
@@ -1658,12 +1664,20 @@ img {
   flex-direction: row;
   justify-content: center;
   align-items: center;
+  gap: 15px;
 }
 .header__social-link img, .header__action-link img {
   object-fit: contain;
   transition: transform var(--transition-fast);
 }
-.header__social-link:hover img, .header__action-link:hover img {
+.header__social-link span, .header__action-link span {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+.header__social-link img:hover, .header__action-link img:hover {
   transform: scale(1.15);
 }
 .header__logo {

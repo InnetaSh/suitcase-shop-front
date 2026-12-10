@@ -30,7 +30,13 @@
 
             <div class="header__actions">
                 <a href="#" class="header__action-link header__account-link auth-modal-open" aria-label="Account">
-                    <img src="/assets/icons/ui/user.svg" alt="User account icon">
+                    <span class="header__account-name"></span>
+                    <img
+                        src="/assets/icons/ui/user.svg"
+                        data-default-icon="/assets/icons/ui/user.svg"
+                        data-logout-icon="/assets/icons/ui/logout.svg"
+                        alt="User account icon"
+                    >
                 </a>
                 <a href="/html/cart.html" class="header__action-link header__cart-link" aria-label="Cart">
                     <img src="/assets/icons/ui/shopping-cart.svg" alt="Shopping cart icon">
@@ -48,8 +54,13 @@
         <nav class="header__nav">
             <div class="header__mobile-extras">
                 <a href="#" class="header__mobile-account auth-modal-open">
-                    <img src="/assets/icons/ui/user.svg" alt="User">
-                    <span>My Account</span>
+                   <span class="header__account-name"></span>
+                    <img
+                        src="/assets/icons/ui/user.svg"
+                        data-default-icon="/assets/icons/ui/user.svg"
+                        data-logout-icon="/assets/icons/ui/logout.svg"
+                        alt="User account icon"
+                    >
                 </a>
                 <div class="header__mobile-socials">
                     <a href="#" aria-label="Facebook"><img src="/assets/icons/social/facebook.svg" alt=""></a>
@@ -322,7 +333,7 @@
     </footer>
 
     <script type="module" src="../js/about.js"></script>
-    <script src="../js/header.js" defer></script>
+    <script type="module" src="../js/header.js" defer></script>
 </body>
 
 </html>

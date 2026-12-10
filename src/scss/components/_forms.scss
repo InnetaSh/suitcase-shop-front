@@ -79,11 +79,17 @@
         @include full-width;
         @include flex-center(row, space-between, center);
 
-        a {
+        &--link {
             color: var(--color-primary);
             font-size: $font-size-sm;
             font-weight: $font-weight-bold;
             text-align: end;
+        }
+        &--text {
+            font-size: $font-size-xs;
+            font-weight: $font-weight-regular;
+            color: var(--color-text-dark);
+            
         }
     }
 
