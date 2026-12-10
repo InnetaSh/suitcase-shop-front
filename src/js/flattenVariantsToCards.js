@@ -2,7 +2,7 @@ export function flattenVariantsToCards(models = []) {
   return models.flatMap((model) => {
     const variantSize = [];
     const variantColor = [];
-    for (const item of model.variants) {
+    for (const item of model.variants || []) {
       variantSize.push(item.size)
       variantColor.push(item.color)
     };

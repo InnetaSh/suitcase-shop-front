@@ -1,9 +1,10 @@
 import { reviewsData } from './data/reviewsData.js';
+import { filtersData } from './data/filtersData.js';
 import { usersData } from './data/usersData.js';
+
 import { updateCartCounter, initCartButtonHandler, addToCart } from './cartManager.js';
 import { initCustomSelect } from './selectManager.js';
-import { flattenVariantsToCards } from './flattenVariantsToCards.js';
-
+import { getProducts } from './productsService.js';
 
 document.addEventListener('DOMContentLoaded', initProductPage);
 const appState = {
@@ -26,15 +27,7 @@ async function initProductPage() {
     appState.variantId = variantId;
 
     try {
-        const [responseProducts, responseFilters] = await Promise.all([
-            fetch('http://localhost:5000/api/suitcases'),
-            fetch('/assets/filters.json')
-        ]);
-
-   const dataJson = await responseProducts.json();
-        const filtersData = await responseFilters.json();
-
-        const allProducts = flattenVariantsToCards(dataJson.data);
+        const allProducts = await getProducts();
         appState.allProducts = allProducts;
 
         const product = allProducts.find(item => item.variantId === variantId) || allProducts[0];

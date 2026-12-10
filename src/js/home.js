@@ -3,8 +3,7 @@ import { suitcasesData } from './data/suitcasesData.js';
 import { testimonialsData } from './data/testimonialsData.js';
 
 import { updateCartCounter, initCartButtonHandler } from './cartManager.js';
-import { flattenVariantsToCards } from './flattenVariantsToCards.js';
-
+import { getProducts } from './productsService.js';
 
 document.addEventListener('DOMContentLoaded', initHomePage);
 
@@ -196,14 +195,7 @@ function renderProductsBlock(isSelected, products, blockName, containerId) {
 
 async function initProducts() {
     try {
-        const response = await fetch('http://localhost:5000/api/suitcases');
-
-        if (!response.ok) {
-            throw new Error(`HTTP error: ${response.status}`);
-        }
-
-        const dataJson = await response.json();
-        const products = flattenVariantsToCards(dataJson.data);
+        const products = await getProducts();
         console.log('Products:', products);
 
         renderProductsBlock(
@@ -224,9 +216,6 @@ async function initProducts() {
         console.error('Error loading products:', error);
     }
 }
-
-
-
 
 function renderTestimonials() {
     const testimonialsGrid = document.getElementById('testimonials-grid');

@@ -1,7 +1,8 @@
 import { bestSetsData } from './data/bestSetsData.js';
+import { filtersData } from './data/filtersData.js';
 import { updateCartCounter, initCartButtonHandler } from './cartManager.js';
 import { initCustomSelect } from './selectManager.js';
-import { flattenVariantsToCards } from './flattenVariantsToCards.js';
+import { getProducts } from './productsService.js';
 
 let allProducts = [];
 let currentProducts = [];
@@ -13,15 +14,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     initCartButtonHandler();
 
     try {
-        const [responseProducts, responseFilters] = await Promise.all([
-            fetch('http://localhost:5000/api/suitcases'),
-            fetch('../../assets/filters.json')
-        ]);
-
-        const dataJson = await responseProducts.json();
-        const filtersData = await responseFilters.json();
-
-        allProducts = flattenVariantsToCards(dataJson.data);
+        allProducts = await getProducts();
         currentProducts = [...allProducts];
 
         console.log('Products allProducts:', allProducts);
