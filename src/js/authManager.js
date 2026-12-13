@@ -32,7 +32,7 @@ export async function logoutUser() {
             headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
     } catch {
-      
+
     }
 
     localStorage.removeItem(TOKEN_KEY);
@@ -84,6 +84,15 @@ export function restoreAuthOnStart() {
 
 function updateHeaderAuthUI(user) {
     const openBtns = document.querySelectorAll('.auth-modal-open');
+    const adminPageLink = document.getElementById('adminPageLink');
+
+    const normalizedRole = String(user?.role || '').toUpperCase().replace(/\s+/g, '_');
+    const isAdmin = normalizedRole === 'ADMIN' || normalizedRole === 'STORE_ADMIN';
+
+    if (adminPageLink) {
+        adminPageLink.classList.toggle('visually-hidden', !isAdmin);
+    }
+
     openBtns.forEach((btn) => {
         const img = btn.querySelector('img');
         const nameEl = btn.querySelector('.header__account-name');
@@ -315,6 +324,7 @@ export function initAuth() {
 
                 if (hasTokensInRegister) {
                     const { user } = saveSession(regResponse, rememberMe, { fullName, email });
+                    console.log('User registered and logged in:', user);
                     updateHeaderAuthUI(user);
                 } else {
                     const loginResponse = await postJson(`${API_AUTH_URL}/login`, {
@@ -326,6 +336,7 @@ export function initAuth() {
                         fullName,
                         email,
                     });
+                    console.log('User registered and logged in:', user);
                     updateHeaderAuthUI(user);
                 }
             } else {
@@ -334,6 +345,7 @@ export function initAuth() {
                     password,
                 });
                 const { user } = saveSession(loginResponse, rememberMe, { email });
+                 console.log('User registered and logged in:', user);
                 updateHeaderAuthUI(user);
             }
 
@@ -343,110 +355,110 @@ export function initAuth() {
             alert(error.message || 'Authentication error. Please try again.');
         }
     });
-    
+
 }
 
-// let refreshPromise = null;
+let refreshPromise = null;
 
-// function getTokenStorage() {
-//     if (localStorage.getItem(TOKEN_KEY) || localStorage.getItem(REFRESH_TOKEN_KEY)) {
-//         return localStorage;
-//     }
-//     if (sessionStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY)) {
-//         return sessionStorage;
-//     }
-//     return null;
-// }
+function getTokenStorage() {
+    if (localStorage.getItem(TOKEN_KEY) || localStorage.getItem(REFRESH_TOKEN_KEY)) {
+        return localStorage;
+    }
+    if (sessionStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY)) {
+        return sessionStorage;
+    }
+    return null;
+}
 
-// function updateStoredTokens({ accessToken, token, refreshToken }) {
-//     const storage = getTokenStorage() || sessionStorage;
-//     const nextAccessToken = accessToken || token;
+function updateStoredTokens({ accessToken, token, refreshToken }) {
+    const storage = getTokenStorage() || sessionStorage;
+    const nextAccessToken = accessToken || token;
 
-//     if (nextAccessToken) {
-//         storage.setItem(TOKEN_KEY, nextAccessToken);
-//     }
-//     if (refreshToken) {
-//         storage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-//     }
-// }
+    if (nextAccessToken) {
+        storage.setItem(TOKEN_KEY, nextAccessToken);
+    }
+    if (refreshToken) {
+        storage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+    }
+}
 
-// export async function refreshAccessToken() {
-//     if (refreshPromise) {
-//         return refreshPromise;
-//     }
+export async function refreshAccessToken() {
+    if (refreshPromise) {
+        return refreshPromise;
+    }
 
-//     refreshPromise = (async () => {
-//         const refreshToken = getRefreshToken();
+    refreshPromise = (async () => {
+        const refreshToken = getRefreshToken();
 
-//         try {
-//             const response = await fetch(`${API_AUTH_URL}/refresh`, {
-//                 method: 'POST',
-//                 credentials: 'include',
-//                 headers: {
-//                     'Content-Type': 'application/json; charset=UTF-8',
-//                 },
-//                 body: JSON.stringify(refreshToken ? { refreshToken } : {}),
-//             });
+        try {
+            const response = await fetch(`${API_AUTH_URL}/refresh`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json; charset=UTF-8',
+                },
+                body: JSON.stringify(refreshToken ? { refreshToken } : {}),
+            });
 
-//             if (!response.ok) {
-//                 return null;
-//             }
+            if (!response.ok) {
+                return null;
+            }
 
-//             const json = await response.json();
-//             const payload = json?.data ?? json ?? {};
-//             const nextAccessToken = payload.accessToken || payload.token || null;
-//             const nextRefreshToken = payload.refreshToken || null;
+            const json = await response.json();
+            const payload = json?.data ?? json ?? {};
+            const nextAccessToken = payload.accessToken || payload.token || null;
+            const nextRefreshToken = payload.refreshToken || null;
 
-//             if (!nextAccessToken) {
-//                 return null;
-//             }
+            if (!nextAccessToken) {
+                return null;
+            }
 
-//             updateStoredTokens({
-//                 accessToken: nextAccessToken,
-//                 refreshToken: nextRefreshToken,
-//             });
+            updateStoredTokens({
+                accessToken: nextAccessToken,
+                refreshToken: nextRefreshToken,
+            });
 
-//             return nextAccessToken;
-//         } catch {
-//             return null;
-//         } finally {
-//             refreshPromise = null;
-//         }
-//     })();
+            return nextAccessToken;
+        } catch {
+            return null;
+        } finally {
+            refreshPromise = null;
+        }
+    })();
 
-//     return refreshPromise;
-// }
+    return refreshPromise;
+}
 
-// export async function authFetch(url, options = {}, { retryOnAuth = true } = {}) {
-//     const token = getAuthToken();
-//     const headers = new Headers(options.headers || {});
+export async function authFetch(url, options = {}, { retryOnAuth = true } = {}) {
+    const token = getAuthToken();
+    const headers = new Headers(options.headers || {});
 
-//     if (token && !headers.has('Authorization')) {
-//         headers.set('Authorization', `Bearer ${token}`);
-//     }
+    if (token && !headers.has('Authorization')) {
+        headers.set('Authorization', `Bearer ${token}`);
+    }
 
-//     const response = await fetch(url, {
-//         ...options,
-//         credentials: options.credentials ?? 'include',
-//         headers,
-//     });
+    const response = await fetch(url, {
+        ...options,
+        credentials: options.credentials ?? 'include',
+        headers,
+    });
 
-//     if (response.status !== 401 || !retryOnAuth) {
-//         return response;
-//     }
+    if (response.status !== 401 || !retryOnAuth) {
+        return response;
+    }
 
-//     const newToken = await refreshAccessToken();
-//     if (!newToken) {
-//         await logoutUser();
-//         return response;
-//     }
+    const newToken = await refreshAccessToken();
+    if (!newToken) {
+        await logoutUser();
+        return response;
+    }
 
-//     const retryHeaders = new Headers(options.headers || {});
-//     retryHeaders.set('Authorization', `Bearer ${newToken}`);
+    const retryHeaders = new Headers(options.headers || {});
+    retryHeaders.set('Authorization', `Bearer ${newToken}`);
 
-//     return fetch(url, {
-//         ...options,
-//         credentials: options.credentials ?? 'include',
-//         headers: retryHeaders,
-//     });
-// }
+    return fetch(url, {
+        ...options,
+        credentials: options.credentials ?? 'include',
+        headers: retryHeaders,
+    });
+}
