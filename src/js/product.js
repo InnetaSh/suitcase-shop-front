@@ -8,11 +8,11 @@ import { getProducts } from './productsService.js';
 
 document.addEventListener('DOMContentLoaded', initProductPage);
 const appState = {
-  allProducts: [],
-  currentId: 'SU006',
-  variantId: null,
-  currentProduct: null,
-  filtersData: null,
+    allProducts: [],
+    currentId: 'SU006',
+    variantId: null,
+    currentProduct: null,
+    filtersData: null,
 };
 
 async function initProductPage() {
@@ -77,7 +77,7 @@ ullamcorper turpis pharetra, facilisis quam.`;
         mainImgEl.alt = product.name || '';
     }
 
-   if (thumbsContainer) {
+    if (thumbsContainer) {
         thumbsContainer.innerHTML = '';
 
         gallery.forEach((imgSrc, index) => {
@@ -129,12 +129,12 @@ ullamcorper turpis pharetra, facilisis quam.`;
         reviewsCountEl.textContent = `(${product.reviewsCount || 0} Clients Review)`;
     }
 
-    initCustomSelect('select-size', product.variantSize, `${product.size}`,() => {
-            applyFilters();
-        });
-    initCustomSelect('select-color', product.variantColor, `${product.color}`,() => {
-            applyFilters();
-        });
+    initCustomSelect('select-size', product.variantSize, `${product.size}`, () => {
+        applyFilters();
+    });
+    initCustomSelect('select-color', product.variantColor, `${product.color}`, () => {
+        applyFilters();
+    });
     // initCustomSelect('select-category', filtersData.category, 'Choose Category');
 
     const tabDetailsEl = document.getElementById('tab-details');
@@ -155,13 +155,13 @@ function applyFilters() {
     const { size, color } = getActiveFilters();
 
     const matchedProduct =
-         appState.allProducts.find(
+        appState.allProducts.find(
             item =>
                 item.id === appState.currentId &&
                 (!size || item.size === size) &&
                 (!color || item.color === color)
         ) ||
-         appState.allProducts.find(
+        appState.allProducts.find(
             item =>
                 item.id === appState.currentId &&
                 ((size && item.size === size) || (color && item.color === color))
@@ -369,6 +369,9 @@ async function GetLikesProducts() {
             const isSale = item.salesStatus ? '<span class="product-card__badge">SALE</span>' : '';
             const buttonText = 'Add To Cart';
             const fixedImageUrl = `../../${item.imageUrl}`;
+            const actionMarkup = item.stock.inStock > 0
+                ? `<button class="btn btn__primary btn--width-sm btn--height-xs">${buttonText}</button>`
+                : '<span class="btn__out-of-stock">Out of stock</span>';
 
             return `
                 <article class="product-card"
@@ -388,7 +391,7 @@ async function GetLikesProducts() {
                         <a href="product.html?id=${item.id}" class="product-card__title">${item.name}</a>
                         <p class="product-card__price">$${item.price}</p>
                         <div class="product-card__actions">
-                            <button class="btn btn__primary btn--width-sm btn--height-xs">${buttonText}</button>
+                              ${actionMarkup}
                         </div>
                     </div>
                 </article>

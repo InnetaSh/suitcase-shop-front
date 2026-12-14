@@ -65,6 +65,9 @@ function createProductCard(item) {
     const isSale = item.salesStatus ? '<span class="product-card__badge">SALE</span>' : '';
     const buttonText = 'Add To Cart';
     const variantLabel = [item.color, item.size].filter(Boolean).join(', ');
+    const actionMarkup = item.stock.inStock > 0
+        ? `<button class="btn btn__primary btn--width-sm btn--height-xs">${buttonText}</button>`
+        : '<span class="btn__out-of-stock">Out of stock</span>';
 
     return `
         <article class="product-card"
@@ -87,7 +90,7 @@ function createProductCard(item) {
                 </a>
                 <p class="product-card__price">$${item.price}</p>
                 <div class="product-card__actions">
-                    <button class="btn btn__primary btn--width-sm btn--height-xs">${buttonText}</button>
+                     ${actionMarkup}
                 </div>
             </div>
         </article>

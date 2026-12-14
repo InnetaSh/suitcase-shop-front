@@ -1,5 +1,6 @@
 import { createVariantGalleryEditor } from './variantGalleryEditor.js';
 import { filtersData } from './data/filtersData.js';
+import {createVariantImageEditor} from './createVariantImageEditor.js'
 
 export function createActionButton(text, className, onClick) {
   const btn = document.createElement('button');
@@ -55,33 +56,37 @@ export function createAddVariantOnlyRow(
   { onCreateVariant, onCreated, onClose } = {}
 ) {
   const tr = document.createElement('tr');
-  tr.className = 'admin-row admin-row--new-variant-wrap';
+  // tr.className = 'admin-table__row admin-table__row--model';
 
-  const td = document.createElement('td');
-  td.className = 'admin-table__cell admin-table__variants-cell';
-  td.colSpan = colSpan;
+  // const td = document.createElement('td');
+  // td.className = 'admin-table__cell admin-table__variants-cell';
+  // td.colSpan = colSpan;
 
-  const table = document.createElement('table');
-  table.className = 'variants-table';
+  // const table = document.createElement('table');
+  // table.className = 'variants-table';
 
-  const thead = document.createElement('thead');
-  const headerRow = document.createElement('tr');
-  const headers = ['SKU', 'Color', 'Size', 'Price', 'Stock', 'Reserved', 'Sale', 'Actions'];
+  const tableHead = document.createElement('div');
+  tableHead.className = 'admin-table__row admin-table__row--variants admin-row--expanded';
+
+  const headers = ['SKU', 'Main Image', 'Color', 'Size', 'Price', 'Stock', 'Reserved', 'Sale', 'Actions'];
 
   headers.forEach((label) => {
     const th = document.createElement('th');
     th.textContent = label;
-    headerRow.append(th);
+    th.className = 'admin-table__th';
+    tableHead.append(th);
   });
+  tr.append(tableHead);
 
-  thead.append(headerRow);
-  table.append(thead);
+  // thead.append(headerRow);
+  // table.append(thead);
 
   const tbody = document.createElement('tbody');
   const formRow = document.createElement('tr');
   formRow.className = 'admin-row--new-variant is-editing';
 
   const skuTd = document.createElement('td');
+  const mainImage = document.createElement('td');
   const colorTd = document.createElement('td');
   const sizeTd = document.createElement('td');
   const priceTd = document.createElement('td');
@@ -89,7 +94,16 @@ export function createAddVariantOnlyRow(
   const reservedTd = document.createElement('td');
   const saleTd = document.createElement('td');
   const actionsTd = document.createElement('td');
-  actionsTd.className = 'variants-table__actions';
+
+  skuTd.className = 'admin-table__th';
+  mainImage.className = 'admin-table__th';
+  colorTd.className = 'admin-table__th';
+  sizeTd.className = 'admin-table__th';
+  priceTd.className = 'admin-table__th';
+  stockTd.className = 'admin-table__th';
+  reservedTd.className = 'admin-table__th';
+  saleTd.className = 'admin-table__th';
+  actionsTd.className = 'admin-table__th admin-table__th admin-table__actions';
 
   const skuInput = document.createElement('input');
   skuInput.type = 'text';
@@ -190,7 +204,7 @@ export function createAddVariantOnlyRow(
 
   actionsTd.append(saveBtn, cancelBtn);
 
-  formRow.append(
+  tr.append(
     skuTd,
     colorTd,
     sizeTd,
@@ -201,12 +215,12 @@ export function createAddVariantOnlyRow(
     actionsTd
   );
 
-  tbody.append(formRow);
-  table.append(tbody);
-  td.append(table);
-  tr.append(td);
+  // tbody.append(formRow);
+  // // table.append(tbody);
+  // // td.append(table);
+  // // tr.append(td);
 
-  tr.focusSku = () => skuInput.focus();
+  // tr.focusSku = () => skuInput.focus();
   return tr;
 }
 
@@ -236,8 +250,6 @@ export function createVariantsSubRow(
   const tableHead = document.createElement('div');
   tableHead.className = 'admin-table__row admin-table__row--variants admin-row--expanded';
 
-  const thead = document.createElement('thead');
-  const headerRow = document.createElement('tr');
   const headers = ['SKU', 'Main Image', 'Color', 'Size', 'Price', 'Stock', 'Reserved', 'Sale', 'Actions'];
 
   headers.forEach((label) => {
@@ -283,7 +295,7 @@ export function createVariantRow(
 ) {
   const row = document.createElement('div');
   row.dataset.variantId = variant.id ?? '';
-   row.className = 'admin-table__row admin-table__row--variants admin-row--expanded';
+  row.className = 'admin-table__row admin-table__row--variants admin-row--expanded';
 
   let isEditing = false;
   let initialStock = Number(variant.stock?.inStock ?? variant.inStock ?? 0);
@@ -391,42 +403,22 @@ export function createVariantRow(
       return;
     }
 
-    const wrapper = document.createElement('div');
-    wrapper.className = 'variant-main-image-editor';
-
-    const previewImg = document.createElement('img');
-    previewImg.className = 'variant-main-image variant-main-image--preview';
-    previewImg.src = variant.mainImage || '';
-    previewImg.alt = 'Preview';
-    previewImg.style.display = variant.mainImage ? '' : 'none';
-
-    mainImageInput = document.createElement('input');
-    mainImageInput.type = 'file';
-    mainImageInput.accept = 'image/*';
-    mainImageInput.className = 'admin-input admin-input--sm';
-
-    mainImageInput.addEventListener('change', () => {
-      const file = mainImageInput.files?.[0] || null;
-
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-        previewUrl = null;
-      }
-
-      mainImageFile = file;
-
-      if (file) {
-        previewUrl = URL.createObjectURL(file);
-        previewImg.src = previewUrl;
-        previewImg.style.display = '';
-      } else {
-        previewImg.src = variant.mainImage || '';
-        previewImg.style.display = variant.mainImage ? '' : 'none';
-      }
+    const imageEditor = createVariantImageEditor({
+      initialSrc: variant.mainImage || '',
+      onFileChange: (file) => {
+        if (previewUrl) {
+          URL.revokeObjectURL(previewUrl);
+          previewUrl = null;
+        }
+        mainImageFile = file;
+      },
+      onPreviewUrlChange: (url) => {
+        previewUrl = url;
+      },
     });
 
-    wrapper.append(previewImg, mainImageInput);
-    mainImage.append(wrapper);
+    mainImageInput = imageEditor.input;
+    mainImage.append(imageEditor.wrapper);
 
     colorInput = createSelectFromOptions(
       filtersData.color,
@@ -466,6 +458,53 @@ export function createVariantRow(
     saleCheckbox.checked = Boolean(variant.salesStatus);
     saleTd.append(saleCheckbox);
   }
+
+  // function createVariantImageEditor({
+  //   initialSrc = '',
+  //   onFileChange,
+  //   onPreviewUrlChange,
+  // } = {}) {
+  //   const wrapper = document.createElement('div');
+  //   wrapper.className = 'variant-main-image-editor';
+
+  //   const previewImg = document.createElement('img');
+  //   previewImg.className = 'variant-main-image variant-main-image--preview';
+  //   previewImg.src = initialSrc || '';
+  //   previewImg.alt = 'Preview';
+  //   previewImg.style.display = initialSrc ? '' : 'none';
+
+  //   const input = document.createElement('input');
+  //   input.type = 'file';
+  //   input.accept = 'image/*';
+  //   input.className = 'admin-input admin-input--sm';
+
+  //   let localPreviewUrl = null;
+
+  //   input.addEventListener('change', () => {
+  //     const file = input.files?.[0] || null;
+
+  //     if (localPreviewUrl) {
+  //       URL.revokeObjectURL(localPreviewUrl);
+  //       localPreviewUrl = null;
+  //     }
+
+  //     if (file) {
+  //       localPreviewUrl = URL.createObjectURL(file);
+  //       previewImg.src = localPreviewUrl;
+  //       previewImg.style.display = '';
+  //     } else {
+  //       previewImg.src = initialSrc || '';
+  //       previewImg.style.display = initialSrc ? '' : 'none';
+  //     }
+
+  //     onFileChange?.(file);
+  //     onPreviewUrlChange?.(localPreviewUrl);
+  //   });
+
+  //   wrapper.append(previewImg, input);
+
+  //   return { wrapper, input, previewImg };
+  // }
 
   function closeGallerySubRowIfOpen() {
     const nextRow = row.nextElementSibling;
@@ -555,12 +594,12 @@ export function createVariantRow(
         nextRow._galleryEditor?.destroy?.();
         nextRow.remove();
 
-           galleryBtn.textContent = 'Open gallery';
-      galleryBtn.classList = 'btn  btn__secondary btn--width-full btn--height-xs';
+        galleryBtn.textContent = 'Open gallery';
+        galleryBtn.classList = 'btn  btn__secondary btn--width-full btn--height-xs';
         return;
       }
 
-       galleryBtn.textContent = 'Close Gallery';
+      galleryBtn.textContent = 'Close Gallery';
       galleryBtn.classList = 'btn  btn__primary btn--width-full btn--height-xs btn--text-sm';
 
       const galleryRow = document.createElement('tr');
@@ -576,7 +615,6 @@ export function createVariantRow(
       galleryRow.append(galleryTd);
       row.after(galleryRow);
     });
-    
 
     const deleteBtn = createActionButton('Delete', 'btn btn__secondary btn--width-full btn--height-xs btn--delete', async () => {
       const confirmed = window.confirm(

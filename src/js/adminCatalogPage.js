@@ -11,8 +11,13 @@ import {
   createAddVariantOnlyRow,
   createVariantsSubRow,
 } from './adminVariantsTable.js';
+import { initCustomSelect } from './selectManager.js';
+import { filtersData } from './data/filtersData.js';
+import { createVariantImageEditor } from './createVariantImageEditor.js';
 
 let allModels = [];
+let mainImageFile = null;
+let previewUrl = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
@@ -25,10 +30,100 @@ document.addEventListener('DOMContentLoaded', async () => {
           ? raw.data
           : [];
     renderCatalogPage(allModels);
+    initCustomSelect('select-sorting', filtersData.sortingModels, 'Choose sorting', () => {
+      applySorting();
+    }, true);
+
+    initProductSearch();
+
   } catch (error) {
     console.error('Error loading catalog data or filters:', error);
   }
 });
+
+function initProductSearch() {
+  const searchInput = document.querySelector('.form__search-input');
+  const searchBtn = document.querySelector('.form__search-btn');
+
+  if (!searchInput || !searchBtn) return;
+
+  function applySearch() {
+    const searchValue = searchInput.value.trim().toLowerCase();
+
+    if (!searchValue) {
+      renderCatalogPage(allModels);
+      return;
+    }
+
+    const foundProducts = allModels.filter((product) => {
+      const title = (product.title || product.name || '').toLowerCase();
+      const brand = (product.brand || '').toLowerCase();
+      const category = (product.category || '').toLowerCase();
+
+      return (
+        title.includes(searchValue) ||
+        brand.includes(searchValue) ||
+        category.includes(searchValue)
+      );
+    });
+
+    renderCatalogPage(foundProducts);
+  }
+
+  searchBtn.addEventListener('click', applySearch);
+
+  searchInput.addEventListener('input', () => {
+    if (!searchInput.value.trim()) {
+      renderCatalogPage(allModels);
+    }
+  });
+
+  searchInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      applySearch();
+    }
+  });
+}
+
+function applySorting() {
+  applyFilters();
+}
+
+function applyFilters() {
+  const sortValue = document.getElementById('select-sorting')
+    ?.closest('.form__sorting')
+    ?.querySelector('.form__sorting-value')
+    ?.dataset.value || '';
+
+  applySortingToCurrentProducts(sortValue);
+}
+
+function applySortingToCurrentProducts(sortValue) {
+  switch (sortValue) {
+    case 'title-asc':
+      currentProducts = [...currentProducts].sort((a, b) =>
+        (a.title || '').localeCompare(b.title || '')
+      );
+      break;
+    case 'title-desc':
+      currentProducts = [...currentProducts].sort((a, b) =>
+        (b.title || '').localeCompare(a.title || '')
+      );
+      break;
+    case 'brand-asc':
+      currentProducts = [...currentProducts].sort((a, b) =>
+        (a.brand || '').localeCompare(b.brand || '')
+      );
+      break;
+    case 'default':
+    default:
+      currentProducts = [...allModels];
+      break;
+  }
+
+  renderCatalogPage(currentProducts);
+}
 
 function renderCatalogPage(models = allModels) {
   const tbody = document.getElementById('adminProductsTbody');
@@ -119,12 +214,24 @@ function createModelRow(model) {
     imgTd.append(imgBox);
 
     if (isEditing) {
-      imageInput = document.createElement('input');
-      imageInput.type = 'text';
-      imageInput.className = 'admin-input admin-input--sm';
-      imageInput.placeholder = 'Image URL';
-      imageInput.value = model.mainImage || '';
-      imgTd.append(imageInput);
+      imgTd.replaceChildren();
+      const imageEditor = createVariantImageEditor({
+        initialSrc: model.mainImage || '',
+        onFileChange: (file) => {
+          if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+          }
+          mainImageFile = file;
+        },
+        onPreviewUrlChange: (url) => {
+          previewUrl = url;
+        },
+      });
+
+      imageInput = imageEditor.input;
+      imgTd.append(imageEditor.wrapper);
+
     }
   }
 
@@ -189,26 +296,26 @@ function createModelRow(model) {
     const anchorRow = addVariantRow || tr;
     anchorRow.after(variantsRow);
     if (toggleBtn) toggleBtn.textContent = 'Close Variants';
-     if (toggleBtn) toggleBtn.classList = 'btn  btn__primary btn--width-full btn--height-xs btn--text-sm';
+    if (toggleBtn) toggleBtn.classList = 'btn  btn__primary btn--width-full btn--height-xs btn--text-sm';
     tr.classList.add('admin-row--expanded');
     return variantsRow;
   }
 
-function closeVariantsSubRow() {
-  if (!variantsRow) return;
+  function closeVariantsSubRow() {
+    if (!variantsRow) return;
 
-  if (variantsRow.hasDirtyVariants?.()) {
-    alert('Some variants have unsaved changes.');
-    variantsRow.focusFirstDirtyVariant?.();
-    return;
+    if (variantsRow.hasDirtyVariants?.()) {
+      alert('Some variants have unsaved changes.');
+      variantsRow.focusFirstDirtyVariant?.();
+      return;
+    }
+
+    variantsRow.remove();
+    variantsRow = null;
+    if (toggleBtn) toggleBtn.textContent = 'Show Variants';
+    if (toggleBtn) toggleBtn.classList = 'btn  btn__secondary btn--width-full btn--height-xs';
+    tr.classList.remove('admin-row--expanded');
   }
-
-  variantsRow.remove();
-  variantsRow = null;
-  if (toggleBtn) toggleBtn.textContent = 'Show Variants';
-       if (toggleBtn) toggleBtn.classList = 'btn  btn__secondary btn--width-full btn--height-xs';
-  tr.classList.remove('admin-row--expanded');
-}
 
   function renderActionsCell() {
     actionsTd.replaceChildren();
@@ -220,7 +327,7 @@ function closeVariantsSubRow() {
           brand: brandInput.value.trim(),
           description: descInput.value.trim(),
           category: catInput.value.trim(),
-          mainImage: imageInput.value.trim() || null,
+          ...(mainImageFile ? { imageFile: mainImageFile } : {}),
         };
 
         if (!updatedData.title) {
@@ -233,7 +340,9 @@ function closeVariantsSubRow() {
         saveBtn.textContent = 'Saving...';
 
         try {
+          console.log('Products updatedData:', updatedData);
           const savedModel = await updateModelOnServer(model.id, updatedData);
+
           Object.assign(model, savedModel || updatedData);
 
           isEditing = false;

@@ -28,4 +28,10 @@ export const filtersData = {
         { value: 'popularity', label: 'Popularity' },
         { value: 'rating', label: 'Rating' },
     ],
+    sortingModels: [
+        { value: 'default', label: 'Default Sorting' },
+        { value: 'title-asc', label: 'Name: A to Z' },
+        { value: 'title-desc', label: 'Name: Z to A' },
+        { value: 'title-desc', label: 'Brand: A to Z' },
+    ],
 };

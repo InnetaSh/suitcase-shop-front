@@ -62,7 +62,7 @@ export async function updateModelOnServer(modelId, updatedData) {
   const response = await authFetch(`${API_URL}/${modelId}`, {
     method: 'PATCH',
     credentials: 'include',
-    headers: getAuthHeaders(headers),
+    headers: getAuthHeaders(),
     body,
   });
 

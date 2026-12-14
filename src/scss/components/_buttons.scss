@@ -22,6 +22,21 @@
     }
   }
 
+   &__out-of-stock {
+    @include flex-center(row, center, center);
+
+    padding: 18px 0 20px;
+    width: var(--button-primary-width);
+    height: var(--button-primary-height);
+    background-color: var(--color-text-muted);
+    color: var(--color-bg-light);
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    border-radius: var(--border-radius-zero);
+    cursor: not-allowed;
+    user-select: none;
+  }
+
   &__pagination {
     @include flex-center(row, center, center);
 

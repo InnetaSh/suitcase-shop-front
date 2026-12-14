@@ -249,6 +249,22 @@ img {
 .btn__primary:hover {
   background-color: var(--color-hover-dark);
 }
+.btn__out-of-stock {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 18px 0 20px;
+  width: var(--button-primary-width);
+  height: var(--button-primary-height);
+  background-color: var(--color-text-muted);
+  color: var(--color-bg-light);
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: var(--border-radius-zero);
+  cursor: not-allowed;
+  user-select: none;
+}
 .btn__pagination {
   display: flex;
   flex-direction: row;

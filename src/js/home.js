@@ -146,9 +146,11 @@ function createProductCard(item, isSelected) {
     const buttonText = isSelected ? 'Add To Cart' : 'View Product';
 
     const action = isSelected
-        ? `<button class="btn btn__primary btn--width-sm btn--height-xs">
-                ${buttonText}
-           </button>`
+       ? (item.stock.inStock > 0
+            ? `<button class="btn btn__primary btn--width-sm btn--height-xs">
+                    ${buttonText}
+               </button>`
+            : `<span class="btn__out-of-stock">Out of stock</span>`)
         : ` <a href="/html/product.html?id=${encodeURIComponent(item.id)}&variant=${encodeURIComponent(item.variantId)}" 
                 class="btn btn__primary btn--width-sm btn--height-xs">
                 ${buttonText}
