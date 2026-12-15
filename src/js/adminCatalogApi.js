@@ -56,13 +56,31 @@ function buildRequestPayload(data) {
   };
 }
 
+export async function createModelOnServer(newModelData) {
+  const { headers, body } = buildRequestPayload({
+    variants: [],
+    ...newModelData,
+  });
+
+  const response = await authFetch(API_URL, {
+    method: 'POST',
+    credentials: 'include',
+    headers: getAuthHeaders(headers),
+    body,
+  });
+
+  const data = await handleResponse(response);
+  invalidateCatalogCache();
+  return data;
+}
+
 export async function updateModelOnServer(modelId, updatedData) {
   const { headers, body } = buildRequestPayload(updatedData);
 
   const response = await authFetch(`${API_URL}/${modelId}`, {
     method: 'PATCH',
     credentials: 'include',
-    headers: getAuthHeaders(),
+    headers: getAuthHeaders(headers),
     body,
   });
 

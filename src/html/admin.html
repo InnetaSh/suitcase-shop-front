@@ -196,38 +196,31 @@
             <div class="admin-products__header">
                 <h1 class="admin-products__title">Models</h1>
 
-                <button type="button" class="btn btn__primary" id="addModelBtn">
-                    + Add Model
-                </button>
+                <div type="button" id="addModelBtn">
+                </div>
             </div>
 
-            <div class="admin-products__toolbar">
-                <input type="search" id="adminSearchInput" class="admin-products__search"
-                    placeholder="Search by model title, brand, category or SKU..."
-                    aria-label="Search models and variants" />
-            </div>
-
-              <div class="catalog__top">
-                    <div class="catalog__controls">
-                        <div class="form__sorting" id="customSelect">
-                            <div class="form__sorting-current">
-                                <span class="form__sorting-value" data-value="default">Default Sorting</span>
-                                <img src="../assets/icons/ui/arrow-down.svg" alt="Arrow" class="form__sorting-arrow">
-                            </div>
-
-
-                            <ul class="form__sorting-dropdown" id="select-sorting" aria-label="Choose sorting">
-
-                            </ul>
+            <div class="catalog__top">
+                <div class="catalog__controls">
+                    <div class="form__sorting" id="customSelect">
+                        <div class="form__sorting-current">
+                            <span class="form__sorting-value" data-value="default">Default Sorting</span>
+                            <img src="../assets/icons/ui/arrow-down.svg" alt="Arrow" class="form__sorting-arrow">
                         </div>
-                    </div>
-                    <div class="form__search">
-                        <input type="text" placeholder="Search Models" class="form__search-input">
-                        <button type="button" class="form__search-btn" aria-label="Search">
-                            <img src="../assets/icons/ui/search.svg" alt="Search icon">
-                        </button>
+
+
+                        <ul class="form__sorting-dropdown" id="select-sorting" aria-label="Choose sorting">
+
+                        </ul>
                     </div>
                 </div>
+                <div class="form__search">
+                    <input type="text" placeholder="Search Models" class="form__search-input">
+                    <button type="button" class="form__search-btn" aria-label="Search">
+                        <img src="../assets/icons/ui/search.svg" alt="Search icon">
+                    </button>
+                </div>
+            </div>
 
 
             <div class="admin-table-wrapper">
@@ -240,6 +233,9 @@
                             <div class="admin-table__th admin-table__th--header">Category</div>
                             <div class="admin-table__th admin-table__th--header">Actions</div>
                         </div>
+                    </div>
+                    <div class="admin-table__body" id="adminAddProductsTbody">
+
                     </div>
                     <div class="admin-table__body" id="adminProductsTbody">
 

@@ -111,8 +111,11 @@
   }
 
   &__row--variants {
-
     grid-template-columns: repeat(9, 1fr);
+  }
+
+  &__row--variants-add {
+    grid-template-columns: repeat(8, 1fr);
   }
 
   &__th,
@@ -158,51 +161,54 @@
 
 
   }
-}
 
-.variants__row {
-  display: grid;
-  grid-template-columns: repeat(9, 1fr);
-  min-width: 1150px;
-  width: 100%;
-  font-size: $font-size-sm;
-}
+  &__product-card {
+   
+    &__bg {
+       position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 100%;
+      height: 200px;
+      overflow-y: auto;
+      overflow-x: hidden;
 
-.product-card__bg {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 100%;
-  height: 200px;
-  overflow-y: auto;
-  overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 0, 0, 0.35) transparent;
 
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.35) transparent;
+      &::-webkit-scrollbar {
+        width: 6px;
+      }
 
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
+      &::-webkit-scrollbar-thumb {
+        background-color: rgba(0, 0, 0, 0.35);
+        border-radius: 999px;
+      }
+    }
 
-  &::-webkit-scrollbar-thumb {
-    background-color: rgba(0, 0, 0, 0.35);
-    border-radius: 999px;
-  }
+    &__badge {
+      position:sticky;
+      width: max-content;
+      top: 15px;
+      left: 15px;
+      background-color: var(--color-primary);
+      color: var(--color-white);
+      font-size: $font-size-xs;
+      font-weight: $font-weight-bold;
+      padding: 6px 10.25px 7px 10.75px;
+      text-transform: uppercase;
+      z-index: 2;
+    }
 
-  .product-card__badge {
-    position: sticky;
-    top: 8px;
-    left: 8px;
-    align-self: flex-start;
-    flex-shrink: 0;
-    z-index: 2;
-  }
-
-  .product-card__image {
-    display: block;
-    width: 100%;
-    height: auto;
+    &__image {
+      position: absolute;
+       top: 0;
+      left: 0;
+      display: block;
+      width: 100%;
+      height: auto;
+    }
   }
 }
 
@@ -228,21 +234,22 @@
   }
 }
 
-.variant-gallery-editor{
+.variant-gallery-editor {
   width: 100%;
   border-left: 1px solid var(--color-border-light);
-    border-right: 1px solid var(--color-border-light);
-    border-bottom: 4px solid var(--color-bg-light);
+  border-right: 1px solid var(--color-border-light);
+  border-bottom: 4px solid var(--color-bg-light);
 }
+
 .variant-gallery-editor__list {
   width: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
- 
 
-  > *:last-child {
+
+  >*:last-child {
     margin-left: auto;
   }
 }

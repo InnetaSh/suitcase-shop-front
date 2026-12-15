@@ -52,50 +52,38 @@ function createSelectFromOptions(options, currentValue = '', placeholder = '') {
 
 export function createAddVariantOnlyRow(
   model,
-  colSpan,
   { onCreateVariant, onCreated, onClose } = {}
 ) {
-  const tr = document.createElement('tr');
-  // tr.className = 'admin-table__row admin-table__row--model';
-
-  // const td = document.createElement('td');
-  // td.className = 'admin-table__cell admin-table__variants-cell';
-  // td.colSpan = colSpan;
-
-  // const table = document.createElement('table');
-  // table.className = 'variants-table';
+  const tr = document.createElement('div');
 
   const tableHead = document.createElement('div');
-  tableHead.className = 'admin-table__row admin-table__row--variants admin-row--expanded';
+  tableHead.className = 'admin-table__row admin-table__row--variants-add admin-row--expanded';
 
-  const headers = ['SKU', 'Main Image', 'Color', 'Size', 'Price', 'Stock', 'Reserved', 'Sale', 'Actions'];
+  const headers = [ 'Main Image', 'Color', 'Size', 'Price', 'Stock', 'Reserved', 'Sale', 'Actions'];
 
   headers.forEach((label) => {
-    const th = document.createElement('th');
+    const th = document.createElement('div');
     th.textContent = label;
     th.className = 'admin-table__th';
     tableHead.append(th);
   });
   tr.append(tableHead);
 
-  // thead.append(headerRow);
-  // table.append(thead);
+  const tableBody = document.createElement('div');
+  tableBody.className = 'admin-table__row admin-table__row--variants-add admin-row--expanded';
 
-  const tbody = document.createElement('tbody');
-  const formRow = document.createElement('tr');
-  formRow.className = 'admin-row--new-variant is-editing';
 
-  const skuTd = document.createElement('td');
-  const mainImage = document.createElement('td');
-  const colorTd = document.createElement('td');
-  const sizeTd = document.createElement('td');
-  const priceTd = document.createElement('td');
-  const stockTd = document.createElement('td');
-  const reservedTd = document.createElement('td');
-  const saleTd = document.createElement('td');
-  const actionsTd = document.createElement('td');
+  // const skuTd = document.createElement('div');
+  const mainImage = document.createElement('div');
+  const colorTd = document.createElement('div');
+  const sizeTd = document.createElement('div');
+  const priceTd = document.createElement('div');
+  const stockTd = document.createElement('div');
+  const reservedTd = document.createElement('div');
+  const saleTd = document.createElement('div');
+  const actionsTd = document.createElement('div');
 
-  skuTd.className = 'admin-table__th';
+  // skuTd.className = 'admin-table__th';
   mainImage.className = 'admin-table__th';
   colorTd.className = 'admin-table__th';
   sizeTd.className = 'admin-table__th';
@@ -105,11 +93,32 @@ export function createAddVariantOnlyRow(
   saleTd.className = 'admin-table__th';
   actionsTd.className = 'admin-table__th admin-table__th admin-table__actions';
 
-  const skuInput = document.createElement('input');
-  skuInput.type = 'text';
-  skuInput.className = 'admin-input admin-input--sm';
-  skuInput.placeholder = 'SKU';
-  skuTd.append(skuInput);
+    let mainImageFile = null;
+  let previewUrl = null;
+  let mainImageInput = null;
+
+    const imageEditor = createVariantImageEditor({
+      initialSrc: '',
+      onFileChange: (file) => {
+        if (previewUrl) {
+          URL.revokeObjectURL(previewUrl);
+          previewUrl = null;
+        }
+        mainImageFile = file;
+      },
+      onPreviewUrlChange: (url) => {
+        previewUrl = url;
+      },
+    });
+
+    mainImageInput = imageEditor.input;
+    mainImage.append(imageEditor.wrapper);
+
+  // const skuInput = document.createElement('input');
+  // skuInput.type = 'text';
+  // skuInput.className = 'admin-input admin-input--sm';
+  // skuInput.placeholder = 'SKU';
+  // skuTd.append(skuInput);
 
   const colorSelect = createSelectFromOptions(
     filtersData.color,
@@ -147,23 +156,18 @@ export function createAddVariantOnlyRow(
   saleCheckbox.type = 'checkbox';
   saleTd.append(saleCheckbox);
 
-  const saveBtn = createActionButton('Save', 'btn btn__secondary btn--width-full btn--height-xs', async () => {
+  const saveBtn = createActionButton('Save', 'btn btn__primary btn--width-full btn--height-xs', async () => {
     const payload = {
       modelId: model.id,
-      //   sku: skuInput.value.trim(),
       color: colorSelect.value.trim(),
       size: sizeSelect.value.trim(),
       price: Math.max(0, Number(priceInput.value) || 0),
       inStock: Math.max(0, Number(stockInput.value) || 0),
       salesStatus: Boolean(saleCheckbox.checked),
+       ...(mainImageFile ? { imageFile: mainImageFile } : {}),
     };
 
-    // if (!payload.sku) {
-    //   alert('Укажите SKU');
-    //   skuInput.focus();
-    //   return;
-    // }
-
+  
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving...';
 
@@ -198,14 +202,15 @@ export function createAddVariantOnlyRow(
     }
   });
 
-  const cancelBtn = createActionButton('Cancel', 'btn btn--secondary btn--sm', () => {
+  const cancelBtn = createActionButton('Cancel', 'btn btn__secondary btn--width-full btn--height-xs', () => {
     onClose?.();
   });
 
   actionsTd.append(saveBtn, cancelBtn);
 
-  tr.append(
-    skuTd,
+  tableBody.append(
+    // skuTd,
+    mainImage,
     colorTd,
     sizeTd,
     priceTd,
@@ -214,19 +219,14 @@ export function createAddVariantOnlyRow(
     saleTd,
     actionsTd
   );
+ tr.append(tableBody);
 
-  // tbody.append(formRow);
-  // // table.append(tbody);
-  // // td.append(table);
-  // // tr.append(td);
-
-  // tr.focusSku = () => skuInput.focus();
+  tr.focusSku = () => skuInput.focus();
   return tr;
 }
 
 export function createVariantsSubRow(
   model,
-  colSpan,
   { onUpdateVariant, onDeleteVariant } = {}
 ) {
   const variants = Array.isArray(model.variants) ? model.variants : [];
@@ -234,9 +234,8 @@ export function createVariantsSubRow(
   const tr = document.createElement('tr');
   tr.className = 'admin-table__body';
 
-  const td = document.createElement('td');
+  const td = document.createElement('div');
   td.className = 'admin-table__th';
-  td.colSpan = colSpan;
 
   if (variants.length === 0) {
     const emptyMsg = document.createElement('div');
@@ -459,52 +458,6 @@ export function createVariantRow(
     saleTd.append(saleCheckbox);
   }
 
-  // function createVariantImageEditor({
-  //   initialSrc = '',
-  //   onFileChange,
-  //   onPreviewUrlChange,
-  // } = {}) {
-  //   const wrapper = document.createElement('div');
-  //   wrapper.className = 'variant-main-image-editor';
-
-  //   const previewImg = document.createElement('img');
-  //   previewImg.className = 'variant-main-image variant-main-image--preview';
-  //   previewImg.src = initialSrc || '';
-  //   previewImg.alt = 'Preview';
-  //   previewImg.style.display = initialSrc ? '' : 'none';
-
-  //   const input = document.createElement('input');
-  //   input.type = 'file';
-  //   input.accept = 'image/*';
-  //   input.className = 'admin-input admin-input--sm';
-
-  //   let localPreviewUrl = null;
-
-  //   input.addEventListener('change', () => {
-  //     const file = input.files?.[0] || null;
-
-  //     if (localPreviewUrl) {
-  //       URL.revokeObjectURL(localPreviewUrl);
-  //       localPreviewUrl = null;
-  //     }
-
-  //     if (file) {
-  //       localPreviewUrl = URL.createObjectURL(file);
-  //       previewImg.src = localPreviewUrl;
-  //       previewImg.style.display = '';
-  //     } else {
-  //       previewImg.src = initialSrc || '';
-  //       previewImg.style.display = initialSrc ? '' : 'none';
-  //     }
-
-  //     onFileChange?.(file);
-  //     onPreviewUrlChange?.(localPreviewUrl);
-  //   });
-
-  //   wrapper.append(previewImg, input);
-
-  //   return { wrapper, input, previewImg };
-  // }
 
   function closeGallerySubRowIfOpen() {
     const nextRow = row.nextElementSibling;

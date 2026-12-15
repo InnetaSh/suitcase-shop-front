@@ -1,5 +1,6 @@
 import { getModelsFull } from './productsService.js';
 import {
+  createModelOnServer,
   updateModelOnServer,
   deleteModelOnServer,
   handleCreateVariant,
@@ -16,6 +17,7 @@ import { filtersData } from './data/filtersData.js';
 import { createVariantImageEditor } from './createVariantImageEditor.js';
 
 let allModels = [];
+let currentProducts = [];
 let mainImageFile = null;
 let previewUrl = null;
 
@@ -30,9 +32,22 @@ document.addEventListener('DOMContentLoaded', async () => {
           ? raw.data
           : [];
     renderCatalogPage(allModels);
+    currentProducts = [...allModels];
     initCustomSelect('select-sorting', filtersData.sortingModels, 'Choose sorting', () => {
       applySorting();
     }, true);
+
+    const addModelButton = createActionButton(
+      '+ Add Model',
+      'btn btn__primary  btn--height-xs',
+      () => {
+        const addVariantRow = addModelRow();
+        return addVariantRow;
+      }
+    );
+    const addBtn = document.getElementById("addModelBtn");
+    addBtn.append(addModelButton);
+
 
     initProductSearch();
 
@@ -102,17 +117,17 @@ function applyFilters() {
 function applySortingToCurrentProducts(sortValue) {
   switch (sortValue) {
     case 'title-asc':
-      currentProducts = [...currentProducts].sort((a, b) =>
+      currentProducts.sort((a, b) =>
         (a.title || '').localeCompare(b.title || '')
       );
       break;
     case 'title-desc':
-      currentProducts = [...currentProducts].sort((a, b) =>
+      currentProducts.sort((a, b) =>
         (b.title || '').localeCompare(a.title || '')
       );
       break;
     case 'brand-asc':
-      currentProducts = [...currentProducts].sort((a, b) =>
+      currentProducts.sort((a, b) =>
         (a.brand || '').localeCompare(b.brand || '')
       );
       break;
@@ -135,9 +150,8 @@ function renderCatalogPage(models = allModels) {
     const tr = document.createElement('div');
     tr.className = 'admin-table__row admin-row--empty';
 
-    const td = document.createElement('td');
+    const td = document.createElement('div');
     td.className = 'admin-table__th';
-    td.colSpan = 5;
     td.textContent = 'Models not found';
 
     tr.append(td);
@@ -194,11 +208,11 @@ function createModelRow(model) {
       : false;
 
     const imgBox = document.createElement('div');
-    imgBox.className = 'product-card__bg';
+    imgBox.className = 'admin-table__product-card__bg';
 
     if (hasSale) {
       const badge = document.createElement('span');
-      badge.className = 'product-card__badge product-card__badge--sale';
+      badge.className = 'admin-table__product-card__badge admin-table__product-card__badge--sale';
       badge.textContent = 'Sale';
       imgBox.append(badge);
     }
@@ -207,7 +221,7 @@ function createModelRow(model) {
       const img = document.createElement('img');
       img.src = imageUrl;
       img.alt = model.title || '';
-      img.className = 'product-card__image';
+      img.className = 'admin-table__product-card__image';
       imgBox.append(img);
     }
 
@@ -288,7 +302,7 @@ function createModelRow(model) {
   function openVariantsSubRow() {
     if (variantsRow) return variantsRow;
 
-    variantsRow = createVariantsSubRow(model, 5, {
+    variantsRow = createVariantsSubRow(model, {
       onUpdateVariant: handleUpdateVariant,
       onDeleteVariant: handleDeleteVariant,
     });
@@ -392,8 +406,6 @@ function createModelRow(model) {
       }
     );
 
-
-
     const addVariantBtn = createActionButton(
       '+ Add Variant',
       'btn btn__secondary btn--width-full btn--height-xs btn--mini-accent',
@@ -403,7 +415,7 @@ function createModelRow(model) {
           return;
         }
 
-        addVariantRow = createAddVariantOnlyRow(model, 5, {
+        addVariantRow = createAddVariantOnlyRow(model, {
           onCreateVariant: handleCreateVariant,
           onCreated: (createdVariant) => {
             if (!Array.isArray(model.variants)) {
@@ -434,6 +446,174 @@ function createModelRow(model) {
   return tr;
 }
 
+
+function addModelRow() {
+  const tbody = document.getElementById('adminAddProductsTbody');
+  if (!tbody) return;
+
+  const existingRow = tbody.querySelector('[data-new-model-row="true"]');
+  if (existingRow) {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+    }
+    mainImageFile = null;
+    existingRow.remove();
+    return;
+  }
+
+  const tr = document.createElement('div');
+  tr.className = 'admin-table__row admin-table__row--model';
+  tr.dataset.newModelRow = 'true';
+
+  const imgTd = document.createElement('td');
+  imgTd.className = 'admin-table__th';
+
+  const titleTd = document.createElement('td');
+  titleTd.className = 'admin-table__th';
+
+  const descTd = document.createElement('td');
+  descTd.className = 'admin-table__th admin-table__muted';
+
+  const catTd = document.createElement('td');
+  catTd.className = 'admin-table__th';
+
+  const actionsTd = document.createElement('td');
+  actionsTd.className = 'admin-table__th admin-table__actions';
+
+  let titleInput = null;
+  let brandInput = null;
+  let descInput = null;
+  let catInput = null;
+  let imageInput = null;
+
+  function cleanupRow() {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+    }
+    mainImageFile = null;
+    tr.remove();
+  }
+
+  function renderImageCell() {
+    imgTd.replaceChildren();
+
+    const imageEditor = createVariantImageEditor({
+      initialSrc: '',
+      onFileChange: (file) => {
+        if (previewUrl) {
+          URL.revokeObjectURL(previewUrl);
+          previewUrl = null;
+        }
+        mainImageFile = file;
+      },
+      onPreviewUrlChange: (url) => {
+        previewUrl = url;
+      },
+    });
+
+    imageInput = imageEditor.input;
+    imgTd.append(imageEditor.wrapper);
+  }
+
+  function renderDataCells() {
+    renderImageCell();
+    titleTd.replaceChildren();
+    descTd.replaceChildren();
+    catTd.replaceChildren();
+
+    titleInput = document.createElement('input');
+    titleInput.type = 'text';
+    titleInput.className = 'admin-input';
+    titleInput.placeholder = 'Title';
+    titleInput.value = '';
+
+    brandInput = document.createElement('input');
+    brandInput.type = 'text';
+    brandInput.className = 'admin-input';
+    brandInput.placeholder = 'Brand';
+    brandInput.value = '';
+
+    titleTd.append(titleInput, brandInput);
+
+    descInput = document.createElement('textarea');
+    descInput.className = 'admin-input admin-textarea';
+    descInput.rows = 8;
+    descInput.placeholder = 'Description';
+    descInput.value = '';
+    descTd.append(descInput);
+
+    catInput = document.createElement('input');
+    catInput.type = 'text';
+    catInput.className = 'admin-input';
+    catInput.placeholder = 'Category';
+    catInput.value = '';
+    catTd.append(catInput);
+  }
+
+
+  function renderActionsCell() {
+    actionsTd.replaceChildren();
+
+    const saveBtn = createActionButton(
+      'Save',
+      'btn  btn__primary btn--width-full btn--height-xs btn--primary',
+      async () => {
+        const newModelData = {
+          title: titleInput.value.trim(),
+          brand: brandInput.value.trim(),
+          description: descInput.value.trim(),
+          category: catInput.value.trim(),
+          ...(mainImageFile ? { imageFile: mainImageFile } : {}),
+        };
+
+        if (!newModelData.title) {
+          alert('Model title cannot be empty');
+          titleInput.focus();
+          return;
+        }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+
+        try {
+          console.log('New model data:', newModelData);
+          const createdModel = await createModelOnServer(newModelData);
+
+          if (createdModel && typeof createdModel === 'object') {
+            allModels.unshift(createdModel);
+            renderCatalogPage(allModels);
+          }
+
+          cleanupRow();
+        } catch (err) {
+          console.error('Failed to create model:', err);
+          alert(err?.message || 'Error occurred while creating the model');
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save';
+        }
+      });
+
+    const cancelBtn = createActionButton(
+      'Cancel',
+      'btn btn__secondary btn--width-full btn--height-xs btn--secondary',
+      () => {
+        cleanupRow();
+      }
+    );
+
+    actionsTd.append(saveBtn, cancelBtn);
+
+  }
+
+  renderDataCells();
+  renderActionsCell();
+
+  tr.append(imgTd, titleTd, descTd, catTd, actionsTd);
+  tbody.append(tr);
+  titleInput?.focus();
+}
 
 
 async function onDeleteModel(model, tr, variantsRow, addVariantRow) {
