@@ -3,6 +3,8 @@ import { filtersData } from './data/filtersData.js';
 import { updateCartCounter, initCartButtonHandler } from './cartManager.js';
 import { initCustomSelect } from './selectManager.js';
 import { getProducts } from './productsService.js';
+import {createProductCard} from './createProductCard.js'
+
 
 let allProducts = [];
 let currentProducts = [];
@@ -55,47 +57,12 @@ function renderCatalogPage() {
     const paginatedProducts = currentProducts.slice(startIndex, endIndex);
 
     catalogGrid.innerHTML = paginatedProducts
-        .map(item => createProductCard(item))
+        .map(item => createProductCard(item,true))
         .join('');
 
     updateResultsInfo(startIndex, paginatedProducts.length, currentProducts.length);
 }
 
-function createProductCard(item) {
-    const isSale = item.salesStatus ? '<span class="product-card__badge">SALE</span>' : '';
-    const buttonText = 'Add To Cart';
-    const variantLabel = [item.color, item.size].filter(Boolean).join(', ');
-    const actionMarkup = item.stock.inStock > 0
-        ? `<button class="btn btn__primary btn--width-sm btn--height-xs">${buttonText}</button>`
-        : '<span class="btn__out-of-stock">Out of stock</span>';
-
-    return `
-        <article class="product-card"
-            data-id="${item.id}"
-            data-variant-id="${item.variantId}"
-            data-name="${item.name}"
-            data-price="${item.price}"
-            data-size="${item.size}"
-            data-color="${item.color}"
-            data-category="${item.category}">
-            <a href="product.html?id=${encodeURIComponent(item.id)}&variant=${encodeURIComponent(item.variantId)}" class="product-card__link-wrapper">
-                <div class="product-card__bg">
-                    ${isSale}
-                    <img src="${item.imageUrl}" alt="${item.name}" class="product-card__image">
-                </div>
-            </a>
-            <div class="product-card__content">
-                <a href="product.html?id=${encodeURIComponent(item.id)}&variant=${encodeURIComponent(item.variantId)}" class="product-card__title">
-                    ${item.name}${variantLabel ? ` (${variantLabel})` : ''}
-                </a>
-                <p class="product-card__price">$${item.price}</p>
-                <div class="product-card__actions">
-                     ${actionMarkup}
-                </div>
-            </div>
-        </article>
-    `;
-}
 
 function updateResultsInfo(startIndex, currentCount, totalCount) {
     const resultsInfoElement = document.querySelector('.catalog__results-count');

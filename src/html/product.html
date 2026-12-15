@@ -31,12 +31,8 @@
             <div class="header__actions">
                 <a href="#" class="header__action-link header__account-link auth-modal-open" aria-label="Account">
                     <span class="header__account-name"></span>
-                    <img
-                        src="/assets/icons/ui/user.svg"
-                        data-default-icon="/assets/icons/ui/user.svg"
-                        data-logout-icon="/assets/icons/ui/logout.svg"
-                        alt="User account icon"
-                    >
+                    <img src="/assets/icons/ui/user.svg" data-default-icon="/assets/icons/ui/user.svg"
+                        data-logout-icon="/assets/icons/ui/logout.svg" alt="User account icon">
                 </a>
                 <a href="/html/cart.html" class="header__action-link header__cart-link" aria-label="Cart">
                     <img src="/assets/icons/ui/shopping-cart.svg" alt="Shopping cart icon">
@@ -54,13 +50,9 @@
         <nav class="header__nav">
             <div class="header__mobile-extras">
                 <a href="#" class="header__mobile-account auth-modal-open">
-                   <span class="header__account-name"></span>
-                    <img
-                        src="/assets/icons/ui/user.svg"
-                        data-default-icon="/assets/icons/ui/user.svg"
-                        data-logout-icon="/assets/icons/ui/logout.svg"
-                        alt="User account icon"
-                    >
+                    <span class="header__account-name"></span>
+                    <img src="/assets/icons/ui/user.svg" data-default-icon="/assets/icons/ui/user.svg"
+                        data-logout-icon="/assets/icons/ui/logout.svg" alt="User account icon">
                 </a>
                 <div class="header__mobile-socials">
                     <a href="#" aria-label="Facebook"><img src="/assets/icons/social/facebook.svg" alt=""></a>
@@ -79,7 +71,7 @@
                     </li>
                     <li><a href="/html/about.html">About Us</a></li>
                     <li><a href="/html/contact.html">Contact Us</a></li>
-                      <li class="visually-hidden" id="adminPageLink">
+                    <li class="visually-hidden" id="adminPageLink">
                         <a href="/html/admin.html">Admin Page</a>
                     </li>
                 </ul>
@@ -290,94 +282,24 @@
                     </div>
 
                     <div class="reviews-section reviews-section--hide" id="review-section">
+                         <div class="add-review-container" id="addForm">
+                        </div>
                         <div class="reviews-section__content">
-                            <h3 class="reviews-section__title reviews-section__content--count" id="reviews-count">1
-                                review for Global
-                                Explorer Max Comfort
-                                Suitcase Pro</h3>
-
+                            <div class="reviews-section__header" id="reviews-header">
+                                <h3 class="reviews-section__title reviews-section__content--count" id="reviews-count">
+                                </h3>
+                                <button id="show-form" class="btn btn__primary btn--text-xs btn--height-xs">
+                                    ADD REVIEW
+                                </button>
+                            </div>
                             <div class="reviews-section__content--list">
                                 <div class="review-card--list" id="reviewTemplate"></div>
                             </div>
                         </div>
 
-                        <div class="add-review-container">
-                            <h3 class="reviews-section__title">Add Review</h3>
-                            <p class="add-review__subtitle">Your email address won't be shared with anybody. Required
-                                fields have the symbol <span>*</span></p>
-
-                            <form class="form form__review">
-                                <div class="add-review-container__rating-field">
-                                    <span class="form__label--black-s add-review-container__title">RATE PRODUCT</span>
-                                    <div class="star-rating" id="star-rating">
-                                        <label class="btn--checkbox-star star-rating__item" data-value="1" for="star-1"
-                                            aria-label="1 star">
-                                            <input type="checkbox" id="star-1" aria-label="1 star">
-                                            <span class="checkbox-custom-star"></span>
-                                            <span class="visually-hidden">1 star</span>
-                                        </label>
-                                        <label class="btn--checkbox-star star-rating__item" data-value="2" for="star-2"
-                                            aria-label="2 stars">
-                                            <input type="checkbox" id="star-2" aria-label="2 stars">
-                                            <span class="checkbox-custom-star"></span>
-                                            <span class="visually-hidden">2 stars</span>
-                                        </label>
-                                        <label class="btn--checkbox-star star-rating__item" data-value="3" for="star-3"
-                                            aria-label="3 stars">
-                                            <input type="checkbox" id="star-3" aria-label="3 stars">
-                                            <span class="checkbox-custom-star"></span>
-                                            <span class="visually-hidden">3 stars</span>
-                                        </label>
-                                        <label class="btn--checkbox-star star-rating__item" data-value="4" for="star-4"
-                                            aria-label="4 stars">
-                                            <input type="checkbox" id="star-4" aria-label="4 stars">
-                                            <span class="checkbox-custom-star"></span>
-                                            <span class="visually-hidden">4 stars</span>
-                                        </label>
-                                        <label class="btn--checkbox-star star-rating__item" data-value="5" for="star-5"
-                                            aria-label="5 stars">
-                                            <input type="checkbox" id="star-5" aria-label="5 stars">
-                                            <span class="checkbox-custom-star"></span>
-                                            <span class="visually-hidden">5 stars</span>
-                                        </label>
-                                    </div>
-                                </div>
-
-
-                                <div class="form__field form__review--field">
-                                    <textarea class="form__textarea form__input--pink" id="reviewText" placeholder=" "
-                                        required></textarea>
-                                    <label for="reviewText" class="form__field-placeholder">Your Review</label>
-                                </div>
-
-                                <div class="add-review-container__form-row">
-                                    <div class="form__field">
-                                        <input type="text" class="form__input form__input--pink" id="reviewerName"
-                                            placeholder=" " required>
-                                        <label for="reviewerName" class="form__field-placeholder">Your Name</label>
-                                    </div>
-                                    <div class="form__field">
-                                        <input type="email" class="form__input form__input--pink" id="reviewerEmail"
-                                            placeholder=" " required>
-                                        <label for="reviewerEmail" class="form__field-placeholder">Your Email</label>
-                                    </div>
-                                </div>
-
-                                <label class="btn--checkbox form__review--checkbox">
-                                    <input type="checkbox">
-                                    <span class="checkbox-custom"></span>
-                                    <span class="remember-text">Save my name, email, and website in this browser for
-                                        when I leave another comment.</span>
-                                </label>
-
-                                <div class="form__review--btn"></div>
-                                <button type="submit"
-                                    class="btn btn__primary btn--width-xxs btn--text-xs btn--height-xs">SUBMIT</button>
-                        </div>
-                        </form>
+                       
                     </div>
                 </div>
-            </div>
 
             </div>
         </section>
