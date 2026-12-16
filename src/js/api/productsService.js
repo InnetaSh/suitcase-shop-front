@@ -34,6 +34,7 @@ export async function getProducts({ forceRefresh = false } = {}) {
     const dataJson = await response.json();
     const products = flattenVariantsToCards(dataJson.data);
 
+    console.log('product new:', dataJson);
     try {
         sessionStorage.setItem(
             CATALOG_CACHE_KEY,

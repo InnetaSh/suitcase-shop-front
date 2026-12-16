@@ -77,6 +77,8 @@ export async function fetchSuitcaseReviews(suitcaseId) {
         throw new Error(`Failed to fetch reviews: ${response.status}`);
     }
     const json = await response.json();
+
+    console.log("review : ",json.data )
     return json.data || { stats: { averageRating: 0, totalReviews: 0 }, reviews: [] };
 }
 
@@ -193,6 +195,7 @@ function mountAndBindForm({ isReply = false, replyToId = '', focusInput = true }
                     rating,
                     comment,
                 });
+                invalidateCatalogCache();
             }
 
             if (textEl) textEl.value = '';

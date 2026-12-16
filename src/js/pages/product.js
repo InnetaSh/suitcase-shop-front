@@ -4,7 +4,7 @@ import { loadAndRenderReviews, initReviewForm } from '../state/reviewsManager.js
 import { updateCartCounter, initCartButtonHandler, addToCart } from '../state/cartManager.js';
 import { initCustomSelect } from '../state/selectManager.js';
 import { getProducts } from '../api/productsService.js';
-import {createProductCard} from '../ui/createProductCard.js'
+import { createProductCard } from '../ui/createProductCard.js'
 
 
 document.addEventListener('DOMContentLoaded', initProductPage);
@@ -33,7 +33,7 @@ async function initProductPage() {
         appState.allProducts = allProducts;
 
         const product = allProducts.find(item => item.variantId === variantId) || allProducts[0];
-        console.log("product:" , product);
+        console.log("product:", product);
         appState.currentProduct = product;
 
         renderProductUI(product, filtersData);
@@ -110,14 +110,23 @@ function renderProductUI(product, filtersData) {
 
     if (starsContainer) {
         const starActive = '../assets/icons/ui/star.svg';
+        const starHalf = '../assets/icons/ui/star-half.svg';
         const starEmpty = '../assets/icons/ui/star-empty.svg';
-        const roundedRating = Math.round(product.rating || 5);
+
+        const rawRating = Number(product.rating || 0);
+        const halfStepRating = Math.round(rawRating * 2) / 2;
 
         let starsHtml = '';
         for (let i = 1; i <= 5; i++) {
-            const src = i <= roundedRating ? starActive : starEmpty;
+            let src = starEmpty;
+            if (i <= halfStepRating) {
+                src = starActive;
+            } else if (i - 0.5 === halfStepRating) {
+                src = starHalf;
+            }
             starsHtml += `<img src="${src}" alt="Star ${i}">`;
         }
+
         starsContainer.innerHTML = starsHtml;
     }
 
@@ -131,7 +140,7 @@ function renderProductUI(product, filtersData) {
     initCustomSelect('select-color', product.variantColor, `${product.color}`, () => {
         applyFilters();
     });
-    
+
     const tabDetailsEl = document.getElementById('tab-details');
     const tabShippingEl = document.getElementById('tab-shipping');
 
@@ -305,7 +314,7 @@ async function GetLikesProducts() {
                 .slice(0, count);
 
             container.innerHTML = randomItems
-                .map(item => createProductCard(item,true))
+                .map(item => createProductCard(item, true))
                 .join('');
         }
 

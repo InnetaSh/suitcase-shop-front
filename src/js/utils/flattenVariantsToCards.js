@@ -31,11 +31,12 @@ export function flattenVariantsToCards(models = []) {
         gallery,
         variantSize,
         variantColor,
-        stock: variant.stock || null,
+        stock: variant.stock ?? null,
         category: model.category || '',
         blocks: Array.isArray(variant.blocks) ? variant.blocks : [],
         salesStatus: Boolean(variant.salesStatus ?? model.salesStatus),
-        rating: Number(variant.rating ?? model.rating ?? 0),
+        rating: Number(model.rating ?? model.rating ?? 0),
+        reviewsCount: Number(model.reviewsCount ?? 0),
         popularity: Number(variant.popularity ?? model.popularity ?? 0),
       };
     });

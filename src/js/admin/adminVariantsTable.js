@@ -114,12 +114,6 @@ export function createAddVariantOnlyRow(
     mainImageInput = imageEditor.input;
     mainImage.append(imageEditor.wrapper);
 
-  // const skuInput = document.createElement('input');
-  // skuInput.type = 'text';
-  // skuInput.className = 'admin-input admin-input--sm';
-  // skuInput.placeholder = 'SKU';
-  // skuTd.append(skuInput);
-
   const colorSelect = createSelectFromOptions(
     filtersData.color,
     filtersData.color[0] || '',
@@ -221,7 +215,7 @@ export function createAddVariantOnlyRow(
   );
  tr.append(tableBody);
 
-  tr.focusSku = () => skuInput.focus();
+  tr.focusSku = () => mainImageInput.focus();
   return tr;
 }
 
