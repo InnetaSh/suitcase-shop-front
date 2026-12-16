@@ -1,9 +1,9 @@
-import { bestSetsData } from './data/bestSetsData.js';
-import { filtersData } from './data/filtersData.js';
-import { updateCartCounter, initCartButtonHandler } from './cartManager.js';
-import { initCustomSelect } from './selectManager.js';
-import { getProducts } from './productsService.js';
-import {createProductCard} from './createProductCard.js'
+import { bestSetsData } from '../data/bestSetsData.js';
+import { filtersData } from '../data/filtersData.js';
+import { updateCartCounter, initCartButtonHandler } from '../state/cartManager.js';
+import { initCustomSelect } from '../state/selectManager.js';
+import { getProducts } from '../api/productsService.js';
+import {createProductCard} from '../ui/createProductCard.js'
 
 
 let allProducts = [];

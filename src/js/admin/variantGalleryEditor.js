@@ -1,5 +1,5 @@
 import { createActionButton } from './adminVariantsTable.js';
-import { updateVariantGalleryOnServer } from './adminCatalogApi.js';
+import { updateVariantGalleryOnServer } from '../api/adminCatalogApi.js';
 
 function buildInitialEntries(variant) {
   const urls = Array.isArray(variant?.gallery) ? variant.gallery : [];

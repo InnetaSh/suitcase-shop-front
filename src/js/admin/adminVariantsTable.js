@@ -1,6 +1,6 @@
-import { createVariantGalleryEditor } from './variantGalleryEditor.js';
+import { createVariantGalleryEditor } from '../admin/variantGalleryEditor.js';
 import { filtersData } from './data/filtersData.js';
-import {createVariantImageEditor} from './createVariantImageEditor.js'
+import {createVariantImageEditor} from '../admin/createVariantImageEditor.js'
 
 export function createActionButton(text, className, onClick) {
   const btn = document.createElement('button');

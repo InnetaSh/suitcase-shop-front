@@ -1,4 +1,4 @@
-import { contactsData } from './data/contactsData.js';
+import { contactsData } from '../data/contactsData.js';
 
 document.addEventListener('DOMContentLoaded', initAboutPage);
 

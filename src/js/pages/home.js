@@ -1,10 +1,10 @@
 
-import { suitcasesData } from './data/suitcasesData.js';
-import { testimonialsData } from './data/testimonialsData.js';
+import { suitcasesData } from '../data/suitcasesData.js';
+import { testimonialsData } from '../data/testimonialsData.js';
 
-import { updateCartCounter, initCartButtonHandler } from './cartManager.js';
-import { getProducts } from './productsService.js';
-import {createProductCard} from './createProductCard.js'
+import { updateCartCounter, initCartButtonHandler } from '../state/cartManager.js';
+import { getProducts } from '../api/productsService.js';
+import {createProductCard} from '../ui/createProductCard.js'
 
 document.addEventListener('DOMContentLoaded', initHomePage);
 

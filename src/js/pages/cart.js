@@ -1,4 +1,4 @@
-import { updateCartCounter } from './cartManager.js';
+import { updateCartCounter } from '../state/cartManager.js';
 
 const SHIPPING_COST = 30;
 

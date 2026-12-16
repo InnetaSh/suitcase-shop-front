@@ -1,5 +1,5 @@
-import { aboutFeaturesData } from './data/aboutFeaturesData.js';
-import { teamData } from './data/teamData.js';
+import { aboutFeaturesData } from '../data/aboutFeaturesData.js';
+import { teamData } from '../data/teamData.js';
 
 
 document.addEventListener('DOMContentLoaded', initAboutPage);

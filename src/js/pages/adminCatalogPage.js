@@ -1,4 +1,4 @@
-import { getModelsFull } from './productsService.js';
+import { getModelsFull } from '../api/productsService.js';
 import {
   createModelOnServer,
   updateModelOnServer,
@@ -6,15 +6,15 @@ import {
   handleCreateVariant,
   handleUpdateVariant,
   handleDeleteVariant,
-} from './adminCatalogApi.js';
+} from '../api/adminCatalogApi.js';
 import {
   createActionButton,
   createAddVariantOnlyRow,
   createVariantsSubRow,
-} from './adminVariantsTable.js';
-import { initCustomSelect } from './selectManager.js';
-import { filtersData } from './data/filtersData.js';
-import { createVariantImageEditor } from './createVariantImageEditor.js';
+} from '../admin/adminVariantsTable.js';
+import { initCustomSelect } from '../state/selectManager.js';
+import { filtersData } from '../data/filtersData.js';
+import { createVariantImageEditor } from '../admin/createVariantImageEditor.js';
 
 let allModels = [];
 let currentProducts = [];

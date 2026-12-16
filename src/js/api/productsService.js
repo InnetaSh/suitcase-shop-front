@@ -1,4 +1,4 @@
-import { flattenVariantsToCards } from './flattenVariantsToCards.js';
+import { flattenVariantsToCards } from '../utils/flattenVariantsToCards.js';
 
 const CATALOG_CACHE_KEY = 'suitcase_catalog_cache_v1';
 const MODELS_CACHE_KEY = 'suitcase_models_cache_v1';

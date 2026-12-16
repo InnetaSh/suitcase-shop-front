@@ -1,4 +1,4 @@
-import { authFetch, getAuthToken } from './authManager.js';
+import { authFetch, getAuthToken } from '../state/authManager.js';
 import { invalidateCatalogCache } from './productsService.js';
 
 const API_URL = 'http://localhost:5000/api/suitcases';

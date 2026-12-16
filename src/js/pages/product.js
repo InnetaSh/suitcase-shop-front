@@ -1,10 +1,10 @@
-import { filtersData } from './data/filtersData.js';
-import { loadAndRenderReviews, initReviewForm } from './reviewsManager.js';
+import { filtersData } from '../data/filtersData.js';
+import { loadAndRenderReviews, initReviewForm } from '../state/reviewsManager.js';
 
-import { updateCartCounter, initCartButtonHandler, addToCart } from './cartManager.js';
-import { initCustomSelect } from './selectManager.js';
-import { getProducts } from './productsService.js';
-import {createProductCard} from './createProductCard.js'
+import { updateCartCounter, initCartButtonHandler, addToCart } from '../state/cartManager.js';
+import { initCustomSelect } from '../state/selectManager.js';
+import { getProducts } from '../api/productsService.js';
+import {createProductCard} from '../ui/createProductCard.js'
 
 
 document.addEventListener('DOMContentLoaded', initProductPage);
