@@ -132,7 +132,7 @@ function updateHeaderAuthUI(user) {
             }
 
             if (nameEl) {
-                nameEl.textContent = '';
+                nameEl.textContent = 'Login/SingIn';
             }
         }
     });

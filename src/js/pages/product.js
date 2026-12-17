@@ -323,7 +323,7 @@ async function GetLikesProducts() {
         renderRandomProducts('likes-section-grid', 4);
 
     } catch (error) {
-        console.error('Error loading data.json:', error);
+        console.error('Error loading', error);
     }
 }
 
