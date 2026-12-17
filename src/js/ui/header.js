@@ -12,10 +12,37 @@ export function initHeader() {
     if (isInitialized) return;
     isInitialized = true;
 
+    setActiveNavLink();
+
     updateCartCounter();
     initAuth();
     initBurgerMenu();
     initFilterMenu();
+}
+
+function setActiveNavLink() {
+    const menuLinks = document.querySelectorAll('.header__menu a[href]');
+    if (!menuLinks.length) return;
+
+    const currentPath = normalizePath(window.location.pathname);
+    const activeTargetPath = currentPath.endsWith('/product.html')
+        ? '/html/catalog.html'
+        : currentPath;
+
+   menuLinks.forEach((link) => {
+        const linkPath = normalizePath(link.getAttribute('href'));
+        const isMatch = Boolean(linkPath) && linkPath === activeTargetPath;
+
+        link.classList.toggle('active', isMatch);
+        link.closest('li')?.classList.toggle('active', isMatch);
+    });
+}
+
+function normalizePath(path) {
+    if (!path || path === '#') return '';
+    const clean = path.split('?')[0].split('#')[0];
+    if (clean === '/' || clean === '/index.html') return '/index.html';
+    return clean.endsWith('/') ? clean.slice(0, -1) : clean;
 }
 
 function initBurgerMenu() {
@@ -31,8 +58,11 @@ function initBurgerMenu() {
 }
 
 function initFilterMenu() {
+const currentPath = normalizePath(window.location.pathname);
+    if (!currentPath.endsWith('/catalog.html')) return;
+
     const btn = document.getElementById('catalog__btn');
-    const search = document.getElementById('search__container');
+    const search = document.getElementById('header-search__container');
     const nav = document.querySelector('.header__nav');
     const burger = document.querySelector('.header__burger');
 
