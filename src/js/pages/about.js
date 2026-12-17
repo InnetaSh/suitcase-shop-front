@@ -1,3 +1,6 @@
+import { loadLayout } from '../ui/layoutLoader.js';
+import { initHeader } from '../ui/header.js';
+
 import { aboutFeaturesData } from '../data/aboutFeaturesData.js';
 import { teamData } from '../data/teamData.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
@@ -6,6 +9,8 @@ document.addEventListener('DOMContentLoaded', initAboutPage);
 
 async function initAboutPage() {
     try {
+        await loadLayout();
+        initHeader();
 
         renderFeatures(aboutFeaturesData, 'about-features-grid');
         renderTeamCards(teamData, 'aboutTeam-section-grid');
@@ -26,7 +31,7 @@ function renderFeatures(data, containerId) {
             const title = escapeHtml(item.title);
             const text = escapeHtml(item.text);
 
-           return `
+            return `
                 <div class="feature-card">
                   <div class="feature-card__icon-wrap">
                     <img class="feature-card__icon" src="${imageUrl}" alt="${title}">
@@ -47,7 +52,7 @@ function renderTeamCards(data, containerId) {
     if (!container) return;
 
     container.innerHTML = data
-       .map(item => {
+        .map(item => {
             const imageUrl = escapeHtml(`../../${item.image}`);
             const name = escapeHtml(item.name);
             const altText = escapeHtml(item.title ?? item.name ?? '');

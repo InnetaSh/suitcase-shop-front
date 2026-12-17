@@ -1,3 +1,6 @@
+import { loadLayout } from '../ui/layoutLoader.js';
+import { initHeader } from '../ui/header.js';
+
 import { contactsData } from '../data/contactsData.js';
 import {escapeHtml} from '../utils/escapeHtml.js';
 
@@ -5,6 +8,9 @@ document.addEventListener('DOMContentLoaded', initAboutPage);
 
 async function initAboutPage() {
   try {
+await loadLayout();
+    initHeader();
+
     renderFeatures(contactsData, 'about-features-grid');
     initFeedbackForm();
 

@@ -1,15 +1,20 @@
+import { loadLayout } from '../ui/layoutLoader.js';
+import { initHeader } from '../ui/header.js';
 
 import { suitcasesData } from '../data/suitcasesData.js';
 import { testimonialsData } from '../data/testimonialsData.js';
 
 import { updateCartCounter, initCartButtonHandler } from '../state/cartManager.js';
 import { getProducts } from '../api/productsService.js';
-import {createProductCard} from '../ui/createProductCard.js'
-import {escapeHtml} from '../utils/escapeHtml.js';
+import { createProductCard } from '../ui/createProductCard.js'
+import { escapeHtml } from '../utils/escapeHtml.js';
 
 document.addEventListener('DOMContentLoaded', initHomePage);
 
 async function initHomePage() {
+    await loadLayout();
+    initHeader();
+
     updateCartCounter();
     initCartButtonHandler();
 

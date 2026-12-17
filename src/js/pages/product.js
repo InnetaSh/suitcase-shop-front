@@ -1,3 +1,6 @@
+import { loadLayout } from '../ui/layoutLoader.js';
+import { initHeader } from '../ui/header.js';
+
 import { filtersData } from '../data/filtersData.js';
 import { loadAndRenderReviews, initReviewForm } from '../state/reviewsManager.js';
 
@@ -18,6 +21,9 @@ const appState = {
 };
 
 async function initProductPage() {
+    await loadLayout();
+    initHeader();
+
     updateCartCounter();
     initCartButtonHandler();
 
@@ -124,7 +130,7 @@ function renderProductUI(product, filtersData) {
             } else if (i - 0.5 === halfStepRating) {
                 src = starHalf;
             }
-           starsHtml += `<img src="${escapeHtml(src)}" alt="Star ${i}">`;
+            starsHtml += `<img src="${escapeHtml(src)}" alt="Star ${i}">`;
         }
 
         starsContainer.innerHTML = starsHtml;

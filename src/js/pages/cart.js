@@ -1,3 +1,6 @@
+import { loadLayout } from '../ui/layoutLoader.js';
+import { initHeader } from '../ui/header.js';
+
 import { updateCartCounter } from '../state/cartManager.js';
 import { getCurrentUser, getAuthToken, openLoginModal } from '../state/authManager.js';
 import { getProducts } from '../api/productsService.js';
@@ -15,6 +18,10 @@ let cartData = [];
 let allProducts = [];
 
 document.addEventListener("DOMContentLoaded", async () => {
+    await loadLayout();
+    initHeader();
+
+
     updateCartCounter();
 
     await initCart();

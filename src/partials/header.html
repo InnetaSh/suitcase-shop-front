@@ -1,0 +1,141 @@
+   <header class="header">
+        <div class="header__container">
+            <div class="header__socials">
+                <a href="#" class="header__social-link" aria-label="Facebook">
+                    <img src="/assets/icons/social/facebook.svg" alt="Facebook icon">
+                </a>
+                <a href="#" class="header__social-link header__social-link--twitter" aria-label="twitter">
+                    <img src="/assets/icons/social/twitter.svg" alt="Twitter icon">
+                </a>
+                <a href="#" class="header__social-link header__social-link--instagram" aria-label="Instagram">
+                    <img src="/assets/icons/social/instagram.svg" alt="Instagram icon">
+                </a>
+            </div>
+
+            <a href="/index.html" class="header__logo">
+                <img src="/assets/icons/logo.svg" alt="BEST SHOP Luggage Logo" class="header__logo-img">
+                <span class="header__logo-text">BEST SHOP</span>
+            </a>
+
+            <div class="header__actions">
+                <a href="#" class="header__action-link header__account-link auth-modal-open" aria-label="Account">
+                    <span class="header__account-name"></span>
+                    <img src="/assets/icons/ui/user.svg" data-default-icon="/assets/icons/ui/user.svg"
+                        data-logout-icon="/assets/icons/ui/logout.svg" alt="User account icon">
+                </a>
+                <a href="/html/cart.html" class="header__action-link header__cart-link" aria-label="Cart">
+                    <img src="/assets/icons/ui/shopping-cart.svg" alt="Shopping cart icon">
+                    <span class="cart-count">0</span>
+                </a>
+
+                <button class="header__burger" aria-label="Toggle menu" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+
+        <nav class="header__nav">
+            <div class="header__mobile-extras">
+                <a href="#" class="header__mobile-account auth-modal-open">
+                    <span class="header__account-name"></span>
+                    <img src="/assets/icons/ui/user.svg" data-default-icon="/assets/icons/ui/user.svg"
+                        data-logout-icon="/assets/icons/ui/logout.svg" alt="User account icon">
+                </a>
+                <div class="header__mobile-socials">
+                    <a href="#" aria-label="Facebook"><img src="/assets/icons/social/facebook.svg" alt=""></a>
+                    <a href="#" aria-label="Twitter"><img src="/assets/icons/social/twitter.svg" alt=""></a>
+                    <a href="#" aria-label="Instagram"><img src="/assets/icons/social/instagram.svg" alt=""></a>
+                </div>
+            </div>
+            <div class="container">
+                <ul class="header__menu">
+                    <li><a href="/index.html">Home</a></li>
+                    <li>
+                        <a href="/html/catalog.html" class="catalog-link">
+                            Catalog
+                            <img src="/assets/icons/ui/arrow-down.svg" alt="Arrow" class="dropdown-icon">
+                        </a>
+                    </li>
+                    <li><a href="/html/about.html">About Us</a></li>
+                    <li><a href="/html/contact.html">Contact Us</a></li>
+                    <li class="visually-hidden" id="adminPageLink">
+                        <a href="/html/admin.html">Admin Page</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        <div class="auth-modal" id="authModal">
+            <div class="auth-modal__overlay"></div>
+            <div class="auth-modal__content">
+                <div type="button" class="auth-modal__close" aria-label="Close modal">
+                    <button type="button" class=" btn btn__close" aria-label="Close modal">
+                        ×
+                    </button>
+                </div>
+
+                <form class="form form__login">
+                    <div class="form__field">
+                        <label for="name" class="form__label--black-sm ">
+                            Name
+                            <span class="form__input--pink-star">
+                                *
+                            </span></label>
+                        <input type="text" class="form__input form__input--pink" id="name" required>
+                    </div>
+
+                    <div class="form__field">
+                        <label for="email" class="form__label--black-sm ">
+                            Email address
+                            <span class="form__input--pink-star">
+                                *
+                            </span></label>
+                        <input type="email" class="form__input form__input--pink" id="email" required>
+                    </div>
+
+                    <div class="form__field">
+                        <label for="password" class="form__label--black-sm ">
+                            Password
+                            <span class="form__input--pink-star">
+                                *
+                            </span></label>
+                        <div class="password-wrapper form__input form__input--pink form__input-with-icon">
+                            <input type="password" id="password" autocomplete="new-password" required>
+                            <button type="button" class="form__btn" aria-label="Account">
+                                <img src="/assets/icons/ui/eye.svg" alt="User account icon">
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form__field">
+                        <label for="confirm-password" class="form__label--black-sm ">
+                            Confirm Password
+                            <span class="form__input--pink-star">
+                                *
+                            </span></label>
+                        <div class="password-wrapper form__input form__input--pink form__input-with-icon">
+                            <input type="password" id="confirm-password" autocomplete="new-password" required>
+                            <button type="button" class="form__btn" aria-label="Account">
+                                <img src="/assets/icons/ui/eye.svg" alt="User account icon">
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form__options">
+                        <label class="btn--checkbox">
+                            <input type="checkbox">
+                            <span class="checkbox-custom"></span>
+                            <span class="remember-text">Remember me</span>
+                        </label>
+                        <p class="form__options--text">
+                            <span id="auth-switch-text">Don't have an account?</span>
+                            <button type="button" id="register-link" class="form__options--link">Sign up</button>
+                        </p>
+                    </div>
+
+                    <button type="submit" class="btn btn__primary btn--width-full">LOG IN</button>
+                </form>
+            </div>
+        </div>
+    </header>

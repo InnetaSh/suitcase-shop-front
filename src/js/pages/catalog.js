@@ -1,3 +1,6 @@
+import { loadLayout } from '../ui/layoutLoader.js';
+import { initHeader } from '../ui/header.js';
+
 import { bestSetsData } from '../data/bestSetsData.js';
 import { filtersData } from '../data/filtersData.js';
 import { updateCartCounter, initCartButtonHandler } from '../state/cartManager.js';
@@ -12,6 +15,9 @@ let currentPage = 1;
 const itemsPerPage = 12;
 
 document.addEventListener('DOMContentLoaded', async () => { 
+    await loadLayout();
+    initHeader();
+    
     updateCartCounter();
     initCartButtonHandler();
 

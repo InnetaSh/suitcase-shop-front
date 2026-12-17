@@ -1,13 +1,22 @@
 import { initAuth } from '../state/authManager.js';
 import { updateCartCounter } from '../state/cartManager.js';
 
-document.addEventListener('DOMContentLoaded', () => {
-    updateCartCounter();
+let closeTimeout;
+let isInitialized = false;
 
+const isDesktop = window.matchMedia(
+    '(hover: hover) and (pointer: fine) and (min-width: 1025px)'
+);
+
+export function initHeader() {
+    if (isInitialized) return;
+    isInitialized = true;
+
+    updateCartCounter();
     initAuth();
     initBurgerMenu();
     initFilterMenu();
-});
+}
 
 function initBurgerMenu() {
     const burger = document.querySelector('.header__burger');
@@ -20,12 +29,6 @@ function initBurgerMenu() {
         nav.classList.toggle('is-open');
     });
 }
-
-let closeTimeout;
-
-const isDesktop = window.matchMedia(
-    '(hover: hover) and (pointer: fine) and (min-width: 1025px)'
-);
 
 function initFilterMenu() {
     const btn = document.getElementById('catalog__btn');
@@ -92,7 +95,6 @@ function initFilterMenu() {
     isDesktop.addEventListener('change', () => {
         closeFilters(btn, search);
     });
-
 }
 
 function openFilters(btn, search) {

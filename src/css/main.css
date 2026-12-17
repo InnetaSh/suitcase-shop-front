@@ -194,6 +194,11 @@ footer {
   border: 0;
 }
 
+.site-header__container,
+.site-footer__container {
+  width: 100%;
+}
+
 ul,
 ol {
   list-style: none;

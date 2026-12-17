@@ -1,3 +1,6 @@
+import { loadLayout } from '../ui/layoutLoader.js';
+import { initHeader } from '../ui/header.js';
+
 import { getModelsFull } from '../api/productsService.js';
 import {
   createModelOnServer,
@@ -23,6 +26,9 @@ let previewUrl = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
+    await loadLayout();
+    initHeader();
+
     const raw = await getModelsFull();
     allModels = Array.isArray(raw)
       ? raw
