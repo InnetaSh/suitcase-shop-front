@@ -1,11 +1,4 @@
-function escapeHtml(value = '') {
-    return String(value)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, "'");
-}
+import {escapeHtml} from '../utils/escapeHtml.js';
 
 function renderStarsHtml(rating = 0) {
     const starActive = '../assets/icons/ui/star.svg';

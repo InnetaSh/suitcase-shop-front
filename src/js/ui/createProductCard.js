@@ -1,40 +1,51 @@
+import { escapeHtml } from '../utils/escapeHtml.js';
+import {createOutOfStockElement} from '../state/cartManager.js'
+
+const outOfStockHtml = createOutOfStockElement().outerHTML;
+
 export function createProductCard(item, isSelected) {
     const isSale = item.salesStatus
         ? '<span class="product-card__badge">SALE</span>'
         : '';
 
-    const buttonText = isSelected ? 'Add To Cart' : 'View Product';
+    const buttonText = escapeHtml(isSelected ? 'Add To Cart' : 'View Product');
+    const productId = escapeHtml(item.id ?? '');
+    const variantId = escapeHtml(item.variantId ?? item.id ?? '');
+    const productName = escapeHtml(item.name ?? '');
+    const price = escapeHtml(item.price ?? '');
+    const imageUrl = escapeHtml(item.imageUrl ?? '');
+
+    const stockCount = Number(item.stock.inStock ?? 0);
+    const stockAttr = item.stock != null ? ` data-stock="${escapeHtml(stockCount)}"` : '';
+
+    const productUrl = `/html/product.html?id=${encodeURIComponent(item.id ?? '')}&variant=${encodeURIComponent(item.variantId ?? '')}`;
 
     const action = isSelected
-       ? (item.stock.inStock > 0
-            ? `<button class="btn btn__primary btn--width-sm btn--height-xs">
+        ? (stockCount > 0
+            ? `<button type="button" class="btn btn__primary btn--width-sm btn--height-xs">
                     ${buttonText}
                </button>`
-            : `<span class="btn__out-of-stock">Out of stock</span>`)
-        : ` <a href="/html/product.html?id=${encodeURIComponent(item.id)}&variant=${encodeURIComponent(item.variantId)}" 
-                class="btn btn__primary btn--width-sm btn--height-xs">
+        : outOfStockHtml)
+        : `<a href="${escapeHtml(productUrl)}" 
+              class="btn btn__primary btn--width-sm btn--height-xs">
                 ${buttonText}
            </a>`;
 
     return `
         <article class="product-card"
-            data-id="${item.id}"
-            data-name="${item.name}"
-            data-price="${item.price}"
-            data-size="${item.size || ''}"
-            data-color="${item.color || ''}"
-            data-category="${item.category || ''}">
-             <a href="/html/product.html?id=${encodeURIComponent(item.id)}&variant=${encodeURIComponent(item.variantId)}" class="product-card__bg">
+            data-id="${productId}"
+            data-variant-id="${variantId}"${stockAttr}>
+            <a href="${escapeHtml(productUrl)}" class="product-card__bg">
                 ${isSale}
-                <img src="${item.imageUrl}" alt="${item.name}" class="product-card__image">
+                <img src="${imageUrl}" alt="${productName}" class="product-card__image">
             </a>
 
             <div class="product-card__content">
-                <h3 class="product-card__title">${item.name}</h3>
-                <p class="product-card__price">$${item.price}</p>
+                <h3 class="product-card__title">${productName}</h3>
+                <p class="product-card__price">$${price}</p>
 
                 <div class="product-card__actions">
-                      ${action}
+                    ${action}
                 </div>
             </div>
         </article>

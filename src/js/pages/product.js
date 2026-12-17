@@ -5,7 +5,7 @@ import { updateCartCounter, initCartButtonHandler, addToCart } from '../state/ca
 import { initCustomSelect } from '../state/selectManager.js';
 import { getProducts } from '../api/productsService.js';
 import { createProductCard } from '../ui/createProductCard.js'
-
+import { escapeHtml } from '../utils/escapeHtml.js';
 
 document.addEventListener('DOMContentLoaded', initProductPage);
 
@@ -124,7 +124,7 @@ function renderProductUI(product, filtersData) {
             } else if (i - 0.5 === halfStepRating) {
                 src = starHalf;
             }
-            starsHtml += `<img src="${src}" alt="Star ${i}">`;
+           starsHtml += `<img src="${escapeHtml(src)}" alt="Star ${i}">`;
         }
 
         starsContainer.innerHTML = starsHtml;
@@ -144,14 +144,19 @@ function renderProductUI(product, filtersData) {
     const tabDetailsEl = document.getElementById('tab-details');
     const tabShippingEl = document.getElementById('tab-shipping');
 
-    const formattedDescription = description
-        .split('\n\n')
-        .map(paragraph => `<p>${paragraph.trim()}</p>`)
-        .join('');
-
     if (tabDetailsEl) {
-        tabDetailsEl.innerHTML = product.description || formattedDescription;
+        tabDetailsEl.innerHTML = '';
+        description
+            .split('\n\n')
+            .map(paragraph => paragraph.trim())
+            .filter(Boolean)
+            .forEach(paragraphText => {
+                const p = document.createElement('p');
+                p.textContent = paragraphText;
+                tabDetailsEl.appendChild(p);
+            });
     }
+
     if (tabShippingEl) {
         tabShippingEl.innerHTML = '<p>Standard shipping details and return policy go here.</p>';
     }
@@ -286,12 +291,7 @@ function initAddToCart(product) {
         );
 
         addToCart({
-            id: product.id,
-            name: product.name,
-            price: product.price,
-            size,
-            color,
-            category,
+            variantId: product.variantId || appState.variantId || product.id,
             quantity: qty
         });
 
@@ -301,10 +301,6 @@ function initAddToCart(product) {
 
 async function GetLikesProducts() {
     try {
-        const response = await fetch('../assets/data.json');
-        const dataJson = await response.json();
-        const products = dataJson.data;
-
         function renderRandomProducts(containerId, count = 4) {
             const container = document.getElementById(containerId);
             if (!container) return;

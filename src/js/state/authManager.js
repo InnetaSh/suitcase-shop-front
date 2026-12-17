@@ -5,6 +5,15 @@ const USER_KEY = 'auth_user';
 
 let isRegisterMode = false;
 
+export function isAuthenticated() {
+    return Boolean(getCurrentUser() || getAuthToken());
+}
+
+export function openLoginModal() {
+    setAuthMode(false);
+    openModal();
+}
+
 export function getAuthToken() {
     return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
 }

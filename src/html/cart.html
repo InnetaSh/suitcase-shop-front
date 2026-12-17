@@ -31,12 +31,8 @@
             <div class="header__actions">
                 <a href="#" class="header__action-link header__account-link auth-modal-open" aria-label="Account">
                     <span class="header__account-name"></span>
-                    <img
-                        src="/assets/icons/ui/user.svg"
-                        data-default-icon="/assets/icons/ui/user.svg"
-                        data-logout-icon="/assets/icons/ui/logout.svg"
-                        alt="User account icon"
-                    >
+                    <img src="/assets/icons/ui/user.svg" data-default-icon="/assets/icons/ui/user.svg"
+                        data-logout-icon="/assets/icons/ui/logout.svg" alt="User account icon">
                 </a>
                 <a href="/html/cart.html" class="header__action-link header__cart-link" aria-label="Cart">
                     <img src="/assets/icons/ui/shopping-cart.svg" alt="Shopping cart icon">
@@ -55,12 +51,8 @@
             <div class="header__mobile-extras">
                 <a href="#" class="header__mobile-account auth-modal-open">
                     <span class="header__account-name"></span>
-                    <img
-                        src="/assets/icons/ui/user.svg"
-                        data-default-icon="/assets/icons/ui/user.svg"
-                        data-logout-icon="/assets/icons/ui/logout.svg"
-                        alt="User account icon"
-                    >
+                    <img src="/assets/icons/ui/user.svg" data-default-icon="/assets/icons/ui/user.svg"
+                        data-logout-icon="/assets/icons/ui/logout.svg" alt="User account icon">
                 </a>
                 <div class="header__mobile-socials">
                     <a href="#" aria-label="Facebook"><img src="/assets/icons/social/facebook.svg" alt=""></a>
@@ -163,11 +155,29 @@
                 </div>
 
                 <div class="cart__footer">
-                    <div class="cart__actions">
-                         <a href="/html/catalog.html" class="btn btn__primary btn--width-lg btn--text-sm">CONTINUE
-                            SHOPPING</a>
-                        <button type="button" class="btn btn__primary btn--width-lg btn--text-sm "
-                            id="clear-cart-btn">CLEAR SHOPPING CART</button>
+                    <div class="cart__extra-info">
+                        <div class="form__field">
+                            <label for="shipping-address" class="form__label--black-sm ">
+                                Shipping address
+                                <span class="form__input--pink-star">
+                                    *
+                                </span></label>
+                            <input class="form__input form__input--pink" id="shipping-address" required>
+                        </div>
+                        <div class="form__field">
+                            <label for="phone" class="form__label--black-sm ">
+                                Phone number
+                                <span class="form__input--pink-star">
+                                    *
+                                </span></label>
+                            <input class="form__input form__input--pink" id="phone" required>
+                        </div>
+                        <div class="cart__actions">
+                            <a href="/html/catalog.html" class="btn btn__primary btn--width-lg btn--text-sm">CONTINUE
+                                SHOPPING</a>
+                            <button type="button" class="btn btn__primary btn--width-lg btn--text-sm "
+                                id="clear-cart-btn">CLEAR SHOPPING CART</button>
+                        </div>
                     </div>
 
                     <div class="cart__summary">
@@ -186,7 +196,8 @@
                             </div>
                         </div>
                         <button type="button"
-                            class="btn btn__primary btn--width-xl btn--height-sm btn__full-width-tablet " id="checkout-btn">
+                            class="btn btn__primary btn--width-xl btn--height-sm btn__full-width-tablet "
+                            id="checkout-btn">
                             CHECKOUT
                         </button>
                     </div>
@@ -225,7 +236,7 @@
                 <div class="footer__grid">
                     <div class="footer__col  footer__col--links">
                         <div class="footer__links-section">
-                           <a href="/html/about.html" class="footer__title footer__title--link">About Us</a>
+                            <a href="/html/about.html" class="footer__title footer__title--link">About Us</a>
                             <ul class="footer__list">
                                 <li><a href="#">Organisation</a></li>
                                 <li><a href="#">Partners</a></li>

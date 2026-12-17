@@ -1,6 +1,7 @@
 import { authFetch } from './authManager.js';
 import { renderReviewFormHtml } from '../ui/reviewFormTemplate.js';
 import { renderReviewCardHtml } from '../ui/reviewCardTemplate.js';
+import {invalidateCatalogCache} from '../api/productsService.js';
 
 const API_BASE_URL = 'http://localhost:5000/api/reviews';
 

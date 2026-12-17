@@ -374,6 +374,14 @@ img {
 .btn__quantity button:hover {
   color: var(--color-primary);
 }
+.btn__quantity button.btn__quantity--disabled, .btn__quantity button[aria-disabled=true] {
+  color: var(--color-text-dark);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn__quantity button.btn__quantity--disabled:hover, .btn__quantity button[aria-disabled=true]:hover {
+  color: var(--color-text-dark);
+}
 .btn__quantity--increase {
   margin-top: 3px;
 }
@@ -2856,11 +2864,11 @@ img {
 
 .cart {
   width: 100%;
-  color: var(--color-text-dark);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
+  color: var(--color-text-dark);
 }
 .cart__container {
   display: flex;
@@ -2873,15 +2881,24 @@ img {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: stretch;
   width: 100%;
   margin-top: 40px;
   gap: 30px;
+  min-height: 280px;
 }
 @media (width < 768px) {
   .cart__footer {
     flex-direction: column;
   }
+}
+.cart__extra-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  width: 100%;
+  gap: 26px;
 }
 .cart__actions {
   display: flex;
@@ -2894,7 +2911,10 @@ img {
 @media (max-width: 1024px) {
   .cart__actions {
     width: 100%;
+    display: flex;
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
   }
 }
 @media (width < 768px) {
@@ -2908,12 +2928,16 @@ img {
 }
 
 .cart__summary {
+  display: flex;
+  flex-direction: column;
   background-color: var(--color-bg-dark);
   color: var(--color-white);
   padding: 42px;
   width: 571px;
-  height: 320;
   box-sizing: border-box;
+}
+.cart__summary > *:last-child {
+  margin-top: auto;
 }
 @media (width < 768px) {
   .cart__summary {

@@ -1,4 +1,8 @@
 import { updateCartCounter } from '../state/cartManager.js';
+import { getCurrentUser, getAuthToken, openLoginModal } from '../state/authManager.js';
+import { getProducts } from '../api/productsService.js';
+import { createOrder } from '../api/orderApi.js';
+import { escapeHtml } from '../utils/escapeHtml.js';
 
 const SHIPPING_COST = 30;
 
@@ -22,36 +26,70 @@ document.addEventListener("DOMContentLoaded", async () => {
     initCheckout();
 });
 
+export function canSubmitOrder() {
+    const user = getCurrentUser();
+    const token = getAuthToken();
+    return Boolean(user || token);
+}
+
+function resolveAvailableStock(product) {
+    if (product?.stock && typeof product.stock === 'object') {
+        const inStock = Number(product.stock.inStock);
+        const reserved = Number(product.stock.reserved ?? 0);
+        if (!Number.isFinite(inStock)) return 0;
+        const available = Number.isFinite(reserved) ? inStock - reserved : inStock;
+        return Math.max(0, available);
+    }
+
+    const raw = Number(product?.stock);
+    return Number.isFinite(raw) ? Math.max(0, raw) : 0;
+}
+
 async function initCart() {
     if (!tbody) return;
 
     try {
-        const response = await fetch('../../assets/data.json');
-        const dataJson = await response.json();
-        allProducts = dataJson.data;
+        allProducts = await getProducts();
 
         const storedCart = JSON.parse(localStorage.getItem('cart')) || [];
 
         cartData = storedCart.map(cartItem => {
-            const itemId = typeof cartItem === 'object' ? cartItem.id : cartItem;
-            const itemQuantity = typeof cartItem === 'object' ? cartItem.quantity : 1;
+            const rawVariantId =
+                typeof cartItem === 'object'
+                    ? (cartItem.variantId ?? cartItem.id)
+                    : cartItem;
+            const itemQuantity = Math.max(
+                1,
+                Number(typeof cartItem === 'object' ? cartItem.quantity : 1) || 1
+            );
 
-            const product = allProducts.find(item => String(item.id) === String(itemId));
+            if (!rawVariantId) return null;
+
+            const product = allProducts.find(
+                (item) =>
+                    String(item.variantId) === String(rawVariantId) ||
+                    String(item.id) === String(rawVariantId)
+            );
             if (!product) return null;
+
+            const resolvedVariantId = String(product.variantId ?? rawVariantId);
+            const stock = resolveAvailableStock(product);
 
             return {
                 id: product.id,
+                variantId: resolvedVariantId,
                 name: product.name,
-                price: product.price,
+                price: Number(product.price) || 0,
                 image: product.imageUrl,
-                quantity: itemQuantity
+                stock,
+                quantity: stock > 0 ? Math.min(itemQuantity, stock) : itemQuantity,
             };
         }).filter(item => item !== null);
 
+        saveCartToLocalStorage();
         renderCart();
-
     } catch (error) {
-        console.error('Error loading cart data from data.json:', error);
+        console.error('Error loading cart data:', error);
     }
 }
 
@@ -68,30 +106,43 @@ function renderCart() {
 
     cartData.forEach((product) => {
         const itemTotal = product.price * product.quantity;
-        const imageUrl = `../../${product.image}`;
+        const imageUrl = escapeHtml(product.image);
+        const productName = escapeHtml(product.name);
+        const variantId = escapeHtml(product.variantId);
+        const price = escapeHtml(product.price);
+        const quantity = escapeHtml(product.quantity);
+        const total = escapeHtml(itemTotal);
+
+        const rawStock = Number(product.stock);
+        const hasStockLimit = product.stock != null && Number.isFinite(rawStock);
+        const isMaxStock = hasStockLimit && product.quantity >= Math.max(0, rawStock);
+        const increaseDisabledClass = isMaxStock ? ' btn__quantity--disabled' : '';
+
+        const isMinQuantity = Number(product.quantity) <= 1;
+        const decreaseDisabledClass = isMinQuantity ? ' btn__quantity--disabled' : '';
 
         const tr = document.createElement("div");
         tr.className = "custom-table__row custom-table__row__underline";
         tr.innerHTML = `
-            <div class="custom-table__col custom-table__col--img">
-                <img src="${imageUrl}" alt="${product.name}">
+        <div class="custom-table__col custom-table__col--img">
+            <img src="${imageUrl}" alt="${productName}">
+        </div>
+        <div class="custom-table__col custom-table__col--title">${productName}</div>
+        <div class="custom-table__col custom-table__col--price">$${price}</div>
+        <div class="custom-table__col custom-table__col--quantity">
+            <div class="btn btn__quantity">
+               <button type="button" class="btn__quantity--decrease${decreaseDisabledClass}" data-variant-id="${variantId}" ${isMinQuantity ? 'aria-disabled="true"' : ''}>-</button>
+                <span>${quantity}</span>
+                <button type="button" class="btn__quantity--increase${increaseDisabledClass}" data-variant-id="${variantId}" ${isMaxStock ? 'aria-disabled="true"' : ''}>+</button>
             </div>
-            <div class="custom-table__col custom-table__col--title">${product.name}</div>
-            <div class="custom-table__col custom-table__col--price">$${product.price}</div>
-            <div class="custom-table__col custom-table__col--quantity">
-                <div class="btn btn__quantity">
-                    <button type="button" class="btn__quantity--decrease" data-id="${product.id}">-</button>
-                    <span>${product.quantity}</span>
-                    <button type="button" class="btn__quantity--increase" data-id="${product.id}">+</button>
-                </div>
-            </div>
-            <div class="custom-table__col custom-table__col--total">$${itemTotal}</div>
-            <div class="custom-table__col custom-table__col--delete">
-                <button type="button" class="cart-table__delete-btn" data-id="${product.id}">
-                    <img src="/assets/icons/ui/remove.svg" alt="Remove icon" class="dropdown-icon">
-                </button>
-            </div>
-        `;
+        </div>
+        <div class="custom-table__col custom-table__col--total">$${total}</div>
+        <div class="custom-table__col custom-table__col--delete">
+            <button type="button" class="cart-table__delete-btn" data-variant-id="${variantId}">
+                <img src="/assets/icons/ui/remove.svg" alt="Remove icon" class="dropdown-icon">
+            </button>
+        </div>
+    `;
         tbody.appendChild(tr);
     });
 
@@ -100,8 +151,8 @@ function renderCart() {
 
 function updateTotals() {
     const subTotal = cartData.reduce((acc, item) => acc + item.price * item.quantity, 0);
-    
-   let discount = 0;
+
+    let discount = 0;
     if (subTotal > 3000) {
         discount = subTotal * 0.10;
     }
@@ -114,11 +165,11 @@ function updateTotals() {
 }
 
 function saveCartToLocalStorage() {
-   const cartToSave = cartData.map(item => ({
-        id: String(item.id),
+    const cartToSave = cartData.map(item => ({
+        variantId: String(item.variantId),
         quantity: item.quantity
     }));
-    
+
     localStorage.setItem('cart', JSON.stringify(cartToSave));
     updateCartCounter();
 }
@@ -130,18 +181,38 @@ function initCartActions() {
         const target = e.target.closest("button");
         if (!target) return;
 
-        const productId = target.dataset.id;
-        const product = cartData.find((item) => String(item.id) === String(productId));
+        const variantId = target.dataset.variantId;
+        if (!variantId) return;
+
+        if (target.classList.contains("cart-table__delete-btn")) {
+            cartData = cartData.filter(
+                (item) => String(item.variantId) !== String(variantId)
+            );
+            renderCart();
+            saveCartToLocalStorage();
+            return;
+        }
+
+        const product = cartData.find((item) => String(item.variantId) === String(variantId));
         if (!product) return;
 
         if (target.classList.contains("btn__quantity--increase")) {
+            const rawStock = Number(product.stock);
+            const availableStock =
+                product.stock != null && Number.isFinite(rawStock)
+                    ? Math.max(0, rawStock)
+                    : Infinity;
+
+            if (product.quantity >= availableStock) {
+                alert(`Only ${availableStock} in stock.`);
+                return;
+            }
+
             product.quantity += 1;
         } else if (target.classList.contains("btn__quantity--decrease")) {
             if (product.quantity > 1) {
                 product.quantity -= 1;
             }
-        } else if (target.classList.contains("cart-table__delete-btn")) {
-            cartData = cartData.filter((item) => String(item.id) !== String(productId));
         }
 
         renderCart();
@@ -160,18 +231,69 @@ function initClearCart() {
 }
 
 export function initCheckout() {
-    const checkoutBtn = document.getElementById("checkout-btn");
+    const checkoutBtn = document.getElementById('checkout-btn');
     if (!checkoutBtn) return;
 
-    checkoutBtn.addEventListener("click", (e) => {
+    const addressInput = document.getElementById('shipping-address');
+    const phoneInput = document.getElementById('phone');
+
+    checkoutBtn.addEventListener('click', async (e) => {
         e.preventDefault();
 
-        localStorage.removeItem('cart');
+        if (!canSubmitOrder()) {
+            openLoginModal();
+            return;
+        }
 
-        alert("Thank you for your purchase.");
+        if (!cartData.length) {
+            alert('Your cart is empty.');
+            return;
+        }
 
-        updateCartCounter();
+        const shippingAddress = addressInput?.value.trim() || '';
+        const phone = phoneInput?.value.trim() || '';
 
-        window.location.href = "../index.html"; 
+        if (!shippingAddress) {
+            alert('Please enter a shipping address.');
+            addressInput?.focus();
+            return;
+        }
+
+        if (!phone) {
+            alert('Please enter a phone number.');
+            phoneInput?.focus();
+            return;
+        }
+
+        const orderPayload = {
+            shippingAddress,
+            phone,
+            items: cartData.map((item) => ({
+                variantId: item.variantId,
+                quantity: item.quantity,
+            })),
+        };
+
+        const originalText = checkoutBtn.textContent;
+        checkoutBtn.disabled = true;
+        checkoutBtn.textContent = 'Processing...';
+
+        try {
+            await createOrder(orderPayload);
+
+            cartData = [];
+            localStorage.removeItem('cart');
+            updateCartCounter();
+            renderCart();
+
+            alert('Thank you for your purchase.');
+            window.location.href = '../index.html';
+        } catch (error) {
+            console.error('Failed to create order:', error);
+            alert(error.message || 'Unable to place order. Please try again.');
+        } finally {
+            checkoutBtn.disabled = false;
+            checkoutBtn.textContent = originalText;
+        }
     });
 }

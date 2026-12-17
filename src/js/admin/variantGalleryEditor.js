@@ -192,12 +192,11 @@ const btnContainer = document.createElement('div');
 
       card.append(img, badge, removeBtn);
       list.append(card);
-      list.append(btnContainer);
     });
   }
 
   renderCards();
-  container.append(header, list);
+  container.append(header, list, btnContainer, fileInput);
 
   container.destroy = () => {
     entries.forEach((item) => {

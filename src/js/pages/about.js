@@ -1,6 +1,6 @@
 import { aboutFeaturesData } from '../data/aboutFeaturesData.js';
 import { teamData } from '../data/teamData.js';
-
+import { escapeHtml } from '../utils/escapeHtml.js';
 
 document.addEventListener('DOMContentLoaded', initAboutPage);
 
@@ -22,16 +22,18 @@ function renderFeatures(data, containerId) {
 
     container.innerHTML = data
         .map(item => {
-            const imageUrl = `../../${item.image}`;
+            const imageUrl = escapeHtml(`../../${item.image}`);
+            const title = escapeHtml(item.title);
+            const text = escapeHtml(item.text);
 
-            return `
+           return `
                 <div class="feature-card">
                   <div class="feature-card__icon-wrap">
-                    <img class="feature-card__icon" src="${imageUrl}" alt="${item.title}">
+                    <img class="feature-card__icon" src="${imageUrl}" alt="${title}">
                   </div>
                    <div class="feature-card__info">
-                    <h3 class="feature-card__title">${item.title}</h3>
-                    <p class="feature-card__text">${item.text}</p>
+                    <h3 class="feature-card__title">${title}</h3>
+                    <p class="feature-card__text">${text}</p>
                   </div>
                 </div>
             `;
@@ -45,23 +47,26 @@ function renderTeamCards(data, containerId) {
     if (!container) return;
 
     container.innerHTML = data
-        .map(item => {
-            const imageUrl = `../../${item.image}`;
+       .map(item => {
+            const imageUrl = escapeHtml(`../../${item.image}`);
+            const name = escapeHtml(item.name);
+            const altText = escapeHtml(item.title ?? item.name ?? '');
+            const description = escapeHtml(item.description);
 
             return `
                 <article class="team-card">
                     <img
                         src="${imageUrl}"
-                        alt="${item.title}"
+                        alt="${altText}"
                         class="team-card__bg"
                     >
                     <div class="team-card__content">
                         <h3 class="team-card__title">
-                            ${item.name}
+                            ${name}
                         </h3>
 
                         <p class="team-card__subtitle">
-                            ${item.description}
+                            ${description}
                         </p>
                     </div>
                 </article>

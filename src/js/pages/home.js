@@ -5,6 +5,7 @@ import { testimonialsData } from '../data/testimonialsData.js';
 import { updateCartCounter, initCartButtonHandler } from '../state/cartManager.js';
 import { getProducts } from '../api/productsService.js';
 import {createProductCard} from '../ui/createProductCard.js'
+import {escapeHtml} from '../utils/escapeHtml.js';
 
 document.addEventListener('DOMContentLoaded', initHomePage);
 
@@ -27,17 +28,21 @@ function renderSuitcases() {
 
     gridContainer.innerHTML = suitcasesData
         .map(item => {
-            const randomIndex = Math.floor(
-                Math.random() * item.texts.length
-            );
+            const texts = Array.isArray(item.texts) ? item.texts : [];
+            const randomIndex = texts.length > 0
+                ? Math.floor(Math.random() * texts.length)
+                : -1;
 
-            const randomText = item.texts[randomIndex];
+            const randomText = randomIndex >= 0 ? texts[randomIndex] : {};
+            const imageUrl = escapeHtml(item.image ?? '');
+            const title = escapeHtml(randomText.title ?? '');
+            const description = escapeHtml(randomText.description ?? '');
 
             return `
                 <article class="suitcases-card">
                     <div class="suitcases-card__inner">
                         <img
-                            src="${item.image}"
+                            src="${imageUrl}"
                             alt="Travel suitcase"
                             class="suitcases-card__bg"
                         >
@@ -46,11 +51,11 @@ function renderSuitcases() {
 
                         <div class="suitcases-card__content">
                             <h3 class="suitcases-card__title">
-                                ${randomText.title}
+                                ${title}
                             </h3>
 
                             <p class="suitcases-card__description">
-                                ${randomText.description}
+                                ${description}
                             </p>
                         </div>
                     </div>
@@ -183,15 +188,21 @@ function renderTestimonials() {
     if (!testimonialsGrid) return;
 
     testimonialsGrid.innerHTML = testimonialsData
-        .map(item => `
-            <article class="testimonial-card">
-                <div class="testimonial-card__bg">
-                    <img src="${item.image}" alt="${item.name}" class="testimonial-card__avatar">
-                </div>
+        .map(item => {
+            const imageUrl = escapeHtml(item.image ?? '');
+            const author = escapeHtml(item.name ?? '');
+            const text = escapeHtml(item.text ?? '');
 
-                <p class="testimonial-card__text">${item.text}</p>
-                <span class="testimonial-card__author">${item.name}</span>
-            </article>
-        `)
+            return `
+                <article class="testimonial-card">
+                    <div class="testimonial-card__bg">
+                        <img src="${imageUrl}" alt="${author}" class="testimonial-card__avatar">
+                    </div>
+
+                    <p class="testimonial-card__text">${text}</p>
+                    <span class="testimonial-card__author">${author}</span>
+                </article>
+            `;
+        })
         .join('');
 }

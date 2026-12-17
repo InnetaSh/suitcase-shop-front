@@ -1,4 +1,5 @@
 import { contactsData } from '../data/contactsData.js';
+import {escapeHtml} from '../utils/escapeHtml.js';
 
 document.addEventListener('DOMContentLoaded', initAboutPage);
 
@@ -18,21 +19,25 @@ function renderFeatures(data, containerId) {
 
   container.innerHTML = data
     .map(item => {
-      const imageUrl = `../../${item.image}`;
+      const imageUrl = escapeHtml(`../../${item.image}`);
+      const title = escapeHtml(item.title);
+      const linesHtml = (item.lines || [])
+        .map(line => `<p>${escapeHtml(line)}</p>`)
+        .join('');
 
       return `
-                <div class="feature-card">
-                  <div class="feature-card__icon-wrap">
-                    <img class="feature-card__icon" src="${imageUrl}" alt="${item.title}">
-                  </div>
-                  <div class="feature-card__info">
-                    <h3 class="feature-card__title">${item.title}</h3>
-                    <div class="feature-card__text">
-                  </div>
-                    ${item.lines.map(line => `<p>${line}</p>`).join('')}
-                  </div>
-                </div>
-            `;
+        <div class="feature-card">
+          <div class="feature-card__icon-wrap">
+            <img class="feature-card__icon" src="${imageUrl}" alt="${title}">
+          </div>
+          <div class="feature-card__info">
+            <h3 class="feature-card__title">${title}</h3>
+            <div class="feature-card__text">
+              ${linesHtml}
+            </div>
+          </div>
+        </div>
+      `;
     })
     .join('');
 }

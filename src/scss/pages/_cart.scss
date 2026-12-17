@@ -4,7 +4,7 @@
 .main {
     &--cart {
         @include flex-center(column, center, flex-start);
-          @include full-width;
+        @include full-width;
 
         gap: 130px;
         margin-bottom: 123px;
@@ -19,17 +19,16 @@
 
         @media (max-width: $breakpoint-tablet) {
             gap: 30px;
-                 margin-top: 90px;
+            margin-top: 90px;
         }
     }
 }
 
 .cart {
     @include full-width;
+    @include flex-center(column, center, flex-start);
 
     color: var(--color-text-dark);
-
-    @include flex-center(column, center, flex-start);
 
     &__container {
         @include flex-center(column, center, center);
@@ -37,15 +36,24 @@
     }
 
     &__footer {
-        @include flex-center(row, space-between, flex-start);
+        @include flex-center(row, space-between, stretch);
         @include full-width;
 
         margin-top: 40px;
         gap: 30px;
+        min-height: 280px;
 
         @media (width < $breakpoint-tablet) {
             flex-direction: column;
         }
+    }
+
+    &__extra-info {
+        @include flex-center(column, flex-start, flex-start);
+
+        width: 100%;
+        gap: 26px;
+
     }
 
     &__actions {
@@ -56,8 +64,7 @@
 
         @media (max-width: $breakpoint-desktop) {
             @include full-width;
-
-            flex-direction: column;
+             @include flex-center(column, center, center);
         }
 
         @media (width < $breakpoint-tablet) {
@@ -68,12 +75,17 @@
 }
 
 .cart__summary {
+    display: flex;
+    flex-direction: column;
     background-color: var(--color-bg-dark);
     color: var(--color-white);
     padding: 42px;
     width: 571px;
-    height: 320;
     box-sizing: border-box;
+
+    >*:last-child {
+        margin-top: auto;
+    }
 
     @media (width < $breakpoint-tablet) {
         @include full-width;

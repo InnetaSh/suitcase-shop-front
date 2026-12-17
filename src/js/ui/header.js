@@ -1,4 +1,5 @@
 import { initAuth } from '../state/authManager.js';
+import { updateCartCounter } from '../state/cartManager.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     updateCartCounter();
@@ -7,23 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initBurgerMenu();
     initFilterMenu();
 });
-
-function updateCartCounter() {
-    const cartCountElement = document.querySelector('.cart-count');
-    if (!cartCountElement) return;
-
-    const cart = JSON.parse(localStorage.getItem('cart')) || [];
-    const totalCount = cart.length;
-
-    cartCountElement.textContent = totalCount;
-
-    if (totalCount === 0) {
-        cartCountElement.style.display = 'none';
-    } else {
-        cartCountElement.style.display = '';
-    }
-}
-
 
 function initBurgerMenu() {
     const burger = document.querySelector('.header__burger');

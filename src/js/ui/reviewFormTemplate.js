@@ -1,11 +1,4 @@
-function escapeHtml(value = '') {
-    return String(value)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, "'");
-}
+import {escapeHtml} from '../utils/escapeHtml.js';
 
 export function renderReviewFormHtml({ isReply = false, replyToId = '' } = {}) {
     const safeReplyToId = escapeHtml(replyToId || '');

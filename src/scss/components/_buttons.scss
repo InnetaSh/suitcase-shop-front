@@ -22,7 +22,7 @@
     }
   }
 
-   &__out-of-stock {
+  &__out-of-stock {
     @include flex-center(row, center, center);
 
     padding: 18px 0 20px;
@@ -154,6 +154,17 @@
 
       &:hover {
         color: var(--color-primary);
+      }
+
+      &.btn__quantity--disabled,
+      &[aria-disabled="true"] {
+        color: var(--color-text-dark);
+        opacity: 0.45;
+        cursor: not-allowed;
+
+        &:hover {
+          color: var(--color-text-dark);
+        }
       }
     }
 
@@ -323,7 +334,7 @@
     height: var(--button-height-sm);
   }
 
-   &--height-md {
+  &--height-md {
     height: var(--button-height-md);
   }
 

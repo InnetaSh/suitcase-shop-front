@@ -4,14 +4,14 @@ import { updateCartCounter, initCartButtonHandler } from '../state/cartManager.j
 import { initCustomSelect } from '../state/selectManager.js';
 import { getProducts } from '../api/productsService.js';
 import {createProductCard} from '../ui/createProductCard.js'
-
+import {escapeHtml} from '../utils/escapeHtml.js';
 
 let allProducts = [];
 let currentProducts = [];
 let currentPage = 1;
 const itemsPerPage = 12;
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', async () => { 
     updateCartCounter();
     initCartButtonHandler();
 
@@ -145,17 +145,19 @@ function initSidebar() {
 }
 
 function createSidebarCard(item) {
-    const fixedImageUrl = `../../${item.image}`;
+    const fixedImageUrl = escapeHtml(`../../${item.image}`);
+    const title = escapeHtml(item.title);
+    const price = escapeHtml(item.price);
 
     return `
         <div class="sidebar-product">
-            <img src="${fixedImageUrl}" alt="${item.title}" class="sidebar-product__image">
+            <img src="${fixedImageUrl}" alt="${title}" class="sidebar-product__image">
             <div class="sidebar-product__info">
-                <h4 class="sidebar-product__title">${item.title}</h4>
+                <h4 class="sidebar-product__title">${title}</h4>
                 <div class="sidebar-product__rating">
                     ${renderStars(item.rating)}
                 </div>
-                <span class="sidebar-product__price">$${item.price}</span>
+                <span class="sidebar-product__price">$${price}</span>
             </div>
         </div>
     `;
@@ -258,7 +260,7 @@ function initProductSearch() {
 
     if (!searchInput || !searchBtn) return;
 
-    async function searchProduct() {
+    function searchProduct() {
         const searchValue = searchInput.value.trim().toLowerCase();
 
         if (!searchValue) {
@@ -267,17 +269,8 @@ function initProductSearch() {
         }
 
         try {
-            const response = await fetch('../assets/data.json');
-
-            if (!response.ok) {
-                throw new Error('Failed to load products data');
-            }
-
-            const json = await response.json();
-            const products = json.data;
-
-            const foundProduct = products.find(product =>
-                product.name.toLowerCase().includes(searchValue)
+            const foundProduct = allProducts.find(product =>
+               (product.name || '').toLowerCase().includes(searchValue)
             );
 
             if (foundProduct) {

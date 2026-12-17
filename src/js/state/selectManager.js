@@ -1,3 +1,6 @@
+
+import { escapeHtml } from '../utils/escapeHtml.js';
+
 const isDesktop = window.matchMedia(
     '(hover: hover) and (pointer: fine) and (min-width: 1025px)'
 );
@@ -20,8 +23,8 @@ export function initCustomSelect(containerId, options, defaultText, onSelect = n
     if (options && options.length > 0) {
         dropdownList.innerHTML = options
             .map(opt => {
-                const val  = typeof opt === 'object' ? opt.value : opt;
-                const text = typeof opt === 'object' ? opt.label : opt;
+                const val  = escapeHtml(typeof opt === 'object' ? opt.value : opt);
+                const text = escapeHtml(typeof opt === 'object' ? opt.label : opt);
                 return `<li class="form__sorting-item" data-value="${val}">${text}</li>`;
             })
             .join('');
