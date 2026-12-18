@@ -1,5 +1,9 @@
 import { loadLayout } from '../ui/layoutLoader.js';
 import { initHeader } from '../ui/header.js';
+import { getCurrentUser } from '../state/authManager.js';
+import { showToast } from '../utils/toast.js';
+import { setFieldError } from '../utils/fieldError.js';
+import { confirmAction } from '../utils/confirmAction.js';
 
 import { getModelsFull } from '../api/productsService.js';
 import {
@@ -21,10 +25,11 @@ import { createVariantImageEditor } from '../admin/createVariantImageEditor.js';
 
 let allModels = [];
 let currentProducts = [];
-let mainImageFile = null;
-let previewUrl = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
+  const allowed = await guardAdminAccess();
+  if (!allowed) return;
+
   try {
     await loadLayout();
     initHeader();
@@ -37,30 +42,47 @@ document.addEventListener('DOMContentLoaded', async () => {
         : Array.isArray(raw?.data)
           ? raw.data
           : [];
-    renderCatalogPage(allModels);
     currentProducts = [...allModels];
+    renderCatalogPage(allModels);
+
     initCustomSelect('select-sorting', filtersData.sortingModels, 'Choose sorting', () => {
       applySorting();
     }, true);
 
     const addModelButton = createActionButton(
       '+ Add Model',
-      'btn btn__primary  btn--height-xs',
-      () => {
-        const addVariantRow = addModelRow();
-        return addVariantRow;
-      }
+      'btn btn__primary btn--height-xs',
+      () => addModelRow()
     );
-    const addBtn = document.getElementById("addModelBtn");
-    addBtn.append(addModelButton);
-
+    const addBtn = document.getElementById('addModelBtn');
+    addBtn?.append(addModelButton);
 
     initProductSearch();
-
   } catch (error) {
     console.error('Error loading catalog data or filters:', error);
   }
 });
+
+async function guardAdminAccess() {
+  try {
+    const user = await getCurrentUser();
+    const roles = Array.isArray(user?.roles)
+      ? user.roles.map((r) => String(r).toUpperCase())
+      : [String(user?.role || '').toUpperCase()];
+    const isAdmin = Boolean(user) && roles.includes('ADMIN');
+
+    if (!isAdmin) {
+      window.location.replace('/index.html');
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error('Admin access check failed:', err);
+    window.location.replace('/index.html');
+    return false;
+  }
+}
 
 function initProductSearch() {
   const searchInput = document.querySelector('.form__search-input');
@@ -179,80 +201,98 @@ function createModelRow(model) {
   let addVariantRow = null;
   let toggleBtn = null;
 
-  const imgTd = document.createElement('td');
+  let mainImageFile = null;
+  let previewUrl = null;
+  let imageEditorInstance = null;
+
+  const imgTd = document.createElement('div');
   imgTd.className = 'admin-table__th';
 
-  const titleTd = document.createElement('td');
+  const titleTd = document.createElement('div');
   titleTd.className = 'admin-table__th';
 
-  const descTd = document.createElement('td');
+  const descTd = document.createElement('div');
   descTd.className = 'admin-table__th admin-table__muted';
 
-  const catTd = document.createElement('td');
+  const catTd = document.createElement('div');
   catTd.className = 'admin-table__th';
 
-  const actionsTd = document.createElement('td');
+  const actionsTd = document.createElement('div');
   actionsTd.className = 'admin-table__th admin-table__actions';
 
   let titleInput = null;
   let brandInput = null;
   let descInput = null;
   let catInput = null;
-  let imageInput = null;
+
+  function revokePreviewUrl() {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+    }
+  }
+
+  function resetImageEditorState() {
+    imageEditorInstance?.destroy?.();
+    imageEditorInstance = null;
+    revokePreviewUrl();
+    mainImageFile = null;
+  }
 
   function renderImageCell() {
+    imageEditorInstance?.destroy?.();
+    imageEditorInstance = null;
     imgTd.replaceChildren();
 
-    const imageUrl =
-      model.mainImage ||
-      model.variants?.[0]?.mainImage ||
-      model.variants?.[0]?.gallery?.[0] ||
-      '';
+    if (!isEditing) {
+      const imageUrl =
+        model.mainImage ||
+        model.variants?.[0]?.mainImage ||
+        model.variants?.[0]?.gallery?.[0] ||
+        '';
 
-    const hasSale = Array.isArray(model.variants)
-      ? model.variants.some((v) => Boolean(v.salesStatus))
-      : false;
+      const hasSale = Array.isArray(model.variants)
+        ? model.variants.some((v) => Boolean(v.salesStatus))
+        : false;
 
-    const imgBox = document.createElement('div');
-    imgBox.className = 'admin-table__product-card__bg';
+      const imgBox = document.createElement('div');
+      imgBox.className = 'admin-table__product-card__bg';
 
-    if (hasSale) {
-      const badge = document.createElement('span');
-      badge.className = 'admin-table__product-card__badge admin-table__product-card__badge--sale';
-      badge.textContent = 'Sale';
-      imgBox.append(badge);
+      if (hasSale) {
+        const badge = document.createElement('span');
+        badge.className = 'admin-table__product-card__badge admin-table__product-card__badge--sale';
+        badge.textContent = 'Sale';
+        imgBox.append(badge);
+      }
+
+      if (imageUrl) {
+        const img = document.createElement('img');
+        img.src = imageUrl;
+        img.alt = model.title || '';
+        img.className = 'admin-table__product-card__image';
+        imgBox.append(img);
+      }
+
+      imgTd.append(imgBox);
+      return;
     }
 
-    if (imageUrl) {
-      const img = document.createElement('img');
-      img.src = imageUrl;
-      img.alt = model.title || '';
-      img.className = 'admin-table__product-card__image';
-      imgBox.append(img);
-    }
+    const imageEditor = createVariantImageEditor({
+      initialSrc: model.mainImage || '',
+      onFileChange: (file) => {
+        revokePreviewUrl();
+        mainImageFile = file;
+      },
+      onPreviewUrlChange: (url) => {
+        if (previewUrl && previewUrl !== url) {
+          URL.revokeObjectURL(previewUrl);
+        }
+        previewUrl = url;
+      },
+    });
 
-    imgTd.append(imgBox);
-
-    if (isEditing) {
-      imgTd.replaceChildren();
-      const imageEditor = createVariantImageEditor({
-        initialSrc: model.mainImage || '',
-        onFileChange: (file) => {
-          if (previewUrl) {
-            URL.revokeObjectURL(previewUrl);
-            previewUrl = null;
-          }
-          mainImageFile = file;
-        },
-        onPreviewUrlChange: (url) => {
-          previewUrl = url;
-        },
-      });
-
-      imageInput = imageEditor.input;
-      imgTd.append(imageEditor.wrapper);
-
-    }
+    imageEditorInstance = imageEditor;
+    imgTd.append(imageEditor.wrapper);
   }
 
   function renderDataCells() {
@@ -281,6 +321,11 @@ function createModelRow(model) {
     titleInput.className = 'admin-input';
     titleInput.placeholder = 'Title';
     titleInput.value = model.title || '';
+    titleInput.addEventListener('input', () => {
+      if (titleInput.value.trim()) {
+        setFieldError(titleInput, '');
+      }
+    });
 
     brandInput = document.createElement('input');
     brandInput.type = 'text';
@@ -315,8 +360,10 @@ function createModelRow(model) {
 
     const anchorRow = addVariantRow || tr;
     anchorRow.after(variantsRow);
-    if (toggleBtn) toggleBtn.textContent = 'Close Variants';
-    if (toggleBtn) toggleBtn.classList = 'btn  btn__primary btn--width-full btn--height-xs btn--text-sm';
+    if (toggleBtn) {
+      toggleBtn.textContent = 'Close Variants';
+      toggleBtn.className = 'btn btn__primary btn--width-full btn--height-xs btn--text-sm';
+    }
     tr.classList.add('admin-row--expanded');
     return variantsRow;
   }
@@ -325,15 +372,20 @@ function createModelRow(model) {
     if (!variantsRow) return;
 
     if (variantsRow.hasDirtyVariants?.()) {
-      alert('Some variants have unsaved changes.');
+      showToast('Some variants have unsaved changes.', 'warning')
       variantsRow.focusFirstDirtyVariant?.();
       return;
     }
 
+    variantsRow.galleryEditor?.destroy?.();
+    variantsRow.destroy?.();
     variantsRow.remove();
     variantsRow = null;
-    if (toggleBtn) toggleBtn.textContent = 'Show Variants';
-    if (toggleBtn) toggleBtn.classList = 'btn  btn__secondary btn--width-full btn--height-xs';
+
+    if (toggleBtn) {
+      toggleBtn.textContent = 'Show Variants';
+      toggleBtn.className = 'btn btn__secondary btn--width-full btn--height-xs';
+    }
     tr.classList.remove('admin-row--expanded');
   }
 
@@ -341,63 +393,78 @@ function createModelRow(model) {
     actionsTd.replaceChildren();
 
     if (isEditing) {
-      const saveBtn = createActionButton('Save', 'btn  btn__primary btn--width-full btn--height-xs btn--primary', async () => {
-        const updatedData = {
-          title: titleInput.value.trim(),
-          brand: brandInput.value.trim(),
-          description: descInput.value.trim(),
-          category: catInput.value.trim(),
-          ...(mainImageFile ? { imageFile: mainImageFile } : {}),
-        };
+      const saveBtn = createActionButton(
+        'Save',
+        'btn btn__primary btn--width-full btn--height-xs btn--primary',
+        async () => {
+          const updatedData = {
+            title: titleInput.value.trim(),
+            brand: brandInput.value.trim(),
+            description: descInput.value.trim(),
+            category: catInput.value.trim(),
+            ...(mainImageFile ? { imageFile: mainImageFile } : {}),
+          };
 
-        if (!updatedData.title) {
-          alert('Model title cannot be empty');
-          titleInput.focus();
-          return;
+          if (!updatedData.title) {
+            setFieldError(titleInput, 'Model title cannot be empty');
+            titleInput.focus();
+            return;
+          }
+
+          saveBtn.disabled = true;
+          saveBtn.textContent = 'Saving...';
+
+          try {
+            const savedModel = await updateModelOnServer(model.id, updatedData);
+            Object.assign(model, savedModel || updatedData);
+
+            isEditing = false;
+            resetImageEditorState();
+            tr.classList.remove('admin-row--editing');
+            renderDataCells();
+            renderActionsCell();
+          } catch (err) {
+            console.error('Failed to save model:', err);
+            showToast(err?.message || 'Error occurred while saving the model.', 'error');
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Save';
+          }
         }
+      );
 
-        saveBtn.disabled = true;
-        saveBtn.textContent = 'Saving...';
-
-        try {
-          console.log('Products updatedData:', updatedData);
-          const savedModel = await updateModelOnServer(model.id, updatedData);
-
-          Object.assign(model, savedModel || updatedData);
-
+      const cancelBtn = createActionButton(
+        'Cancel',
+        'btn btn__secondary btn--width-full btn--height-xs btn--secondary',
+        () => {
           isEditing = false;
+          resetImageEditorState();
           tr.classList.remove('admin-row--editing');
           renderDataCells();
           renderActionsCell();
-        } catch (err) {
-          console.error('Failed to save model:', err);
-          alert('Error occurred while saving the model');
-          saveBtn.disabled = false;
-          saveBtn.textContent = 'Save';
         }
-      });
-
-      const cancelBtn = createActionButton('Cancel', 'btn  btn__secondary btn--width-full btn--height-xs btn--secondary', () => {
-        isEditing = false;
-        tr.classList.remove('admin-row--editing');
-        renderDataCells();
-        renderActionsCell();
-      });
+      );
 
       actionsTd.append(saveBtn, cancelBtn);
       return;
     }
 
-    const editBtn = createActionButton('Edit Model', 'btn btn__secondary btn--width-full btn--height-xs btn--edit', () => {
-      isEditing = true;
-      tr.classList.add('admin-row--editing');
-      renderDataCells();
-      renderActionsCell();
-      titleInput?.focus();
-    });
+    const editBtn = createActionButton(
+      'Edit Model',
+      'btn btn__secondary btn--width-full btn--height-xs btn--edit',
+      () => {
+        resetImageEditorState();
+        isEditing = true;
+        tr.classList.add('admin-row--editing');
+        renderDataCells();
+        renderActionsCell();
+        titleInput?.focus();
+      }
+    );
 
-    const deleteBtn = createActionButton('Delete Model', 'btn btn__secondary btn--width-full btn--height-xs btn--delete', () =>
-      onDeleteModel(model, tr, variantsRow, addVariantRow)
+    const deleteBtn = createActionButton(
+      'Delete Model',
+      'btn btn__secondary btn--width-full btn--height-xs btn--delete',
+      () => onDeleteModel(model, tr, variantsRow, addVariantRow)
     );
 
     toggleBtn = createActionButton(
@@ -428,10 +495,12 @@ function createModelRow(model) {
               model.variants = [];
             }
             model.variants.push(createdVariant);
+            addVariantRow?.destroy?.();
             addVariantRow?.remove();
             addVariantRow = null;
           },
           onClose: () => {
+            addVariantRow?.destroy?.();
             addVariantRow?.remove();
             addVariantRow = null;
           },
@@ -452,18 +521,32 @@ function createModelRow(model) {
   return tr;
 }
 
-
 function addModelRow() {
   const tbody = document.getElementById('adminAddProductsTbody');
   if (!tbody) return;
 
-  const existingRow = tbody.querySelector('[data-new-model-row="true"]');
-  if (existingRow) {
+  let mainImageFile = null;
+  let previewUrl = null;
+  let imageEditorInstance = null;
+
+  function revokePreviewUrl() {
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
       previewUrl = null;
     }
+  }
+
+  function cleanupRow(rowEl) {
+    imageEditorInstance?.destroy?.();
+    imageEditorInstance = null;
+    revokePreviewUrl();
     mainImageFile = null;
+    rowEl?.remove();
+  }
+
+  const existingRow = tbody.querySelector('[data-new-model-row="true"]');
+  if (existingRow) {
+    existingRow._cleanup?.();
     existingRow.remove();
     return;
   }
@@ -471,55 +554,48 @@ function addModelRow() {
   const tr = document.createElement('div');
   tr.className = 'admin-table__row admin-table__row--model';
   tr.dataset.newModelRow = 'true';
+  tr._cleanup = () => cleanupRow(tr);
 
-  const imgTd = document.createElement('td');
+  const imgTd = document.createElement('div');
   imgTd.className = 'admin-table__th';
 
-  const titleTd = document.createElement('td');
+  const titleTd = document.createElement('div');
   titleTd.className = 'admin-table__th';
 
-  const descTd = document.createElement('td');
+  const descTd = document.createElement('div');
   descTd.className = 'admin-table__th admin-table__muted';
 
-  const catTd = document.createElement('td');
+  const catTd = document.createElement('div');
   catTd.className = 'admin-table__th';
 
-  const actionsTd = document.createElement('td');
+  const actionsTd = document.createElement('div');
   actionsTd.className = 'admin-table__th admin-table__actions';
 
   let titleInput = null;
   let brandInput = null;
   let descInput = null;
   let catInput = null;
-  let imageInput = null;
-
-  function cleanupRow() {
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-      previewUrl = null;
-    }
-    mainImageFile = null;
-    tr.remove();
-  }
 
   function renderImageCell() {
+    imageEditorInstance?.destroy?.();
+    imageEditorInstance = null;
     imgTd.replaceChildren();
 
     const imageEditor = createVariantImageEditor({
       initialSrc: '',
       onFileChange: (file) => {
-        if (previewUrl) {
-          URL.revokeObjectURL(previewUrl);
-          previewUrl = null;
-        }
+        revokePreviewUrl();
         mainImageFile = file;
       },
       onPreviewUrlChange: (url) => {
+        if (previewUrl && previewUrl !== url) {
+          URL.revokeObjectURL(previewUrl);
+        }
         previewUrl = url;
       },
     });
 
-    imageInput = imageEditor.input;
+    imageEditorInstance = imageEditor;
     imgTd.append(imageEditor.wrapper);
   }
 
@@ -534,6 +610,11 @@ function addModelRow() {
     titleInput.className = 'admin-input';
     titleInput.placeholder = 'Title';
     titleInput.value = '';
+    titleInput.addEventListener('input', () => {
+      if (titleInput.value.trim()) {
+        setFieldError(titleInput, '');
+      }
+    });
 
     brandInput = document.createElement('input');
     brandInput.type = 'text';
@@ -558,13 +639,12 @@ function addModelRow() {
     catTd.append(catInput);
   }
 
-
   function renderActionsCell() {
     actionsTd.replaceChildren();
 
     const saveBtn = createActionButton(
       'Save',
-      'btn  btn__primary btn--width-full btn--height-xs btn--primary',
+      'btn btn__primary btn--width-full btn--height-xs btn--primary',
       async () => {
         const newModelData = {
           title: titleInput.value.trim(),
@@ -575,7 +655,7 @@ function addModelRow() {
         };
 
         if (!newModelData.title) {
-          alert('Model title cannot be empty');
+          setFieldError(titleInput, 'Model title cannot be empty');
           titleInput.focus();
           return;
         }
@@ -584,33 +664,33 @@ function addModelRow() {
         saveBtn.textContent = 'Saving...';
 
         try {
-          console.log('New model data:', newModelData);
           const createdModel = await createModelOnServer(newModelData);
 
           if (createdModel && typeof createdModel === 'object') {
             allModels.unshift(createdModel);
+            currentProducts = [...allModels];
             renderCatalogPage(allModels);
           }
 
-          cleanupRow();
+          cleanupRow(tr);
         } catch (err) {
           console.error('Failed to create model:', err);
-          alert(err?.message || 'Error occurred while creating the model');
+          showToast(err?.message || 'Error occurred while creating the model.', 'error');
           saveBtn.disabled = false;
           saveBtn.textContent = 'Save';
         }
-      });
+      }
+    );
 
     const cancelBtn = createActionButton(
       'Cancel',
       'btn btn__secondary btn--width-full btn--height-xs btn--secondary',
       () => {
-        cleanupRow();
+        cleanupRow(tr);
       }
     );
 
     actionsTd.append(saveBtn, cancelBtn);
-
   }
 
   renderDataCells();
@@ -621,13 +701,23 @@ function addModelRow() {
   titleInput?.focus();
 }
 
-
 async function onDeleteModel(model, tr, variantsRow, addVariantRow) {
+  if (tr?.dataset.isDeleting === 'true') return;
+  if (tr) tr.dataset.isDeleting = 'true';
+
   const modelTitle = model.title || model.id;
-  const confirmed = window.confirm(
-    `Delete model "${modelTitle}" and all its variants?`
-  );
-  if (!confirmed) return;
+  const confirmed = await confirmAction({
+    title: 'Delete model',
+    message: `Delete model "${modelTitle}" and all its variants?`,
+    confirmText: 'Delete',
+    cancelText: 'Cancel',
+    danger: true,
+  });
+
+  if (!confirmed) {
+    if (tr) delete tr.dataset.isDeleting;
+    return;
+  }
 
   const deleteBtn = tr?.querySelector('.btn--delete');
   if (deleteBtn) {
@@ -641,17 +731,27 @@ async function onDeleteModel(model, tr, variantsRow, addVariantRow) {
     allModels = allModels.filter(
       (item) => item !== model && String(item.id) !== String(model.id)
     );
+    currentProducts = currentProducts.filter(
+      (item) => item !== model && String(item.id) !== String(model.id)
+    );
 
+    variantsRow?.galleryEditor?.destroy?.();
+    variantsRow?.destroy?.();
     variantsRow?.remove();
+
+    addVariantRow?.destroy?.();
     addVariantRow?.remove();
     tr?.remove();
+
+    showToast('Model deleted.', 'success');
 
     if (allModels.length === 0) {
       renderCatalogPage(allModels);
     }
   } catch (err) {
     console.error('Failed to delete model:', err);
-    alert('Error occurred while deleting the model');
+    showToast(err?.message || 'Error occurred while deleting the model.', 'error');
+    if (tr) delete tr.dataset.isDeleting;
     if (deleteBtn) {
       deleteBtn.disabled = false;
       deleteBtn.textContent = 'Delete Model';

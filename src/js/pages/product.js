@@ -9,6 +9,7 @@ import { initCustomSelect } from '../state/selectManager.js';
 import { getProducts } from '../api/productsService.js';
 import { createProductCard } from '../ui/createProductCard.js'
 import { escapeHtml } from '../utils/escapeHtml.js';
+import { showToast } from '../utils/toast.js';
 
 document.addEventListener('DOMContentLoaded', initProductPage);
 
@@ -21,8 +22,8 @@ const appState = {
 };
 
 async function initProductPage() {
-    await loadLayout();
-    initHeader();
+    loadLayout();
+    initHeader()
 
     updateCartCounter();
     initCartButtonHandler();
@@ -130,7 +131,7 @@ function renderProductUI(product, filtersData) {
             } else if (i - 0.5 === halfStepRating) {
                 src = starHalf;
             }
-            starsHtml += `<img src="${escapeHtml(src)}" alt="Star ${i}">`;
+           starsHtml += `<img src="${escapeHtml(src)}" alt="Star ${i}">`;
         }
 
         starsContainer.innerHTML = starsHtml;
@@ -301,7 +302,7 @@ function initAddToCart(product) {
             quantity: qty
         });
 
-        alert('Product successfully added to cart!');
+       showToast('Product successfully added to cart!', 'success');
     });
 }
 
@@ -323,7 +324,7 @@ async function GetLikesProducts() {
         renderRandomProducts('likes-section-grid', 4);
 
     } catch (error) {
-        console.error('Error loading', error);
+        console.error('Error loading data.json:', error);
     }
 }
 

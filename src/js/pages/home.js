@@ -9,6 +9,7 @@ import { getProducts } from '../api/productsService.js';
 import { createProductCard } from '../ui/createProductCard.js'
 import { escapeHtml } from '../utils/escapeHtml.js';
 
+
 document.addEventListener('DOMContentLoaded', initHomePage);
 
 async function initHomePage() {

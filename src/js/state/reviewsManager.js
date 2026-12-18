@@ -1,7 +1,9 @@
 import { authFetch } from './authManager.js';
 import { renderReviewFormHtml } from '../ui/reviewFormTemplate.js';
 import { renderReviewCardHtml } from '../ui/reviewCardTemplate.js';
-import {invalidateCatalogCache} from '../api/productsService.js';
+import { invalidateCatalogCache } from '../api/productsService.js';
+import { showToast } from '../utils/toast.js';
+
 
 const API_BASE_URL = 'http://localhost:5000/api/reviews';
 
@@ -79,7 +81,7 @@ export async function fetchSuitcaseReviews(suitcaseId) {
     }
     const json = await response.json();
 
-    console.log("review : ",json.data )
+    console.log("review : ", json.data)
     return json.data || { stats: { averageRating: 0, totalReviews: 0 }, reviews: [] };
 }
 
@@ -156,9 +158,11 @@ function mountAndBindForm({ isReply = false, replyToId = '', focusInput = true }
         }
         formContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
+    let isSubmitting = false;
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (isSubmitting) return;
 
         const parentId = form.dataset.replyTo || '';
         const replyMode = Boolean(parentId);
@@ -168,11 +172,14 @@ function mountAndBindForm({ isReply = false, replyToId = '', focusInput = true }
         const reviewerEmail = emailEl?.value.trim() || '';
 
         if (!replyMode && !rating) {
-            alert('Please select a star rating.');
+            showToast('Please select a star rating.', 'error');
             return;
         }
         if (!comment) {
-            alert(replyMode ? 'Please write your reply.' : 'Please write your review.');
+            showToast(
+                replyMode ? 'Please write your reply.' : 'Please write your review.',
+                'error'
+            );
             return;
         }
 
@@ -184,6 +191,9 @@ function mountAndBindForm({ isReply = false, replyToId = '', focusInput = true }
         } else {
             localStorage.removeItem('reviewerProfile');
         }
+
+        isSubmitting = true;
+        if (submitBtn) submitBtn.disabled = true;
 
         try {
             if (submitBtn) submitBtn.disabled = true;
@@ -204,14 +214,16 @@ function mountAndBindForm({ isReply = false, replyToId = '', focusInput = true }
             formContainer.classList.add('visually-hidden');
             if (toggleBtn) toggleBtn.textContent = 'ADD REVIEW';
 
+            showToast(replyMode ? 'Reply posted.' : 'Review submitted.', 'success');
             await loadAndRenderReviews(product);
             if (typeof onReviewCreated === 'function') {
                 await onReviewCreated();
             }
         } catch (error) {
             console.error('Error submitting review:', error);
-            alert(error.message || 'Unable to submit review.');
+            showToast(error.message || 'Unable to submit review.', 'error');
         } finally {
+            isSubmitting = false;
             if (submitBtn) submitBtn.disabled = false;
         }
     });
@@ -237,6 +249,7 @@ export async function loadAndRenderReviews(product) {
     } catch (error) {
         console.error('Error loading reviews:', error);
         container.innerHTML = '<p class="reviews-error">Could not load reviews right now.</p>';
+        showToast('Could not load reviews right now.', 'error');
     }
 }
 

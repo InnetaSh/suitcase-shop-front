@@ -7,6 +7,9 @@ import { getProducts } from '../api/productsService.js';
 import { createOrder } from '../api/orderApi.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 
+import { showToast } from '../utils/toast.js';
+import { showSpinner, clearLoadingState, showLoadError } from '../ui/loadingState.js';
+
 const SHIPPING_COST = 30;
 
 const tbody = document.getElementById("cart-tbody");
@@ -55,6 +58,8 @@ function resolveAvailableStock(product) {
 async function initCart() {
     if (!tbody) return;
 
+    showSpinner(tbody, 'Loading cart...');
+
     try {
         allProducts = await getProducts();
 
@@ -97,6 +102,7 @@ async function initCart() {
         renderCart();
     } catch (error) {
         console.error('Error loading cart data:', error);
+        showToast('Failed to load cart data.', 'error');
     }
 }
 
@@ -211,7 +217,7 @@ function initCartActions() {
                     : Infinity;
 
             if (product.quantity >= availableStock) {
-                alert(`Only ${availableStock} in stock.`);
+                showToast(`Only ${availableStock} in stock.`, 'info');
                 return;
             }
 
@@ -253,7 +259,7 @@ export function initCheckout() {
         }
 
         if (!cartData.length) {
-            alert('Your cart is empty.');
+            showToast(`Your cart is empty.`, 'info');
             return;
         }
 
@@ -261,13 +267,13 @@ export function initCheckout() {
         const phone = phoneInput?.value.trim() || '';
 
         if (!shippingAddress) {
-            alert('Please enter a shipping address.');
+              showToast(`Please enter a shipping address.`, 'error');
             addressInput?.focus();
             return;
         }
 
         if (!phone) {
-            alert('Please enter a phone number.');
+             showToast(`Please enter a phone number.`, 'error');
             phoneInput?.focus();
             return;
         }
@@ -293,11 +299,13 @@ export function initCheckout() {
             updateCartCounter();
             renderCart();
 
-            alert('Thank you for your purchase.');
-            window.location.href = '../index.html';
+            showToast(`Thank you for your purchase.`, 'success');
+           setTimeout(() => {
+                window.location.href = '../index.html';
+            }, 900);
         } catch (error) {
             console.error('Failed to create order:', error);
-            alert(error.message || 'Unable to place order. Please try again.');
+            showToast(error.message || 'Unable to place order. Please try again.', 'success');
         } finally {
             checkoutBtn.disabled = false;
             checkoutBtn.textContent = originalText;

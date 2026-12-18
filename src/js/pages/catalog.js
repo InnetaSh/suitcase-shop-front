@@ -9,6 +9,14 @@ import { getProducts } from '../api/productsService.js';
 import {createProductCard} from '../ui/createProductCard.js'
 import {escapeHtml} from '../utils/escapeHtml.js';
 
+import { showToast } from '../utils/toast.js';
+import {
+    showSkeletonGrid,
+    clearLoadingState,
+    showEmptyState,
+    showLoadError,
+} from '../ui/loadingState.js';
+
 let allProducts = [];
 let currentProducts = [];
 let currentPage = 1;
@@ -21,38 +29,93 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateCartCounter();
     initCartButtonHandler();
 
+    initSidebar();
+
+    initCustomSelect('select-sorting', filtersData.sorting, 'Choose sorting', () => {
+        applySorting();
+    }, true);
+
+    initCustomSelect('select-size', filtersData.size, 'Choose Size', () => {
+        applyFilters();
+    });
+    initCustomSelect('select-color', filtersData.color, 'Choose Color', () => {
+        applyFilters();
+    });
+    initCustomSelect('select-category', filtersData.category, 'Choose Category', () => {
+        applyFilters();
+    });
+
+    initSalesCheckbox();
+    initProductSearch();
+    initFilterButtons();
+
+    await loadCatalog();
+    // try {
+    //     allProducts = await getProducts();
+    //     currentProducts = [...allProducts];
+
+    //     console.log('Products allProducts:', allProducts);
+
+    //     renderCatalogPage();
+    //     renderPagination();
+    //     initSidebar();
+
+    //     initCustomSelect('select-sorting', filtersData.sorting, 'Choose sorting', () => {
+    //         applySorting();
+    //     }, true);
+
+    //     initCustomSelect('select-size', filtersData.size, 'Choose Size', () => {
+    //         applyFilters();
+    //     });
+    //     initCustomSelect('select-color', filtersData.color, 'Choose Color', () => {
+    //         applyFilters();
+    //     });
+    //     initCustomSelect('select-category', filtersData.category, 'Choose Category', () => {
+    //         applyFilters();
+    //     });
+
+    //     initSalesCheckbox();
+    //     initProductSearch();
+    //     initFilterButtons();
+
+    // } catch (error) {
+    //     console.error('Error loading catalog data or filters:', error);
+    //     showToast('Failed to load catalog data.', 'error');
+    // }
+});
+
+async function loadCatalog() {
+   const grid = document.getElementById('catalog-products-grid');
+    if (!grid) return;
+
+    showSkeletonGrid(grid, itemsPerPage);
+
     try {
         allProducts = await getProducts();
         currentProducts = [...allProducts];
 
-        console.log('Products allProducts:', allProducts);
+        if (!currentProducts.length) {
+            showEmptyState(grid, {
+                title: 'No products found',
+                description: 'Try changing or resetting your filters.',
+                actionLabel: 'Reset filters',
+                onAction: resetFilters,
+            });
+            return;
+        }
 
         renderCatalogPage();
-        renderPagination();
-        initSidebar();
-
-        initCustomSelect('select-sorting', filtersData.sorting, 'Choose sorting', () => {
-            applySorting();
-        }, true);
-
-        initCustomSelect('select-size', filtersData.size, 'Choose Size', () => {
-            applyFilters();
-        });
-        initCustomSelect('select-color', filtersData.color, 'Choose Color', () => {
-            applyFilters();
-        });
-        initCustomSelect('select-category', filtersData.category, 'Choose Category', () => {
-            applyFilters();
-        });
-
-        initSalesCheckbox();
-        initProductSearch();
-        initFilterButtons();
-
     } catch (error) {
-        console.error('Error loading catalog data or filters:', error);
+        console.error('Error loading catalog:', error);
+        showToast('Failed to load catalog.', 'error');
+        showLoadError(grid, {
+            message: 'Could not load catalog right now.',
+            onRetry: loadCatalog,
+        });
+    } finally {
+        clearLoadingState(grid);
     }
-});
+}
 
 function renderCatalogPage() {
     const catalogGrid = document.getElementById('catalog-products-grid');
@@ -237,24 +300,28 @@ function applySorting() {
 }
 
 function applySortingToCurrentProducts(sortValue) {
+    const sorted = [...currentProducts];
+
     switch (sortValue) {
         case 'price-low':
-            currentProducts.sort((a, b) => a.price - b.price);
+            sorted.sort((a, b) => a.price - b.price);
             break;
         case 'price-high':
-            currentProducts.sort((a, b) => b.price - a.price);
+            sorted.sort((a, b) => b.price - a.price);
             break;
         case 'popularity':
-            currentProducts.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+            sorted.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
             break;
         case 'rating':
-            currentProducts.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            sorted.sort((a, b) => (b.rating || 0) - (a.rating || 0));
             break;
         case 'default':
         default:
+            currentProducts = [...allProducts];
             break;
     }
 
+    currentProducts = sorted;
     currentPage = 1;
     renderCatalogPage();
     renderPagination();
@@ -283,11 +350,12 @@ function initProductSearch() {
                 window.location.href =
                     `/html/product.html?id=${encodeURIComponent(foundProduct.id)}`;
             } else {
-                alert('Product not found');
+                showToast('Product not found', 'error');
             }
 
         } catch (error) {
             console.error('Search error:', error);
+            showToast('Search failed. Please try again.', 'error');
         }
     }
 

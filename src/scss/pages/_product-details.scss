@@ -665,3 +665,14 @@
         width: 100%;
     }
 }
+.product-details__state {
+    &.is-hidden {
+        display: none;
+    }
+}
+
+.product-details__content {
+    &.is-hidden {
+        display: none;
+    }
+}

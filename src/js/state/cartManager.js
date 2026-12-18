@@ -1,3 +1,5 @@
+import { showToast } from '../utils/toast.js';
+
 export function createOutOfStockElement() {
     const span = document.createElement('span');
     span.className = 'btn__out-of-stock btn--disabled btn--width-sm btn--height-xs';
@@ -127,7 +129,10 @@ export function initCartButtonHandler() {
 
         if (hasStockLimit && currentQty >= maxStock) {
             syncOutOfStockButtons(variantId, button);
-            alert(maxStock === 0 ? 'This product is out of stock.' : `Only ${maxStock} in stock.`);
+            showToast(
+                maxStock === 0 ? 'This product is out of stock.' : `Only ${maxStock} in stock.`,
+                'info'
+            );
             return;
         }
 
@@ -139,6 +144,7 @@ export function initCartButtonHandler() {
 
         if (!added) {
             syncOutOfStockButtons(variantId, button);
+            showToast('Unable to add product to cart.', 'info');
             return;
         }
 
@@ -146,7 +152,6 @@ export function initCartButtonHandler() {
         if (hasStockLimit && updatedQty >= maxStock) {
             syncOutOfStockButtons(variantId, button);
         }
-
-        alert('Product successfully added to cart!');
+        showToast('Product successfully added to cart!', 'success');
     });
 }

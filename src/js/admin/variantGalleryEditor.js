@@ -1,5 +1,6 @@
 import { createActionButton } from './adminVariantsTable.js';
 import { updateVariantGalleryOnServer } from '../api/adminCatalogApi.js';
+import {showToast} from '../utils/toast.js';
 
 function buildInitialEntries(variant) {
   const urls = Array.isArray(variant?.gallery) ? variant.gallery : [];
@@ -80,7 +81,7 @@ const btnContainer = document.createElement('div');
         renderCards();
       } catch (err) {
         console.error('Failed to update gallery:', err);
-        alert('Error occurred while saving the gallery');
+        showToast(err?.message || 'Error occurred while saving the gallery.', 'error');
       } finally {
         saveGalleryBtn.disabled = false;
         saveGalleryBtn.textContent = 'Save Gallery';

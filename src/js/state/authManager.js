@@ -1,3 +1,6 @@
+import { showToast } from '../utils/toast.js';
+import { confirmAction } from '../utils/confirmAction.js';
+
 const API_AUTH_URL = 'http://localhost:5000/api/auth';
 const TOKEN_KEY = 'auth_token';
 const REFRESH_TOKEN_KEY = 'auth_refresh_token';
@@ -23,8 +26,20 @@ export function getRefreshToken() {
 }
 
 export function getCurrentUser() {
-    const raw = localStorage.getItem(USER_KEY) || sessionStorage.getItem(USER_KEY);
-    return raw ? JSON.parse(raw) : null;
+    const storages = [localStorage, sessionStorage];
+
+    for (const storage of storages) {
+        const raw = storage.getItem(USER_KEY);
+        if (!raw) continue;
+
+        try {
+            return JSON.parse(raw);
+        } catch {
+            storage.removeItem(USER_KEY);
+        }
+    }
+
+    return null;
 }
 
 function getUserDisplayName(user) {
@@ -41,7 +56,7 @@ export async function logoutUser() {
             headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
     } catch {
-
+        console.warn('Logout request failed:', error);
     }
 
     localStorage.removeItem(TOKEN_KEY);
@@ -130,9 +145,9 @@ function updateHeaderAuthUI(user) {
                 img.src = defaultIcon;
                 img.alt = 'User account icon';
             }
-
+            const isMobile = window.matchMedia('(max-width: 1024px)').matches;
             if (nameEl) {
-                nameEl.textContent = 'Login/SingIn';
+                nameEl.textContent = isMobile ? 'Login/Sign In' : '';
             }
         }
     });
@@ -208,6 +223,10 @@ function initPasswordToggles(modal) {
 
         if (!input || !btn) return;
 
+        if (btn.tagName === 'BUTTON' && !btn.hasAttribute('type')) {
+            btn.type = 'button';
+        }
+
         btn.addEventListener('click', () => {
             input.type = input.type === 'password' ? 'text' : 'password';
         });
@@ -224,12 +243,25 @@ async function postJson(url, body) {
         body: JSON.stringify(body),
     });
 
-    const json = await response.json();
-    if (!response.ok) {
-        throw new Error(json?.message || 'Authentication failed.');
+    const rawText = await response.text();
+    let json = null;
+
+    if (rawText) {
+        try {
+            json = JSON.parse(rawText);
+        } catch {
+            json = null;
+        }
     }
 
-    return json;
+    if (!response.ok) {
+        const message =
+            json?.message ||
+            `Authentication failed (HTTP ${response.status}).`;
+        throw new Error(message);
+    }
+
+    return json ?? {};
 }
 
 export function initAuth() {
@@ -253,8 +285,24 @@ export function initAuth() {
             const currentUser = getCurrentUser();
             const token = getAuthToken();
             if (currentUser || token) {
-                if (confirm(`Logged in as ${getUserDisplayName(currentUser)}. Log out?`)) {
-                    await logoutUser();
+                if (btn.dataset.loggingOut === 'true') return;
+                btn.dataset.loggingOut = 'true';
+
+                try {
+                    const confirmed = await confirmAction({
+                        title: 'Log out',
+                        message: `Logged in as ${getUserDisplayName(currentUser)}. Log out?`,
+                        confirmText: 'Log out',
+                        cancelText: 'Cancel',
+                        danger: false,
+                    });
+
+                    if (confirmed) {
+                        await logoutUser();
+                        showToast('Logged out.', 'info');
+                    }
+                } finally {
+                    delete btn.dataset.loggingOut;
                 }
                 return;
             }
@@ -277,14 +325,19 @@ export function initAuth() {
         }
     });
 
+    let isSubmitting = false;
+
     form?.addEventListener('submit', async (event) => {
         event.preventDefault();
+
+        if (isSubmitting) return;
 
         const nameInput = form.querySelector('#name');
         const emailInput = form.querySelector('#email');
         const passwordInput = form.querySelector('#password');
         const confirmInput = form.querySelector('#confirm-password');
         const rememberCheckbox = form.querySelector('.form__options input[type="checkbox"]');
+        const submitBtn = form.querySelector('button[type="submit"]');
 
         if (!emailInput || !passwordInput) return;
 
@@ -296,28 +349,34 @@ export function initAuth() {
 
         const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
         if (!emailRegex.test(email)) {
-            alert('Please enter a valid email address.');
+            showToast('Please enter a valid email address.', 'error');
             emailInput.focus();
             return;
         }
 
         if (password.length < 6) {
-            alert('Password must be at least 6 characters.');
+            showToast('Password must be at least 6 characters.', 'error');
             passwordInput.focus();
             return;
         }
 
         if (isRegisterMode) {
             if (!fullName) {
-                alert('Please enter your name.');
+                showToast('Please enter your name.', 'error');
                 nameInput?.focus();
                 return;
             }
             if (password !== confirmPassword) {
-                alert('Passwords do not match.');
+                showToast('Passwords do not match.', 'error');
                 confirmInput?.focus();
                 return;
             }
+        }
+
+        isSubmitting = true;
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.setAttribute('aria-busy', 'true');
         }
 
         try {
@@ -345,23 +404,31 @@ export function initAuth() {
                         fullName,
                         email,
                     });
-                    console.log('User registered and logged in:', user);
+                    console.log('User auto-logged in after registration:', user);
                     updateHeaderAuthUI(user);
                 }
+                showToast('Account created.', 'success');
             } else {
                 const loginResponse = await postJson(`${API_AUTH_URL}/login`, {
                     email,
                     password,
                 });
                 const { user } = saveSession(loginResponse, rememberMe, { email });
-                 console.log('User registered and logged in:', user);
+                console.log('User logged in:', user);
                 updateHeaderAuthUI(user);
+                showToast('Signed in.', 'success');
             }
 
             closeModal();
         } catch (error) {
             console.error('Auth error:', error);
-            alert(error.message || 'Authentication error. Please try again.');
+            showToast(error.message || 'Authentication error. Please try again.', 'error');
+        } finally {
+            isSubmitting = false;
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.removeAttribute('aria-busy');
+            }
         }
     });
 
@@ -409,17 +476,31 @@ export async function refreshAccessToken() {
                 body: JSON.stringify(refreshToken ? { refreshToken } : {}),
             });
 
-            if (!response.ok) {
-                return null;
+            if (response.status === 401 || response.status === 403) {
+                return { token: null, unauthorized: true };
             }
 
-            const json = await response.json();
+            if (!response.ok) {
+                return { token: null, unauthorized: false };
+            }
+
+            const rawText = await response.text();
+            let json = null;
+
+            if (rawText) {
+                try {
+                    json = JSON.parse(rawText);
+                } catch {
+                    json = null;
+                }
+            }
+
             const payload = json?.data ?? json ?? {};
             const nextAccessToken = payload.accessToken || payload.token || null;
             const nextRefreshToken = payload.refreshToken || null;
 
             if (!nextAccessToken) {
-                return null;
+                return { token: null, unauthorized: false };
             }
 
             updateStoredTokens({
@@ -427,9 +508,9 @@ export async function refreshAccessToken() {
                 refreshToken: nextRefreshToken,
             });
 
-            return nextAccessToken;
+            return { token: nextAccessToken, unauthorized: false };
         } catch {
-            return null;
+            return { token: null, unauthorized: false };
         } finally {
             refreshPromise = null;
         }
@@ -456,14 +537,16 @@ export async function authFetch(url, options = {}, { retryOnAuth = true } = {}) 
         return response;
     }
 
-    const newToken = await refreshAccessToken();
-    if (!newToken) {
-        await logoutUser();
+    const refreshed = await refreshAccessToken();
+    if (!refreshed.token) {
+        if (refreshed.unauthorized) {
+            await logoutUser();
+        }
         return response;
     }
 
     const retryHeaders = new Headers(options.headers || {});
-    retryHeaders.set('Authorization', `Bearer ${newToken}`);
+    retryHeaders.set('Authorization', `Bearer ${refreshed.token}`);
 
     return fetch(url, {
         ...options,
