@@ -1767,6 +1767,14 @@ img {
   cursor: pointer;
 }
 
+.auth-modal-open {
+  border-radius: 8px;
+}
+.auth-modal-open:focus-visible {
+  outline: none;
+  outline-offset: 3px;
+}
+
 .header {
   width: 100%;
   position: sticky;

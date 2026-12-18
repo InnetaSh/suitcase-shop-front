@@ -6,7 +6,18 @@ const TOKEN_KEY = 'auth_token';
 const REFRESH_TOKEN_KEY = 'auth_refresh_token';
 const USER_KEY = 'auth_user';
 
+const FOCUSABLE_SELECTOR = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])',
+].join(',');
+
 let isRegisterMode = false;
+let previousFocusElement = null;
+let modalKeydownHandler = null;
 
 export function isAuthenticated() {
     return Boolean(getCurrentUser() || getAuthToken());
@@ -55,7 +66,7 @@ export async function logoutUser() {
             credentials: 'include',
             headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
-    } catch {
+    } catch (error) {
         console.warn('Logout request failed:', error);
     }
 
@@ -153,6 +164,60 @@ function updateHeaderAuthUI(user) {
     });
 }
 
+function getFocusableElements(container) {
+    return [...container.querySelectorAll(FOCUSABLE_SELECTOR)].filter((el) => {
+        if (el.closest('.visually-hidden') || el.closest('.is-hidden')) return false;
+        const style = window.getComputedStyle(el);
+        return style.display !== 'none' && style.visibility !== 'hidden';
+    });
+}
+
+function attachModalFocusTrap(modal) {
+    detachModalFocusTrap();
+
+    modalKeydownHandler = (event) => {
+        if (!modal.classList.contains('is-open')) return;
+
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeModal();
+            return;
+        }
+
+        if (event.key !== 'Tab') return;
+
+        const focusables = getFocusableElements(modal);
+        if (!focusables.length) {
+            event.preventDefault();
+            modal.focus();
+            return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+
+        if (event.shiftKey) {
+            if (active === first || !modal.contains(active)) {
+                event.preventDefault();
+                last.focus();
+            }
+        } else if (active === last || !modal.contains(active)) {
+            event.preventDefault();
+            first.focus();
+        }
+    };
+
+    document.addEventListener('keydown', modalKeydownHandler);
+}
+
+function detachModalFocusTrap() {
+    if (modalKeydownHandler) {
+        document.removeEventListener('keydown', modalKeydownHandler);
+        modalKeydownHandler = null;
+    }
+}
+
 function openModal() {
     const modal = document.getElementById('authModal');
     const nav = document.querySelector('.header__nav');
@@ -160,16 +225,44 @@ function openModal() {
 
     if (!modal) return;
 
+    const activeEl = document.activeElement;
+    previousFocusElement =
+        activeEl instanceof HTMLElement && !activeEl.closest('.header__nav')
+            ? activeEl
+            : document.querySelector('.auth-modal-open');
+
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    if (!modal.hasAttribute('tabindex')) {
+        modal.setAttribute('tabindex', '-1');
+    }
+
+    const heading = modal.querySelector('h1, h2, [data-modal-title]');
+    if (heading) {
+        if (!heading.id) heading.id = 'authModalTitle';
+        modal.setAttribute('aria-labelledby', heading.id);
+    }
+
     modal.classList.add('is-open');
     document.body.style.overflow = 'hidden';
 
     if (nav) nav.classList.remove('is-open');
     if (burger) burger.classList.remove('is-active');
+
+    attachModalFocusTrap(modal);
+
+    requestAnimationFrame(() => {
+        const focusables = getFocusableElements(modal);
+        const preferred = modal.querySelector('#email') || focusables[0] || modal;
+        preferred.focus();
+    });
 }
 
 function closeModal() {
     const modal = document.getElementById('authModal');
     if (!modal) return;
+
+    detachModalFocusTrap();
 
     modal.classList.remove('is-open');
     document.body.style.overflow = '';
@@ -181,7 +274,17 @@ function closeModal() {
         input.type = 'password';
     });
 
+    modal.querySelectorAll('.password-wrapper .form__btn').forEach((btn) => {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.setAttribute('aria-label', 'Show password');
+    });
+
     setAuthMode(false);
+
+    if (previousFocusElement?.isConnected) {
+        previousFocusElement.focus();
+    }
+    previousFocusElement = null;
 }
 
 function setAuthMode(registerMode) {
@@ -226,9 +329,14 @@ function initPasswordToggles(modal) {
         if (btn.tagName === 'BUTTON' && !btn.hasAttribute('type')) {
             btn.type = 'button';
         }
+        btn.setAttribute('aria-pressed', 'false');
+        btn.setAttribute('aria-label', 'Show password');
 
         btn.addEventListener('click', () => {
-            input.type = input.type === 'password' ? 'text' : 'password';
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.setAttribute('aria-pressed', String(isHidden));
+            btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
         });
     });
 }
@@ -267,6 +375,12 @@ async function postJson(url, body) {
 export function initAuth() {
     const modal = document.getElementById('authModal');
     if (!modal) return;
+
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    if (!modal.hasAttribute('tabindex')) {
+        modal.setAttribute('tabindex', '-1');
+    }
 
     const openBtns = document.querySelectorAll('.auth-modal-open');
     const closeBtn = modal.querySelector('.auth-modal__close');
@@ -318,12 +432,6 @@ export function initAuth() {
 
     closeBtn?.addEventListener('click', closeModal);
     overlay?.addEventListener('click', closeModal);
-
-    window.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && modal.classList.contains('is-open')) {
-            closeModal();
-        }
-    });
 
     let isSubmitting = false;
 
@@ -431,7 +539,6 @@ export function initAuth() {
             }
         }
     });
-
 }
 
 let refreshPromise = null;
