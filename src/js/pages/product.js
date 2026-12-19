@@ -116,9 +116,9 @@ function renderProductUI(product, filtersData) {
     const reviewsCountEl = document.getElementById('product-reviews-count');
 
     if (starsContainer) {
-        const starActive = '../assets/icons/ui/star.svg';
-        const starHalf = '../assets/icons/ui/star-half.svg';
-        const starEmpty = '../assets/icons/ui/star-empty.svg';
+        const starActive = '/assets/icons/ui/star.svg';
+        const starHalf = '/assets/icons/ui/star-half.svg';
+        const starEmpty = '/assets/icons/ui/star-empty.svg';
 
         const rawRating = Number(product.rating || 0);
         const halfStepRating = Math.round(rawRating * 2) / 2;
@@ -140,11 +140,11 @@ function renderProductUI(product, filtersData) {
     if (reviewsCountEl) {
         reviewsCountEl.textContent = `(${product.reviewsCount || 0} Clients Review)`;
     }
-
-    initCustomSelect('select-size', product.variantSize, `${product.size}`, () => {
+    
+    initCustomSelect('product-select-size', product.variantSize, `${product.size}`, () => {
         applyFilters();
     });
-    initCustomSelect('select-color', product.variantColor, `${product.color}`, () => {
+    initCustomSelect('product-select-color', product.variantColor, `${product.color}`, () => {
         applyFilters();
     });
 
@@ -195,12 +195,12 @@ function applyFilters() {
 }
 
 function getActiveFilters() {
-    const size = document.getElementById('select-size')
+    const size = document.getElementById('product-select-size')
         ?.closest('.form__sorting')
         ?.querySelector('.form__sorting-value')
         ?.dataset.value || '';
 
-    const color = document.getElementById('select-color')
+    const color = document.getElementById('product-select-color')
         ?.closest('.form__sorting')
         ?.querySelector('.form__sorting-value')
         ?.dataset.value || '';
@@ -277,12 +277,12 @@ function initAddToCart(product) {
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
-        const size = document.querySelector('#select-size')
+        const size = document.querySelector('#product-select-size')
             ?.closest('.form__sorting')
             ?.querySelector('.form__sorting-value')
             ?.getAttribute('data-value') || product.size || '';
 
-        const color = document.querySelector('#select-color')
+        const color = document.querySelector('#product-select-color')
             ?.closest('.form__sorting')
             ?.querySelector('.form__sorting-value')
             ?.getAttribute('data-value') || product.color || '';

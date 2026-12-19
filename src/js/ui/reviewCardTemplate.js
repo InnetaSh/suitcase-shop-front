@@ -1,8 +1,8 @@
 import {escapeHtml} from '../utils/escapeHtml.js';
 
 function renderStarsHtml(rating = 0) {
-    const starActive = '../assets/icons/ui/star.svg';
-    const starEmpty = '../assets/icons/ui/star-empty.svg';
+    const starActive = '/assets/icons/ui/star.svg';
+    const starEmpty = '/assets/icons/ui/star-empty.svg';
     const safeRating = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
 
     let html = '';

@@ -11,7 +11,6 @@
         content="Inspect suitcase dimensions, colors, gallery photos, customer reviews, and stock availability before adding to your cart."
     >
 
-    <!-- OpenGraph -->
     <meta property="og:type" content="product">
     <meta property="og:site_name" content="Suitcase Shop">
     <meta property="og:title" content="Product Details — Suitcase Shop">
@@ -19,13 +18,13 @@
         property="og:description"
         content="Inspect suitcase dimensions, colors, gallery photos, customer reviews, and stock availability before adding to your cart."
     >
-    <meta property="og:image" content="./assets/images/og-cover.jpg">
+    <meta property="og:image" content="/assets/images/og-cover.jpg">
     <meta property="og:url" content="./product.html">
 
     <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../scss/main.scss">
 </head>
 
 <body>
@@ -82,11 +81,11 @@
                                 <div class="form__sorting" id="customSelect">
                                     <div class="form__sorting-current">
                                         <span class="form__sorting-value" data-value="default">Default Sorting</span>
-                                        <img src="../assets/icons/ui/arrow-down.svg" alt="Arrow"
+                                        <img src="/assets/icons/ui/arrow-down.svg" alt="Arrow"
                                             class="form__sorting-arrow">
                                     </div>
 
-                                    <ul class="form__sorting-dropdown" id="select-size" aria-label="Choose Size">
+                                    <ul class="form__sorting-dropdown" id="product-select-size" aria-label="Choose Size">
 
                                     </ul>
                                 </div>
@@ -96,10 +95,10 @@
                                 <div class="form__sorting">
                                     <div class="form__sorting-current">
                                         <span class="form__sorting-value" data-value="">Choose Color</span>
-                                        <img src="../assets/icons/ui/arrow-down.svg" alt="Arrow"
+                                        <img src="/assets/icons/ui/arrow-down.svg" alt="Arrow"
                                             class="form__sorting-arrow">
                                     </div>
-                                    <ul class="form__sorting-dropdown" id="select-color">
+                                    <ul class="form__sorting-dropdown" id="product-select-color">
                                     </ul>
                                 </div>
                             </div>
@@ -127,19 +126,19 @@
                                     <span class="product-details__payment-label">Payment:</span>
                                     <div class="product-details__payment-methods">
                                         <span class="payment-badge">
-                                            <img src="../assets/icons/payment/visa-logo.svg" alt=""
+                                            <img src="/assets/icons/payment/visa-logo.svg" alt=""
                                                 class="payment__logo">
                                         </span>
                                         <span class="payment-badge">
-                                            <img src="../assets/icons/payment/american-express-logo.svg" alt=""
+                                            <img src="/assets/icons/payment/american-express-logo.svg" alt=""
                                                 class="payment__logo">
                                         </span>
                                         <span class="payment-badge">
-                                            <img src="../assets/icons/payment/master-card-logo.svg" alt=""
+                                            <img src="/assets/icons/payment/master-card-logo.svg" alt=""
                                                 class="payment__logo">
                                         </span>
                                         <span class="payment-badge">
-                                            <img src="../assets/icons/payment/paypal-logo.svg" alt=""
+                                            <img src="/assets/icons/payment/paypal-logo.svg" alt=""
                                                 class="payment__logo">
                                         </span>
                                     </div>

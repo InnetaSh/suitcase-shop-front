@@ -1,9 +1,9 @@
 import { flattenVariantsToCards } from '../utils/flattenVariantsToCards.js';
+import { apiFetch, parseJsonResponse } from './httpClient.js';
 
 const CATALOG_CACHE_KEY = 'suitcase_catalog_cache_v1';
 const MODELS_CACHE_KEY = 'suitcase_models_cache_v1';
 const CACHE_TTL_MS = 5 * 60 * 1000;
-const API_URL = 'http://localhost:5000/api/suitcases';
 
 let inFlightModelsPromise = null;
 
@@ -37,22 +37,8 @@ function writeCache(key, items) {
 }
 
 async function fetchModelsFromApi(signal) {
-    const response = await fetch(API_URL, signal ? { signal } : undefined);
-    const rawText = await response.text();
-
-    let dataJson = null;
-    if (rawText) {
-        try {
-            dataJson = JSON.parse(rawText);
-        } catch {
-            dataJson = null;
-        }
-    }
-
-    if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
-    }
-
+    const response = await apiFetch('/suitcases', signal ? { signal } : undefined);
+    const dataJson = await parseJsonResponse(response);
     return Array.isArray(dataJson?.data) ? dataJson.data : [];
 }
 

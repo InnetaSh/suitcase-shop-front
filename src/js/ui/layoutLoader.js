@@ -1,23 +1,13 @@
-async function injectPartial(url, selector) {
-    const target = document.querySelector(selector);
-    if (!target) return;
-
-    const response = await fetch(url);
-    if (!response.ok) {
-        throw new Error(`Failed to load ${url}: ${response.status}`);
-    }
-
-    target.innerHTML = await response.text();
-}
+import headerTemplate from '../../partials/header.html?raw';
+import footerTemplate from '../../partials/footer.html?raw';
 
 export async function loadLayout({
-    headerUrl = '/partials/header.html',
-    footerUrl = '/partials/footer.html',
     headerSelector = '#site-header',
     footerSelector = '#site-footer',
 } = {}) {
-    await Promise.all([
-        injectPartial(headerUrl, headerSelector),
-        injectPartial(footerUrl, footerSelector),
-    ]);
+    const headerTarget = document.querySelector(headerSelector);
+    const footerTarget = document.querySelector(footerSelector);
+
+    if (headerTarget) headerTarget.innerHTML = headerTemplate;
+    if (footerTarget) footerTarget.innerHTML = footerTemplate;
 }

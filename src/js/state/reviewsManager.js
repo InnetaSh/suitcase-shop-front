@@ -1,11 +1,8 @@
-import { authFetch } from './authManager.js';
+import { apiFetch, authFetch, parseJsonResponse } from '../api/httpClient.js';
 import { renderReviewFormHtml } from '../ui/reviewFormTemplate.js';
 import { renderReviewCardHtml } from '../ui/reviewCardTemplate.js';
 import { invalidateCatalogCache } from '../api/productsService.js';
 import { showToast } from '../utils/toast.js';
-
-
-const API_BASE_URL = 'http://localhost:5000/api/reviews';
 
 let currentContext = {
     product: null,
@@ -75,46 +72,36 @@ function updateReviewsSummary(stats, productName) {
 }
 
 export async function fetchSuitcaseReviews(suitcaseId) {
-    const response = await fetch(`${API_BASE_URL}/suitcase/${encodeURIComponent(suitcaseId)}`);
-    if (!response.ok) {
-        throw new Error(`Failed to fetch reviews: ${response.status}`);
-    }
-    const json = await response.json();
+    const response = await apiFetch(
+        `/reviews/suitcase/${encodeURIComponent(suitcaseId)}`
+    );
+    const json = await parseJsonResponse(response);
 
-    console.log("review : ", json.data)
+    console.log('review : ', json.data);
     return json.data || { stats: { averageRating: 0, totalReviews: 0 }, reviews: [] };
 }
 
 export async function createSuitcaseReview(payload) {
-    const response = await authFetch(API_BASE_URL, {
+    const response = await authFetch('/reviews', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
     });
-
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-        throw new Error(data.message || `Failed to create review (${response.status})`);
-    }
-    return data.data;
+    const json = await parseJsonResponse(response);
+    return json.data;
 }
 
 export async function createReviewReply(parentReviewId, payload) {
-    const response = await authFetch(`${API_BASE_URL}/${encodeURIComponent(parentReviewId)}/replies`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-    });
-
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-        throw new Error(data.message || `Failed to create reply (${response.status})`);
-    }
-    return data.data;
+    const response = await authFetch(
+        `/reviews/${encodeURIComponent(parentReviewId)}/replies`,
+        {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        }
+    );
+    const json = await parseJsonResponse(response);
+    return json.data;
 }
 
 function mountAndBindForm({ isReply = false, replyToId = '', focusInput = true } = {}) {

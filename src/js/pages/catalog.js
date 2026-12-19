@@ -235,8 +235,8 @@ function createSidebarCard(item) {
 function renderStars(rating) {
     let starsHTML = '';
 
-    const activeStarPath = '../../assets/icons/ui/star.svg';
-    const passiveStarPath = '../../assets/icons/ui/star-empty.svg';
+    const activeStarPath = '/assets/icons/ui/star.svg';
+    const passiveStarPath = '/assets/icons/ui/star-empty.svg';
 
     for (let i = 1; i <= 5; i++) {
         const starSrc = i <= rating ? activeStarPath : passiveStarPath;

@@ -1,10 +1,21 @@
 import { showToast } from '../utils/toast.js';
 import { confirmAction } from '../utils/confirmAction.js';
 
-const API_AUTH_URL = 'http://localhost:5000/api/auth';
-const TOKEN_KEY = 'auth_token';
-const REFRESH_TOKEN_KEY = 'auth_refresh_token';
-const USER_KEY = 'auth_user';
+import {
+    TOKEN_KEY,
+    REFRESH_TOKEN_KEY,
+    USER_KEY,
+    getAuthToken,
+    getRefreshToken,
+    clearAuthStorage,
+    apiFetch,
+    parseJsonResponse,
+    setUnauthorizedHandler,
+    refreshAccessToken,
+    authFetch,
+} from '../api/httpClient.js';
+
+export { getAuthToken, getRefreshToken, refreshAccessToken, authFetch };
 
 const FOCUSABLE_SELECTOR = [
     'a[href]',
@@ -26,14 +37,6 @@ export function isAuthenticated() {
 export function openLoginModal() {
     setAuthMode(false);
     openModal();
-}
-
-export function getAuthToken() {
-    return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
-}
-
-export function getRefreshToken() {
-    return localStorage.getItem(REFRESH_TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY);
 }
 
 export function getCurrentUser() {
@@ -61,31 +64,20 @@ export async function logoutUser() {
     const token = getAuthToken();
 
     try {
-        await fetch(`${API_AUTH_URL}/logout`, {
+        await apiFetch('/auth/logout', {
             method: 'POST',
-            credentials: 'include',
             headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
     } catch (error) {
         console.warn('Logout request failed:', error);
     }
 
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    sessionStorage.removeItem(TOKEN_KEY);
-    sessionStorage.removeItem(REFRESH_TOKEN_KEY);
-    sessionStorage.removeItem(USER_KEY);
+    clearAuthStorage();
     updateHeaderAuthUI(null);
 }
 
 function saveSession(responseJson, rememberMe, fallbackUser) {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    sessionStorage.removeItem(TOKEN_KEY);
-    sessionStorage.removeItem(REFRESH_TOKEN_KEY);
-    sessionStorage.removeItem(USER_KEY);
+    clearAuthStorage();
 
     const payload = responseJson?.data ?? responseJson ?? {};
     const accessToken = payload.accessToken || payload.token || null;
@@ -341,35 +333,16 @@ function initPasswordToggles(modal) {
     });
 }
 
-async function postJson(url, body) {
-    const response = await fetch(url, {
+async function postJson(endpoint, body) {
+    const response = await apiFetch(endpoint, {
         method: 'POST',
-        credentials: 'include',
         headers: {
             'Content-Type': 'application/json; charset=UTF-8',
         },
         body: JSON.stringify(body),
     });
 
-    const rawText = await response.text();
-    let json = null;
-
-    if (rawText) {
-        try {
-            json = JSON.parse(rawText);
-        } catch {
-            json = null;
-        }
-    }
-
-    if (!response.ok) {
-        const message =
-            json?.message ||
-            `Authentication failed (HTTP ${response.status}).`;
-        throw new Error(message);
-    }
-
-    return json ?? {};
+    return parseJsonResponse(response);
 }
 
 export function initAuth() {
@@ -387,6 +360,10 @@ export function initAuth() {
     const overlay = modal.querySelector('.auth-modal__overlay');
     const switchBtn = document.getElementById('register-link');
     const form = modal.querySelector('.form__login');
+
+    setUnauthorizedHandler(() => {
+        updateHeaderAuthUI(null);
+    });
 
     setAuthMode(false);
     initPasswordToggles(modal);
@@ -489,7 +466,7 @@ export function initAuth() {
 
         try {
             if (isRegisterMode) {
-                const regResponse = await postJson(`${API_AUTH_URL}/register`, {
+                const regResponse = await postJson('/auth/register', {
                     fullName,
                     email,
                     password,
@@ -503,7 +480,7 @@ export function initAuth() {
                     console.log('User registered and logged in:', user);
                     updateHeaderAuthUI(user);
                 } else {
-                    const loginResponse = await postJson(`${API_AUTH_URL}/login`, {
+                    const loginResponse = await postJson('/auth/login', {
                         email,
                         password,
                     });
@@ -517,7 +494,7 @@ export function initAuth() {
                 }
                 showToast('Account created.', 'success');
             } else {
-                const loginResponse = await postJson(`${API_AUTH_URL}/login`, {
+                const loginResponse = await postJson('/auth/login', {
                     email,
                     password,
                 });
@@ -538,126 +515,5 @@ export function initAuth() {
                 submitBtn.removeAttribute('aria-busy');
             }
         }
-    });
-}
-
-let refreshPromise = null;
-
-function getTokenStorage() {
-    if (localStorage.getItem(TOKEN_KEY) || localStorage.getItem(REFRESH_TOKEN_KEY)) {
-        return localStorage;
-    }
-    if (sessionStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY)) {
-        return sessionStorage;
-    }
-    return null;
-}
-
-function updateStoredTokens({ accessToken, token, refreshToken }) {
-    const storage = getTokenStorage() || sessionStorage;
-    const nextAccessToken = accessToken || token;
-
-    if (nextAccessToken) {
-        storage.setItem(TOKEN_KEY, nextAccessToken);
-    }
-    if (refreshToken) {
-        storage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-    }
-}
-
-export async function refreshAccessToken() {
-    if (refreshPromise) {
-        return refreshPromise;
-    }
-
-    refreshPromise = (async () => {
-        const refreshToken = getRefreshToken();
-
-        try {
-            const response = await fetch(`${API_AUTH_URL}/refresh`, {
-                method: 'POST',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json; charset=UTF-8',
-                },
-                body: JSON.stringify(refreshToken ? { refreshToken } : {}),
-            });
-
-            if (response.status === 401 || response.status === 403) {
-                return { token: null, unauthorized: true };
-            }
-
-            if (!response.ok) {
-                return { token: null, unauthorized: false };
-            }
-
-            const rawText = await response.text();
-            let json = null;
-
-            if (rawText) {
-                try {
-                    json = JSON.parse(rawText);
-                } catch {
-                    json = null;
-                }
-            }
-
-            const payload = json?.data ?? json ?? {};
-            const nextAccessToken = payload.accessToken || payload.token || null;
-            const nextRefreshToken = payload.refreshToken || null;
-
-            if (!nextAccessToken) {
-                return { token: null, unauthorized: false };
-            }
-
-            updateStoredTokens({
-                accessToken: nextAccessToken,
-                refreshToken: nextRefreshToken,
-            });
-
-            return { token: nextAccessToken, unauthorized: false };
-        } catch {
-            return { token: null, unauthorized: false };
-        } finally {
-            refreshPromise = null;
-        }
-    })();
-
-    return refreshPromise;
-}
-
-export async function authFetch(url, options = {}, { retryOnAuth = true } = {}) {
-    const token = getAuthToken();
-    const headers = new Headers(options.headers || {});
-
-    if (token && !headers.has('Authorization')) {
-        headers.set('Authorization', `Bearer ${token}`);
-    }
-
-    const response = await fetch(url, {
-        ...options,
-        credentials: options.credentials ?? 'include',
-        headers,
-    });
-
-    if (response.status !== 401 || !retryOnAuth) {
-        return response;
-    }
-
-    const refreshed = await refreshAccessToken();
-    if (!refreshed.token) {
-        if (refreshed.unauthorized) {
-            await logoutUser();
-        }
-        return response;
-    }
-
-    const retryHeaders = new Headers(options.headers || {});
-    retryHeaders.set('Authorization', `Bearer ${refreshed.token}`);
-
-    return fetch(url, {
-        ...options,
-        credentials: options.credentials ?? 'include',
-        headers: retryHeaders,
     });
 }

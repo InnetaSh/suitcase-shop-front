@@ -265,7 +265,7 @@
       width: var(--button-checkbox-size-lg);
       height: var(--button-checkbox-size);
       min-width: var(--button-checkbox-size);
-      background-image: url("../assets/icons/ui/star-empty--gold.svg");
+      background-image: url("/assets/icons/ui/star-empty--gold.svg");
       background-repeat: no-repeat;
       background-position: center;
       background-size: contain;
@@ -273,11 +273,11 @@
     }
 
     &:hover .checkbox-custom-star {
-      background-image: url("../assets/icons/ui/star.svg");
+      background-image: url("/assets/icons/ui/star.svg");
     }
 
     input[type="checkbox"]:checked+.checkbox-custom-star {
-      background-image: url("../assets/icons/ui/star.svg");
+      background-image: url("/assets/icons/ui/star.svg");
     }
 
     input[type="checkbox"]:focus-visible+.checkbox-custom-star {

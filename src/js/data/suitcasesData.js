@@ -2,7 +2,7 @@
 export const suitcasesData = [
     {
         id: 1,
-        image: 'assets/images/suitcases/suitcase-1.jpg',
+        image: '/assets/images/suitcases/suitcase-1.jpg',
         texts: [
             {
                 title: 'Duis vestibulum elit vel neque.',
@@ -20,7 +20,7 @@ export const suitcasesData = [
     },
     {
         id: 2,
-        image: 'assets/images/suitcases/suitcase-2.jpg',
+        image: '/assets/images/suitcases/suitcase-2.jpg',
         texts: [
             {
                 title: 'Neque vestibulum elit nequel.',
@@ -38,7 +38,7 @@ export const suitcasesData = [
     },
     {
         id: 3,
-        image: 'assets/images/suitcases/suitcase-3.jpg',
+        image: '/assets/images/suitcases/suitcase-3.jpg',
         texts: [
             {
                 title: 'Elituis stibulum elit velneque.',
@@ -56,7 +56,7 @@ export const suitcasesData = [
     },
     {
         id: 4,
-        image: 'assets/images/suitcases/suitcase-4.jpg',
+        image: '/assets/images/suitcases/suitcase-4.jpg',
         texts: [
             {
                 title: 'Vel vestibulum elit tuvel euqen.',
