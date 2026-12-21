@@ -6,8 +6,15 @@ import { loadAndRenderReviews, initReviewForm } from '../state/reviewsManager.js
 
 import { updateCartCounter, initCartButtonHandler, addToCart } from '../state/cartManager.js';
 import { initCustomSelect } from '../state/selectManager.js';
-import { getProducts } from '../api/productsService.js';
+import {
+  getProducts,
+  getSuitcaseById,
+  getCatalogPage,
+  getRecommendations,
+} from '../api/productsService.js';
 import { createProductCard } from '../ui/createProductCard.js'
+
+import { mapVariantItemToCard } from '../utils/flattenVariantsToCards.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { showToast } from '../utils/toast.js';
 
@@ -18,12 +25,13 @@ const appState = {
     currentId: 'SU006',
     variantId: null,
     currentProduct: null,
+    currentVariants: null,
     filtersData: null,
 };
 
 async function initProductPage() {
-    loadLayout();
-    initHeader()
+    await loadLayout();
+    initHeader();
 
     updateCartCounter();
     initCartButtonHandler();
@@ -36,25 +44,43 @@ async function initProductPage() {
     appState.variantId = variantId;
 
     try {
-        const allProducts = await getProducts();
-        appState.allProducts = allProducts;
+        const model = await getSuitcaseById(currentId, { variantId });
+        if (!model) {
+            showToast('Product not found.', 'error');
+            return;
+        }
+        appState.allProducts = model;
 
-        const product = allProducts.find(item => item.variantId === variantId) || allProducts[0];
-        console.log("product:", product);
+        const variants = Array.isArray(model.variants) ? model.variants : [];
+        const selectedVariant =
+            (variantId && variants.find((v) => String(v.id) === String(variantId))) ||
+            variants[0] ||
+            model;
+
+        const product = mapVariantItemToCard(selectedVariant, model);
+
+        if (!product) {
+            showToast('Product not found.', 'error');
+            return;
+        }
+
+        appState.currentId = model.id;
         appState.currentProduct = product;
+        appState.currentVariants = variants;
+        console.log("variants:", variants);
 
         renderProductUI(product, filtersData);
 
         initQuantityControls();
         initTabs(product);
         initAddToCart(product);
-        await GetLikesProducts();
+        await GetLikesProducts(model.id);
         await loadAndRenderReviews(product);
         initReviewForm(product);
         initStarRating();
-
     } catch (error) {
         console.error('Error loading product details or filters:', error);
+        showToast('Failed to load product details.', 'error');
     }
 }
 
@@ -131,7 +157,7 @@ function renderProductUI(product, filtersData) {
             } else if (i - 0.5 === halfStepRating) {
                 src = starHalf;
             }
-           starsHtml += `<img src="${escapeHtml(src)}" alt="Star ${i}">`;
+            starsHtml += `<img src="${escapeHtml(src)}" alt="Star ${i}">`;
         }
 
         starsContainer.innerHTML = starsHtml;
@@ -140,7 +166,7 @@ function renderProductUI(product, filtersData) {
     if (reviewsCountEl) {
         reviewsCountEl.textContent = `(${product.reviewsCount || 0} Clients Review)`;
     }
-    
+
     initCustomSelect('product-select-size', product.variantSize, `${product.size}`, () => {
         applyFilters();
     });
@@ -170,28 +196,35 @@ function renderProductUI(product, filtersData) {
 }
 
 function applyFilters() {
+    const variants = Array.isArray(appState.currentVariants) ? appState.currentVariants : [];
+    if (!variants.length) return;
+
     const { size, color } = getActiveFilters();
 
     const matchedProduct =
-        appState.allProducts.find(
+        variants.find(
             item =>
-                item.id === appState.currentId &&
                 (!size || item.size === size) &&
                 (!color || item.color === color)
         ) ||
-        appState.allProducts.find(
+        variants.find(
             item =>
-                item.id === appState.currentId &&
                 ((size && item.size === size) || (color && item.color === color))
         );
 
     if (!matchedProduct) return;
 
-    if (matchedProduct.variantId === appState.currentProduct.variantId) {
+    const currentVariantId =
+        appState.currentProduct?.variantId ?? appState.variantId;
+
+    if (currentVariantId && String(matchedProduct.id) === String(currentVariantId)) {
         return;
     }
 
-    window.location.href = `product.html?id=${encodeURIComponent(matchedProduct.id)}&variant=${encodeURIComponent(matchedProduct.variantId)}`;
+    const modelId = matchedProduct.modelId ?? appState.currentId;
+    window.location.href =
+        `product.html?id=${encodeURIComponent(modelId)}` +
+        `&variant=${encodeURIComponent(matchedProduct.id)}`;
 }
 
 function getActiveFilters() {
@@ -302,29 +335,24 @@ function initAddToCart(product) {
             quantity: qty
         });
 
-       showToast('Product successfully added to cart!', 'success');
+        showToast('Product successfully added to cart!', 'success');
     });
 }
 
-async function GetLikesProducts() {
+async function GetLikesProducts(currentModelId) {
+    const container = document.getElementById('likes-section-grid');
+    if (!container) return;
+
     try {
-        function renderRandomProducts(containerId, count = 4) {
-            const container = document.getElementById(containerId);
-            if (!container) return;
-
-            const randomItems = [...appState.allProducts]
-                .sort(() => Math.random() - 0.5)
-                .slice(0, count);
-
-            container.innerHTML = randomItems
-                .map(item => createProductCard(item, true))
-                .join('');
-        }
-
-        renderRandomProducts('likes-section-grid', 4);
-
+        const items = await getRecommendations({
+            excludeModelId: currentModelId,
+            limit: 4,
+        });
+        container.innerHTML = items
+            .map((item) => createProductCard(item, true))
+            .join('');
     } catch (error) {
-        console.error('Error loading data.json:', error);
+        console.error('Error loading recommended products:', error);
     }
 }
 

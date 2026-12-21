@@ -5,9 +5,9 @@ import { bestSetsData } from '../data/bestSetsData.js';
 import { filtersData } from '../data/filtersData.js';
 import { updateCartCounter, initCartButtonHandler } from '../state/cartManager.js';
 import { initCustomSelect } from '../state/selectManager.js';
-import { getProducts } from '../api/productsService.js';
-import {createProductCard} from '../ui/createProductCard.js'
-import {escapeHtml} from '../utils/escapeHtml.js';
+import { getCatalogPage, getProducts } from '../api/productsService.js';
+import { createProductCard } from '../ui/createProductCard.js';
+import { escapeHtml } from '../utils/escapeHtml.js';
 
 import { showToast } from '../utils/toast.js';
 import {
@@ -17,32 +17,45 @@ import {
     showLoadError,
 } from '../ui/loadingState.js';
 
-let allProducts = [];
 let currentProducts = [];
+let allProductsForSearch = [];
 let currentPage = 1;
 const itemsPerPage = 12;
 
-document.addEventListener('DOMContentLoaded', async () => { 
+let catalogMeta = {
+    page: 1,
+    limit: itemsPerPage,
+    total: 0,
+    totalPages: 0,
+};
+
+let activeCatalogController = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
     await loadLayout();
     initHeader();
-    
+
     updateCartCounter();
     initCartButtonHandler();
 
     initSidebar();
 
     initCustomSelect('select-sorting', filtersData.sorting, 'Choose sorting', () => {
-        applySorting();
+        currentPage = 1;
+        loadCatalog();
     }, true);
 
     initCustomSelect('select-size', filtersData.size, 'Choose Size', () => {
-        applyFilters();
+        currentPage = 1;
+        loadCatalog();
     });
     initCustomSelect('select-color', filtersData.color, 'Choose Color', () => {
-        applyFilters();
+        currentPage = 1;
+        loadCatalog();
     });
     initCustomSelect('select-category', filtersData.category, 'Choose Category', () => {
-        applyFilters();
+        currentPage = 1;
+        loadCatalog();
     });
 
     initSalesCheckbox();
@@ -50,62 +63,103 @@ document.addEventListener('DOMContentLoaded', async () => {
     initFilterButtons();
 
     await loadCatalog();
-    // try {
-    //     allProducts = await getProducts();
-    //     currentProducts = [...allProducts];
-
-    //     console.log('Products allProducts:', allProducts);
-
-    //     renderCatalogPage();
-    //     renderPagination();
-    //     initSidebar();
-
-    //     initCustomSelect('select-sorting', filtersData.sorting, 'Choose sorting', () => {
-    //         applySorting();
-    //     }, true);
-
-    //     initCustomSelect('select-size', filtersData.size, 'Choose Size', () => {
-    //         applyFilters();
-    //     });
-    //     initCustomSelect('select-color', filtersData.color, 'Choose Color', () => {
-    //         applyFilters();
-    //     });
-    //     initCustomSelect('select-category', filtersData.category, 'Choose Category', () => {
-    //         applyFilters();
-    //     });
-
-    //     initSalesCheckbox();
-    //     initProductSearch();
-    //     initFilterButtons();
-
-    // } catch (error) {
-    //     console.error('Error loading catalog data or filters:', error);
-    //     showToast('Failed to load catalog data.', 'error');
-    // }
+    warmSearchCache();
 });
 
+async function warmSearchCache() {
+    try {
+        allProductsForSearch = await getProducts();
+    } catch {
+        // Не блокируем каталог, если фоновый прогрев поиска не удался
+    }
+}
+
+function getActiveFilters() {
+    const size = document.getElementById('select-size')
+        ?.closest('.form__sorting')
+        ?.querySelector('.form__sorting-value')
+        ?.dataset.value || '';
+
+    const color = document.getElementById('select-color')
+        ?.closest('.form__sorting')
+        ?.querySelector('.form__sorting-value')
+        ?.dataset.value || '';
+
+    const category = document.getElementById('select-category')
+        ?.closest('.form__sorting')
+        ?.querySelector('.form__sorting-value')
+        ?.dataset.value || '';
+
+    const onSale = document.getElementById('select-sales')?.checked || false;
+
+    const sortValue = document.getElementById('select-sorting')
+        ?.closest('.form__sorting')
+        ?.querySelector('.form__sorting-value')
+        ?.dataset.value || '';
+
+    return { size, color, category, onSale, sortValue };
+}
+
+function buildCatalogQuery() {
+    const { size, color, category, sortValue } = getActiveFilters();
+
+    return {
+        page: currentPage,
+        limit: itemsPerPage,
+        ...(category ? { category } : {}),
+        ...(color ? { color } : {}),
+        ...(size ? { size } : {}),
+        ...(sortValue && sortValue !== 'default' ? { sort: sortValue } : {}),
+    };
+}
+
 async function loadCatalog() {
-   const grid = document.getElementById('catalog-products-grid');
+    const grid = document.getElementById('catalog-products-grid');
     if (!grid) return;
+
+    if (activeCatalogController) {
+        activeCatalogController.abort();
+    }
+    const controller = new AbortController();
+    activeCatalogController = controller;
 
     showSkeletonGrid(grid, itemsPerPage);
 
     try {
-        allProducts = await getProducts();
-        currentProducts = [...allProducts];
+        const { onSale } = getActiveFilters();
+        const query = buildCatalogQuery();
+        const { items, meta } = await getCatalogPage(query, { signal: controller.signal });
+
+        if (controller.signal.aborted) return;
+
+        // Временный фильтр по акции на клиенте, пока onSale не поддержан в SuitcaseQueryDTO/Prisma
+        currentProducts = onSale
+            ? items.filter((product) => Boolean(product.salesStatus))
+            : items;
+
+        catalogMeta = meta ?? {
+            page: currentPage,
+            limit: itemsPerPage,
+            total: currentProducts.length,
+            totalPages: currentProducts.length > 0 ? 1 : 0,
+        };
 
         if (!currentProducts.length) {
+            renderResultsInfo(0, 0, 0);
+            renderPagination();
             showEmptyState(grid, {
                 title: 'No products found',
                 description: 'Try changing or resetting your filters.',
                 actionLabel: 'Reset filters',
-                onAction: resetFilters,
+                onAction: resetCatalogFilters,
             });
             return;
         }
 
         renderCatalogPage();
+        renderPagination();
     } catch (error) {
+        if (error?.name === 'AbortError') return;
         console.error('Error loading catalog:', error);
         showToast('Failed to load catalog.', 'error');
         showLoadError(grid, {
@@ -113,7 +167,10 @@ async function loadCatalog() {
             onRetry: loadCatalog,
         });
     } finally {
-        clearLoadingState(grid);
+        if (activeCatalogController === controller) {
+            clearLoadingState(grid);
+            activeCatalogController = null;
+        }
     }
 }
 
@@ -121,29 +178,26 @@ function renderCatalogPage() {
     const catalogGrid = document.getElementById('catalog-products-grid');
     if (!catalogGrid) return;
 
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    const paginatedProducts = currentProducts.slice(startIndex, endIndex);
-
-    catalogGrid.innerHTML = paginatedProducts
-        .map(item => createProductCard(item,true))
+    catalogGrid.innerHTML = currentProducts
+        .map((item) => createProductCard(item, true))
         .join('');
 
-    updateResultsInfo(startIndex, paginatedProducts.length, currentProducts.length);
+    const total = catalogMeta.total ?? currentProducts.length;
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    renderResultsInfo(startIndex, currentProducts.length, total);
 }
 
-
-function updateResultsInfo(startIndex, currentCount, totalCount) {
+function renderResultsInfo(startIndex, currentCount, totalCount) {
     const resultsInfoElement = document.querySelector('.catalog__results-count');
     if (!resultsInfoElement) return;
 
-    if (totalCount === 0) {
+    if (totalCount === 0 || currentCount === 0) {
         resultsInfoElement.textContent = 'Showing 0 Of 0 Results';
         return;
     }
 
     const start = startIndex + 1;
-    const end = startIndex + currentCount;
+    const end = Math.min(startIndex + currentCount, totalCount);
     resultsInfoElement.textContent = `Showing ${start}-${end} Of ${totalCount} Results`;
 }
 
@@ -151,7 +205,7 @@ function renderPagination() {
     const paginationContainer = document.querySelector('.pagination');
     if (!paginationContainer) return;
 
-    const totalPages = Math.ceil(currentProducts.length / itemsPerPage);
+    const totalPages = catalogMeta.totalPages ?? 0;
 
     if (totalPages <= 1) {
         paginationContainer.style.display = 'none';
@@ -162,11 +216,13 @@ function renderPagination() {
 
     const backBtn = paginationContainer.querySelector('.btn__secondary--back');
     const nextBtn = paginationContainer.querySelector('.btn__secondary:not(.btn__secondary--back)');
-    const pagesContainer = document.getElementById('pagination-pages') || paginationContainer.querySelector('.pagination__pages');
+    const pagesContainer =
+        document.getElementById('pagination-pages') ||
+        paginationContainer.querySelector('.pagination__pages');
 
     if (backBtn) {
         backBtn.classList.toggle('btn__secondary--disabled', currentPage <= 1);
-        backBtn.setAttribute('data-page', currentPage - 1);
+        backBtn.setAttribute('data-page', String(currentPage - 1));
     }
 
     if (pagesContainer) {
@@ -183,21 +239,24 @@ function renderPagination() {
 
     if (nextBtn) {
         nextBtn.classList.toggle('btn__secondary--disabled', currentPage >= totalPages);
-        nextBtn.setAttribute('data-page', currentPage + 1);
+        nextBtn.setAttribute('data-page', String(currentPage + 1));
     }
 
     const pageElements = paginationContainer.querySelectorAll('[data-page]');
-    pageElements.forEach(element => {
+    pageElements.forEach((element) => {
         element.onclick = (e) => {
             e.preventDefault();
 
             const selectedPage = parseInt(element.getAttribute('data-page'), 10);
 
-            if (selectedPage && selectedPage !== currentPage && selectedPage >= 1 && selectedPage <= totalPages) {
+            if (
+                selectedPage &&
+                selectedPage !== currentPage &&
+                selectedPage >= 1 &&
+                selectedPage <= totalPages
+            ) {
                 currentPage = selectedPage;
-                renderCatalogPage();
-                renderPagination();
-
+                loadCatalog();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         };
@@ -209,7 +268,7 @@ function initSidebar() {
     if (!sidebarGrid || typeof bestSetsData === 'undefined') return;
 
     sidebarGrid.innerHTML = bestSetsData
-        .map(item => createSidebarCard(item))
+        .map((item) => createSidebarCard(item))
         .join('');
 }
 
@@ -248,83 +307,14 @@ function renderStars(rating) {
     return starsHTML;
 }
 
-function getActiveFilters() {
-    const size = document.getElementById('select-size')
-        ?.closest('.form__sorting')
-        ?.querySelector('.form__sorting-value')
-        ?.dataset.value || '';
-
-    const color = document.getElementById('select-color')
-        ?.closest('.form__sorting')
-        ?.querySelector('.form__sorting-value')
-        ?.dataset.value || '';
-
-    const category = document.getElementById('select-category')
-        ?.closest('.form__sorting')
-        ?.querySelector('.form__sorting-value')
-        ?.dataset.value || '';
-
-    const onSale = document.getElementById('select-sales')?.checked || false;
-
-    const sortValue = document.getElementById('select-sorting')
-        ?.closest('.form__sorting')
-        ?.querySelector('.form__sorting-value')
-        ?.dataset.value || '';
-
-    return { size, color, category, onSale, sortValue };
-}
-
-function applyFilters() {
-    const { size, color, category, onSale, sortValue } = getActiveFilters();
-
-    currentProducts = allProducts.filter(product =>
-        (!size || product.size === size) &&
-        (!color || product.color === color) &&
-        (!category || product.category === category) &&
-        (!onSale || Boolean(product.salesStatus))
-    );
-    applySortingToCurrentProducts(sortValue);
-}
-
 function initSalesCheckbox() {
     const salesCheckbox = document.getElementById('select-sales');
     if (!salesCheckbox) return;
 
     salesCheckbox.addEventListener('change', () => {
-        applyFilters();
+        currentPage = 1;
+        loadCatalog();
     });
-}
-
-function applySorting() {
-    applyFilters();
-}
-
-function applySortingToCurrentProducts(sortValue) {
-    const sorted = [...currentProducts];
-
-    switch (sortValue) {
-        case 'price-low':
-            sorted.sort((a, b) => a.price - b.price);
-            break;
-        case 'price-high':
-            sorted.sort((a, b) => b.price - a.price);
-            break;
-        case 'popularity':
-            sorted.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
-            break;
-        case 'rating':
-            sorted.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-            break;
-        case 'default':
-        default:
-            currentProducts = [...allProducts];
-            break;
-    }
-
-    currentProducts = sorted;
-    currentPage = 1;
-    renderCatalogPage();
-    renderPagination();
 }
 
 function initProductSearch() {
@@ -333,7 +323,7 @@ function initProductSearch() {
 
     if (!searchInput || !searchBtn) return;
 
-    function searchProduct() {
+    async function searchProduct() {
         const searchValue = searchInput.value.trim().toLowerCase();
 
         if (!searchValue) {
@@ -342,8 +332,12 @@ function initProductSearch() {
         }
 
         try {
-            const foundProduct = allProducts.find(product =>
-               (product.name || '').toLowerCase().includes(searchValue)
+            if (!allProductsForSearch.length) {
+                allProductsForSearch = await getProducts();
+            }
+
+            const foundProduct = allProductsForSearch.find((product) =>
+                (product.name || product.title || '').toLowerCase().includes(searchValue)
             );
 
             if (foundProduct) {
@@ -352,7 +346,6 @@ function initProductSearch() {
             } else {
                 showToast('Product not found', 'error');
             }
-
         } catch (error) {
             console.error('Search error:', error);
             showToast('Search failed. Please try again.', 'error');
@@ -368,42 +361,40 @@ function initProductSearch() {
         }
     });
 }
+
+function resetCatalogFilters() {
+    document.querySelectorAll('.form__sorting-checkbox').forEach((checkbox) => {
+        checkbox.checked = false;
+    });
+
+    const selectValues = [
+        { id: 'select-size', placeholder: 'Choose Size' },
+        { id: 'select-color', placeholder: 'Choose Color' },
+        { id: 'select-category', placeholder: 'Choose Category' },
+        { id: 'select-sorting', placeholder: 'Choose sorting' },
+    ];
+
+    selectValues.forEach(({ id, placeholder }) => {
+        const dropdown = document.getElementById(id);
+        if (!dropdown) return;
+
+        const valueElement = dropdown
+            .closest('.form__sorting')
+            ?.querySelector('.form__sorting-value');
+
+        if (!valueElement) return;
+
+        valueElement.textContent = placeholder;
+        valueElement.dataset.value = '';
+    });
+
+    currentPage = 1;
+    loadCatalog();
+}
+
 function initFilterButtons() {
     const clearButton = document.getElementById('clear-filters');
-
     if (!clearButton) return;
 
-    clearButton.addEventListener('click', () => {
-        document.querySelectorAll('.form__sorting-checkbox').forEach(checkbox => {
-            checkbox.checked = false;
-        });
-
-        const selectValues = [
-            { id: 'select-size', placeholder: 'Choose Size' },
-            { id: 'select-color', placeholder: 'Choose Color' },
-            { id: 'select-category', placeholder: 'Choose Category' },
-            { id: 'select-sorting', placeholder: 'Choose sorting' }
-        ];
-
-        selectValues.forEach(({ id, placeholder }) => {
-            const dropdown = document.getElementById(id);
-
-            if (!dropdown) return;
-
-            const valueElement = dropdown
-                .closest('.form__sorting')
-                ?.querySelector('.form__sorting-value');
-
-            if (!valueElement) return;
-
-            valueElement.textContent = placeholder;
-            valueElement.dataset.value = '';
-        });
-
-        currentProducts = [...allProducts];
-        currentPage = 1;
-
-        renderCatalogPage();
-        renderPagination();
-    });
+    clearButton.addEventListener('click', resetCatalogFilters);
 }

@@ -1,4 +1,4 @@
-function setFieldError(input, message) {
+export function setFieldError(input, message) {
   if (!input) return;
   input.setAttribute('aria-invalid', message ? 'true' : 'false');
   input.classList.toggle('is-invalid', Boolean(message));
