@@ -5,7 +5,7 @@ import { bestSetsData } from '../data/bestSetsData.js';
 import { filtersData } from '../data/filtersData.js';
 import { updateCartCounter, initCartButtonHandler } from '../state/cartManager.js';
 import { initCustomSelect } from '../state/selectManager.js';
-import { getCatalogPage, getProducts } from '../api/productsService.js';
+import { getCatalogPage } from '../api/productsService.js';
 import { createProductCard } from '../ui/createProductCard.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 
@@ -18,9 +18,9 @@ import {
 } from '../ui/loadingState.js';
 
 let currentProducts = [];
-let allProductsForSearch = [];
 let currentPage = 1;
 const itemsPerPage = 12;
+let searchDebounceTimer = null;
 
 let catalogMeta = {
     page: 1,
@@ -58,20 +58,71 @@ document.addEventListener('DOMContentLoaded', async () => {
         loadCatalog();
     });
 
+    initCatalogFromUrl();
+
     initSalesCheckbox();
     initProductSearch();
     initFilterButtons();
 
     await loadCatalog();
-    warmSearchCache();
 });
 
-async function warmSearchCache() {
-    try {
-        allProductsForSearch = await getProducts();
-    } catch {
-        // Не блокируем каталог, если фоновый прогрев поиска не удался
+function initCatalogFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+
+    const page = parseInt(params.get('page') || '1', 10);
+    currentPage = Number.isFinite(page) && page >= 1 ? page : 1;
+
+    const searchInput = document.querySelector('.form__search-input');
+    if (searchInput && params.get('search')) {
+        searchInput.value = params.get('search');
     }
+
+    const salesCheckbox = document.getElementById('select-sales');
+    if (salesCheckbox) {
+        salesCheckbox.checked = params.get('onSale') === 'true';
+    }
+
+    const selectMap = [
+        { id: 'select-size', key: 'size' },
+        { id: 'select-color', key: 'color' },
+        { id: 'select-category', key: 'category' },
+        { id: 'select-sorting', key: 'sort' },
+    ];
+
+    selectMap.forEach(({ id, key }) => {
+        const val = params.get(key);
+        if (!val) return;
+
+        const valueEl = document
+            .getElementById(id)
+            ?.closest('.form__sorting')
+            ?.querySelector('.form__sorting-value');
+
+        if (!valueEl) return;
+
+        valueEl.dataset.value = val;
+        valueEl.textContent = val;
+    });
+}
+
+function syncUrlWithCatalogState(query) {
+    const params = new URLSearchParams();
+
+    Object.entries(query).forEach(([key, value]) => {
+        if (key === 'limit') return;
+        if (value !== undefined && value !== null && value !== '') {
+            params.set(key, String(value));
+        }
+    });
+
+    if (query.page <= 1) {
+        params.delete('page');
+    }
+
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, '', nextUrl);
 }
 
 function getActiveFilters() {
@@ -97,11 +148,13 @@ function getActiveFilters() {
         ?.querySelector('.form__sorting-value')
         ?.dataset.value || '';
 
-    return { size, color, category, onSale, sortValue };
+    const search = document.querySelector('.form__search-input')?.value.trim() || '';
+
+    return { size, color, category, onSale, sortValue, search };
 }
 
 function buildCatalogQuery() {
-    const { size, color, category, sortValue } = getActiveFilters();
+    const { size, color, category, onSale, sortValue, search } = getActiveFilters();
 
     return {
         page: currentPage,
@@ -109,6 +162,8 @@ function buildCatalogQuery() {
         ...(category ? { category } : {}),
         ...(color ? { color } : {}),
         ...(size ? { size } : {}),
+        ...(onSale ? { onSale: 'true' } : {}),
+        ...(search ? { search } : {}),
         ...(sortValue && sortValue !== 'default' ? { sort: sortValue } : {}),
     };
 }
@@ -126,16 +181,14 @@ async function loadCatalog() {
     showSkeletonGrid(grid, itemsPerPage);
 
     try {
-        const { onSale } = getActiveFilters();
         const query = buildCatalogQuery();
+        syncUrlWithCatalogState(query);
+
         const { items, meta } = await getCatalogPage(query, { signal: controller.signal });
 
         if (controller.signal.aborted) return;
 
-        // Временный фильтр по акции на клиенте, пока onSale не поддержан в SuitcaseQueryDTO/Prisma
-        currentProducts = onSale
-            ? items.filter((product) => Boolean(product.salesStatus))
-            : items;
+        currentProducts = items;
 
         catalogMeta = meta ?? {
             page: currentPage,
@@ -321,48 +374,45 @@ function initProductSearch() {
     const searchInput = document.querySelector('.form__search-input');
     const searchBtn = document.querySelector('.form__search-btn');
 
-    if (!searchInput || !searchBtn) return;
+    if (!searchInput) return;
 
-    async function searchProduct() {
-        const searchValue = searchInput.value.trim().toLowerCase();
+    const triggerSearch = () => {
+        clearTimeout(searchDebounceTimer);
+        currentPage = 1;
+        loadCatalog();
+    };
 
-        if (!searchValue) {
-            searchInput.focus();
-            return;
-        }
-
-        try {
-            if (!allProductsForSearch.length) {
-                allProductsForSearch = await getProducts();
-            }
-
-            const foundProduct = allProductsForSearch.find((product) =>
-                (product.name || product.title || '').toLowerCase().includes(searchValue)
-            );
-
-            if (foundProduct) {
-                window.location.href =
-                    `/html/product.html?id=${encodeURIComponent(foundProduct.id)}`;
-            } else {
-                showToast('Product not found', 'error');
-            }
-        } catch (error) {
-            console.error('Search error:', error);
-            showToast('Search failed. Please try again.', 'error');
-        }
-    }
-
-    searchBtn.addEventListener('click', searchProduct);
+    searchInput.addEventListener('input', () => {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+            currentPage = 1;
+            loadCatalog();
+        }, 300);
+    });
 
     searchInput.addEventListener('keydown', (event) => {
         if (event.key === 'Enter') {
             event.preventDefault();
-            searchProduct();
+            triggerSearch();
         }
     });
+
+    if (searchBtn) {
+        searchBtn.addEventListener('click', (event) => {
+            event.preventDefault();
+            triggerSearch();
+        });
+    }
 }
 
 function resetCatalogFilters() {
+    clearTimeout(searchDebounceTimer);
+
+    const searchInput = document.querySelector('.form__search-input');
+    if (searchInput) {
+        searchInput.value = '';
+    }
+
     document.querySelectorAll('.form__sorting-checkbox').forEach((checkbox) => {
         checkbox.checked = false;
     });

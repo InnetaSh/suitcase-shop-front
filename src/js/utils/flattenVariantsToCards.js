@@ -9,7 +9,7 @@ export function flattenVariantsToCards(models = []) {
 
     const variants = model.variants || [];
     const fallbackImage = model.mainImage || '';
-
+console.log("variant:", variants);
     return variants.map((variant) => {
       const imageUrl = variant.mainImage || variant.gallery?.[0] || fallbackImage;
       const rawGallery = Array.isArray(variant.gallery) ? variant.gallery : [];

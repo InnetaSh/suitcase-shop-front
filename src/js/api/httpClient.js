@@ -6,9 +6,9 @@ if (!API_BASE_URL) {
 }
 
 export const TOKEN_KEY = 'auth_token';
-export const REFRESH_TOKEN_KEY = 'auth_refresh_token';
 export const USER_KEY = 'auth_user';
 
+let memoryAccessToken = null;
 let refreshPromise = null;
 let onUnauthorizedHandler = null;
 
@@ -26,42 +26,24 @@ export function resolveApiUrl(endpoint) {
 }
 
 export function getAuthToken() {
-  return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+  return memoryAccessToken;
 }
 
-export function getRefreshToken() {
-  return (
-    localStorage.getItem(REFRESH_TOKEN_KEY) ||
-    sessionStorage.getItem(REFRESH_TOKEN_KEY)
-  );
+export function setAccessToken(token) {
+  memoryAccessToken = token || null;
 }
 
-function getTokenStorage() {
-  if (localStorage.getItem(TOKEN_KEY) || localStorage.getItem(REFRESH_TOKEN_KEY)) {
-    return localStorage;
-  }
-  if (sessionStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY)) {
-    return sessionStorage;
-  }
-  return null;
-}
-
-export function updateStoredTokens({ accessToken, token, refreshToken }) {
-  const storage = getTokenStorage() || sessionStorage;
-  const nextAccessToken = accessToken || token;
-
-  if (nextAccessToken) {
-    storage.setItem(TOKEN_KEY, nextAccessToken);
-  }
-  if (refreshToken) {
-    storage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-  }
+export function updateStoredTokens({ accessToken, token }) {
+  const nextAccessToken = accessToken || token || null;
+  memoryAccessToken = nextAccessToken;
 }
 
 export function clearAuthStorage() {
+  memoryAccessToken = null;
+
   [localStorage, sessionStorage].forEach((storage) => {
     storage.removeItem(TOKEN_KEY);
-    storage.removeItem(REFRESH_TOKEN_KEY);
+    storage.removeItem('auth_refresh_token');
     storage.removeItem(USER_KEY);
   });
 }
@@ -96,8 +78,6 @@ export async function refreshAccessToken() {
   }
 
   refreshPromise = (async () => {
-    const refreshToken = getRefreshToken();
-
     try {
       const response = await fetch(resolveApiUrl('/auth/refresh'), {
         method: 'POST',
@@ -105,7 +85,6 @@ export async function refreshAccessToken() {
         headers: {
           'Content-Type': 'application/json; charset=UTF-8',
         },
-        body: JSON.stringify(refreshToken ? { refreshToken } : {}),
       });
 
       if (response.status === 401 || response.status === 403) {
@@ -119,17 +98,12 @@ export async function refreshAccessToken() {
       const json = await parseJsonResponse(response);
       const payload = json?.data ?? json ?? {};
       const nextAccessToken = payload.accessToken || payload.token || null;
-      const nextRefreshToken = payload.refreshToken || null;
 
       if (!nextAccessToken) {
         return { token: null, unauthorized: false };
       }
 
-      updateStoredTokens({
-        accessToken: nextAccessToken,
-        refreshToken: nextRefreshToken,
-      });
-
+      memoryAccessToken = nextAccessToken;
       return { token: nextAccessToken, unauthorized: false };
     } catch {
       return { token: null, unauthorized: false };

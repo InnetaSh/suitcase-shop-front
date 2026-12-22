@@ -6,14 +6,19 @@ import { getCurrentUser, getAuthToken, openLoginModal } from '../state/authManag
 import { getProducts } from '../api/productsService.js';
 import { createOrder } from '../api/orderApi.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
+import { getAvailableStock } from '../utils/stock.js';
 
 import { showToast } from '../utils/toast.js';
 import { showSpinner, clearLoadingState, showLoadError } from '../ui/loadingState.js';
 
 const SHIPPING_COST = 30;
+const DISCOUNT_THRESHOLD = 3000;
+const DISCOUNT_RATE = 0.10;
 
 const tbody = document.getElementById("cart-tbody");
 const subTotalEl = document.getElementById("sub-total");
+const discountEl = document.getElementById("discount-amount");
+const shippingEl = document.getElementById("shipping-cost");
 const grandTotalEl = document.getElementById("grand-total");
 const clearCartBtn = document.getElementById("clear-cart-btn");
 
@@ -24,15 +29,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     await loadLayout();
     initHeader();
 
-
     updateCartCounter();
 
     await initCart();
 
     initCartActions();
-
     initClearCart();
-
     initCheckout();
 });
 
@@ -42,18 +44,15 @@ export function canSubmitOrder() {
     return Boolean(user || token);
 }
 
-function resolveAvailableStock(product) {
+export function resolveAvailableStock(product) {
     if (product?.stock && typeof product.stock === 'object') {
-        const inStock = Number(product.stock.inStock);
-        const reserved = Number(product.stock.reserved ?? 0);
-        if (!Number.isFinite(inStock)) return 0;
-        const available = Number.isFinite(reserved) ? inStock - reserved : inStock;
-        return Math.max(0, available);
+        return getAvailableStock(product.stock);
     }
 
     const raw = Number(product?.stock);
     return Number.isFinite(raw) ? Math.max(0, raw) : 0;
 }
+
 
 async function initCart() {
     if (!tbody) return;
@@ -102,13 +101,20 @@ async function initCart() {
         renderCart();
     } catch (error) {
         console.error('Error loading cart data:', error);
+        cartData = [];
+        updateTotals();
         showToast('Failed to load cart data.', 'error');
+        showLoadError(tbody, {
+            message: error?.message || 'Failed to load cart data.',
+            onRetry: initCart,
+        });
     }
 }
 
 function renderCart() {
     if (!tbody) return;
 
+    clearLoadingState(tbody);
     tbody.innerHTML = "";
 
     if (cartData.length === 0) {
@@ -162,19 +168,27 @@ function renderCart() {
     updateTotals();
 }
 
+function calculateCartPreview(items) {
+    const rawSubtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const subtotal = Math.round(rawSubtotal * 100) / 100;
+    const discount = subtotal > DISCOUNT_THRESHOLD
+        ? Math.round(subtotal * DISCOUNT_RATE * 100) / 100
+        : 0;
+    const shippingCost = subtotal > 0 ? SHIPPING_COST : 0;
+    const totalPrice = Math.round((subtotal - discount + shippingCost) * 100) / 100;
+
+    return { subtotal, discount, shippingCost, totalPrice };
+}
+
+function renderTotals({ subtotal, discount, shippingCost, totalPrice }) {
+    if (subTotalEl) subTotalEl.textContent = `$${subtotal.toFixed(2)}`;
+    if (discountEl) discountEl.textContent = `-$${discount.toFixed(2)}`;
+    if (shippingEl) shippingEl.textContent = `$${shippingCost.toFixed(2)}`;
+    if (grandTotalEl) grandTotalEl.textContent = `$${totalPrice.toFixed(2)}`;
+}
+
 function updateTotals() {
-    const subTotal = cartData.reduce((acc, item) => acc + item.price * item.quantity, 0);
-
-    let discount = 0;
-    if (subTotal > 3000) {
-        discount = subTotal * 0.10;
-    }
-
-    const discountedSubTotal = subTotal - discount;
-    const grandTotal = subTotal > 0 ? discountedSubTotal + SHIPPING_COST : 0;
-
-    if (subTotalEl) subTotalEl.textContent = `$${subTotal.toFixed(2)}`;
-    if (grandTotalEl) grandTotalEl.textContent = `$${grandTotal.toFixed(2)}`;
+    renderTotals(calculateCartPreview(cartData));
 }
 
 function saveCartToLocalStorage() {
@@ -267,13 +281,13 @@ export function initCheckout() {
         const phone = phoneInput?.value.trim() || '';
 
         if (!shippingAddress) {
-              showToast(`Please enter a shipping address.`, 'error');
+            showToast(`Please enter a shipping address.`, 'error');
             addressInput?.focus();
             return;
         }
 
         if (!phone) {
-             showToast(`Please enter a phone number.`, 'error');
+            showToast(`Please enter a phone number.`, 'error');
             phoneInput?.focus();
             return;
         }
@@ -292,20 +306,33 @@ export function initCheckout() {
         checkoutBtn.textContent = 'Processing...';
 
         try {
-            await createOrder(orderPayload);
+            const createdOrder = await createOrder(orderPayload);
 
             cartData = [];
             localStorage.removeItem('cart');
             updateCartCounter();
             renderCart();
 
+            if (
+                createdOrder &&
+                typeof createdOrder.subtotal === 'number' &&
+                typeof createdOrder.totalPrice === 'number'
+            ) {
+                renderTotals({
+                    subtotal: createdOrder.subtotal,
+                    discount: Number(createdOrder.discount ?? 0),
+                    shippingCost: Number(createdOrder.shippingCost ?? 0),
+                    totalPrice: createdOrder.totalPrice,
+                });
+            }
+
             showToast(`Thank you for your purchase.`, 'success');
-           setTimeout(() => {
+            setTimeout(() => {
                 window.location.href = '../index.html';
             }, 900);
         } catch (error) {
             console.error('Failed to create order:', error);
-            showToast(error.message || 'Unable to place order. Please try again.', 'success');
+            showToast(error.message || 'Unable to place order. Please try again.', 'error');
         } finally {
             checkoutBtn.disabled = false;
             checkoutBtn.textContent = originalText;

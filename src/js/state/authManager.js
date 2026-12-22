@@ -3,10 +3,9 @@ import { confirmAction } from '../utils/confirmAction.js';
 
 import {
     TOKEN_KEY,
-    REFRESH_TOKEN_KEY,
     USER_KEY,
     getAuthToken,
-    getRefreshToken,
+    setAccessToken,
     clearAuthStorage,
     apiFetch,
     parseJsonResponse,
@@ -15,7 +14,7 @@ import {
     authFetch,
 } from '../api/httpClient.js';
 
-export { getAuthToken, getRefreshToken, refreshAccessToken, authFetch };
+export { getAuthToken, refreshAccessToken, authFetch };
 
 const FOCUSABLE_SELECTOR = [
     'a[href]',
@@ -61,19 +60,16 @@ function getUserDisplayName(user) {
 }
 
 export async function logoutUser() {
-    const token = getAuthToken();
-
     try {
         await apiFetch('/auth/logout', {
             method: 'POST',
-            headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
     } catch (error) {
         console.warn('Logout request failed:', error);
+    } finally {
+        clearAuthStorage();
+        updateHeaderAuthUI(null);
     }
-
-    clearAuthStorage();
-    updateHeaderAuthUI(null);
 }
 
 function saveSession(responseJson, rememberMe, fallbackUser) {
@@ -81,32 +77,51 @@ function saveSession(responseJson, rememberMe, fallbackUser) {
 
     const payload = responseJson?.data ?? responseJson ?? {};
     const accessToken = payload.accessToken || payload.token || null;
-    const refreshToken = payload.refreshToken || null;
     const user =
         payload.user ||
         (payload.email || payload.id ? payload : null) ||
         fallbackUser ||
         null;
 
-    const storage = rememberMe ? localStorage : sessionStorage;
-    if (accessToken) storage.setItem(TOKEN_KEY, accessToken);
-    if (refreshToken) storage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-    if (user) storage.setItem(USER_KEY, JSON.stringify(user));
+    // accessToken храним только в памяти (не в localStorage/sessionStorage)
+    setAccessToken?.(accessToken);
 
-    return { accessToken, refreshToken, user };
+    const storage = rememberMe ? localStorage : sessionStorage;
+    if (user) {
+        storage.setItem(USER_KEY, JSON.stringify(user));
+    }
+    // На случай если где-то в старом коде ещё читают TOKEN_KEY из storage — не пишем туда токен
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+
+    return { accessToken, user };
 }
 
-export function restoreAuthOnStart() {
-    const token = getAuthToken();
-    const user = getCurrentUser();
+export async function restoreAuthOnStart() {
+    const cachedUser = getCurrentUser();
+    const currentToken = getAuthToken();
 
-    if (token || user) {
-        updateHeaderAuthUI(user || { email: 'Account' });
-        return user;
+    if (!cachedUser && !currentToken) {
+        updateHeaderAuthUI(null);
+        return null;
     }
 
-    updateHeaderAuthUI(null);
-    return null;
+    updateHeaderAuthUI(cachedUser || { email: 'Account' });
+
+    const refreshed = await refreshAccessToken();
+
+    if (refreshed.token) {
+        updateHeaderAuthUI(cachedUser || { email: 'Account' });
+        return cachedUser;
+    }
+
+    if (refreshed.unauthorized) {
+        clearAuthStorage();
+        updateHeaderAuthUI(null);
+        return null;
+    }
+
+    return cachedUser;
 }
 
 function updateHeaderAuthUI(user) {
@@ -367,7 +382,7 @@ export function initAuth() {
 
     setAuthMode(false);
     initPasswordToggles(modal);
-    restoreAuthOnStart();
+    void restoreAuthOnStart();
 
     openBtns.forEach((btn) => {
         btn.addEventListener('click', async (event) => {
@@ -472,26 +487,8 @@ export function initAuth() {
                     password,
                 });
 
-                const regPayload = regResponse?.data ?? regResponse ?? {};
-                const hasTokensInRegister = Boolean(regPayload.accessToken || regPayload.token);
-
-                if (hasTokensInRegister) {
-                    const { user } = saveSession(regResponse, rememberMe, { fullName, email });
-                    console.log('User registered and logged in:', user);
-                    updateHeaderAuthUI(user);
-                } else {
-                    const loginResponse = await postJson('/auth/login', {
-                        email,
-                        password,
-                    });
-                    const { user } = saveSession(loginResponse, rememberMe, {
-                        ...(regPayload.email ? regPayload : {}),
-                        fullName,
-                        email,
-                    });
-                    console.log('User auto-logged in after registration:', user);
-                    updateHeaderAuthUI(user);
-                }
+                const { user } = saveSession(regResponse, rememberMe, { fullName, email });
+                updateHeaderAuthUI(user);
                 showToast('Account created.', 'success');
             } else {
                 const loginResponse = await postJson('/auth/login', {
@@ -499,7 +496,6 @@ export function initAuth() {
                     password,
                 });
                 const { user } = saveSession(loginResponse, rememberMe, { email });
-                console.log('User logged in:', user);
                 updateHeaderAuthUI(user);
                 showToast('Signed in.', 'success');
             }

@@ -1,6 +1,5 @@
-import { mapVariantItemsToCards } from '../utils/flattenVariantsToCards.js';
+import { mapVariantItemsToCards, mapVariantItemToCard } from '../utils/flattenVariantsToCards.js';
 import { apiFetch, parseJsonResponse } from './httpClient.js';
-import { mapVariantItemToCard } from '../utils/flattenVariantsToCards.js';
 
 const LEGACY_KEYS = ['suitcase_catalog_cache_v1', 'suitcase_models_cache_v1'];
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -13,7 +12,7 @@ export function invalidateCatalogCache() {
     try {
         LEGACY_KEYS.forEach((key) => sessionStorage.removeItem(key));
     } catch {
-
+        // Игнорируем ошибки доступа к storage
     }
 }
 
@@ -44,7 +43,7 @@ async function fetchModelsFromApi({ signal, query = {} } = {}) {
 
     const response = await apiFetch(url, signal ? { signal } : undefined);
     const dataJson = await parseJsonResponse(response);
-
+console.log("response:", dataJson);
     if (Array.isArray(dataJson?.data?.items)) {
         return {
             items: dataJson.data.items,
@@ -88,6 +87,7 @@ export async function getModelsFull({ forceRefresh = false, signal } = {}) {
 
 export async function getCatalogPage(query = {}, { signal } = {}) {
     const { items, meta } = await fetchModelsFromApi({ signal, query });
+    console.log("items:", items);
     return {
         items: mapVariantItemsToCards(items),
         meta,
@@ -96,36 +96,35 @@ export async function getCatalogPage(query = {}, { signal } = {}) {
 
 export async function getProducts({ forceRefresh = false, signal } = {}) {
     const models = await getModelsFull({ forceRefresh, signal });
-    console.log('models:', models);
     return mapVariantItemsToCards(models);
 }
 
 export async function getSuitcaseById(id, { signal } = {}) {
-  if (!id) {
-    throw new Error('Suitcase id is required');
-  }
+    if (!id) {
+        throw new Error('Suitcase id is required');
+    }
 
-  const response = await apiFetch(
-    `/suitcases/${encodeURIComponent(id)}`,
-    signal ? { signal } : undefined
-  );
-  const dataJson = await parseJsonResponse(response);
+    const response = await apiFetch(
+        `/suitcases/${encodeURIComponent(id)}`,
+        signal ? { signal } : undefined
+    );
+    const dataJson = await parseJsonResponse(response);
 
-  return dataJson?.data ?? null;
+    return dataJson?.data ?? null;
 }
 
 export async function getRecommendations({ excludeModelId, limit = 4, signal } = {}) {
-  const params = new URLSearchParams({ limit: String(limit) });
-  if (excludeModelId) {
-    params.set('excludeModelId', String(excludeModelId));
-  }
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (excludeModelId) {
+        params.set('excludeModelId', String(excludeModelId));
+    }
 
-  const response = await apiFetch(
-    `/suitcases/recommendations?${params.toString()}`,
-    signal ? { signal } : undefined
-  );
-  const dataJson = await parseJsonResponse(response);
-  const rawItems = Array.isArray(dataJson?.data) ? dataJson.data : [];
+    const response = await apiFetch(
+        `/suitcases/recommendations?${params.toString()}`,
+        signal ? { signal } : undefined
+    );
+    const dataJson = await parseJsonResponse(response);
+    const rawItems = Array.isArray(dataJson?.data) ? dataJson.data : [];
 
-  return rawItems.map((variant) => mapVariantItemToCard(variant, variant.model));
+    return rawItems.map((variant) => mapVariantItemToCard(variant, variant.model));
 }
