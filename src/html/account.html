@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Account Panel — Suitcase Shop</title>
+    <meta name="description"
+        content="Manage suitcase catalog items, variants, galleries, and store records in the Suitcase Shop admin panel.">
+    <meta name="robots" content="noindex, nofollow">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Suitcase Shop">
+    <meta property="og:title" content="Account Panel — Suitcase Shop">
+    <meta property="og:description"
+        content="Manage suitcase catalog items, variants, galleries, and store records in the Suitcase Shop admin panel.">
+    <meta property="og:image" content="/assets/images/og-cover.jpg">
+    <meta property="og:url" content="./account.html">
+
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+
+    <link rel="stylesheet" href="../scss/main.scss">
+</head>
+
+<body>
+    <div id="site-header" class="site-header__container"></div>
+
+    <main class="main main--account">
+        <section class="container account-container">
+            <div class="account-container__grid" data-account-page>
+                <aside class="account-sidebar">
+                    <nav class="account-nav" aria-label="Account sections">
+                        <button type="button" class="btn btn__secondary btn__secondary--active btn--width-full btn--height-sm" data-account-tab="profile">
+                            My profile
+                        </button>
+                        <button type="button" class="btn btn__secondary btn--width-full btn--height-sm" data-account-tab="orders">
+                            My orders
+                        </button>
+                    </nav>
+                </aside>
+                <div class="account-info">
+                    <div class="account-sidebar__summary account-sidebar__heading" data-profile-summary></div>
+
+                    <div class="account-sidebar__orders">
+                        <div class="account-sidebar__editor" data-account-editor>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="site-footer" class="site-footer__container"></div>
+
+
+    <script type="module" src="../js/pages/accountPage.js"></script>
+</body>
+
+</html>

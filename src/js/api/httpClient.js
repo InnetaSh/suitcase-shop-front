@@ -61,11 +61,17 @@ export async function parseJsonResponse(response) {
   }
 
   if (!response.ok) {
-    const message =
-      json?.message || json?.error || `HTTP error ${response.status}`;
-    const error = new Error(message);
-    error.status = response.status;
-    error.payload = json;
+    // const message =
+    //   json?.message || json?.error || `HTTP error ${response.status}`;
+    // const error = new Error(message);
+    // error.status = response.status;
+    // error.payload = json;
+    // throw error;
+    const details = Array.isArray(json?.errors)
+      ? json.errors.map((e) => `${e.field}: ${e.message}`).join('; ')
+      : '';
+    const error = new Error(details ? `${json.message}: ${details}` : (json?.message || 'Request failed'));
+    error.errors = json?.errors;
     throw error;
   }
 

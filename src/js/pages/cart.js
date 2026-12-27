@@ -3,13 +3,18 @@ import { initHeader } from '../ui/header.js';
 
 import { updateCartCounter } from '../state/cartManager.js';
 import { getCurrentUser, getAuthToken, openLoginModal } from '../state/authManager.js';
+
 import { getProducts } from '../api/productsService.js';
 import { createOrder } from '../api/orderApi.js';
+import { getCurrentUserProfile } from '../api/accountApi.js';
+
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { getAvailableStock } from '../utils/stock.js';
-
+import { formatPhoneForEdit } from '../utils/formatPhoneForEdit.js';
 import { showToast } from '../utils/toast.js';
+
 import { showSpinner, clearLoadingState, showLoadError } from '../ui/loadingState.js';
+import {prefillCheckoutContacts} from '../ui/prefillCheckoutContacts.js';
 
 const SHIPPING_COST = 30;
 const DISCOUNT_THRESHOLD = 3000;
@@ -31,12 +36,25 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     updateCartCounter();
 
-    await initCart();
+    await Promise.all([
+        initCart(),
+        prefillCheckoutContacts({
+            getCurrentUser,
+            getAuthToken,
+            fetchProfile: getCurrentUserProfile,
+        }),
+    ]);
 
     initCartActions();
     initClearCart();
     initCheckout();
 });
+
+function normalizePhoneForOrder(phone) {
+    const raw = String(phone ?? '').trim();
+    if (!raw) return '';
+    return formatPhoneForEdit(raw).replace(/[\s()-]/g, '');
+}
 
 export function canSubmitOrder() {
     const user = getCurrentUser();
@@ -279,6 +297,7 @@ export function initCheckout() {
 
         const shippingAddress = addressInput?.value.trim() || '';
         const phone = phoneInput?.value.trim() || '';
+        const normalizedPhone = normalizePhoneForOrder(phone);
 
         if (!shippingAddress) {
             showToast(`Please enter a shipping address.`, 'error');
@@ -294,7 +313,7 @@ export function initCheckout() {
 
         const orderPayload = {
             shippingAddress,
-            phone,
+            phone: normalizedPhone,
             items: cartData.map((item) => ({
                 variantId: item.variantId,
                 quantity: item.quantity,
@@ -306,6 +325,7 @@ export function initCheckout() {
         checkoutBtn.textContent = 'Processing...';
 
         try {
+            console.log('orderPayload:', JSON.stringify(orderPayload, null, 2));
             const createdOrder = await createOrder(orderPayload);
 
             cartData = [];

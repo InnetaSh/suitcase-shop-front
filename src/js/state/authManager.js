@@ -138,6 +138,7 @@ function updateHeaderAuthUI(user) {
     openBtns.forEach((btn) => {
         const img = btn.querySelector('img');
         const nameEl = btn.querySelector('.header__account-name');
+        const nameTitle = document.getElementById('account-title');
 
         if (user) {
             const displayName = getUserDisplayName(user);
@@ -152,7 +153,18 @@ function updateHeaderAuthUI(user) {
             }
 
             if (nameEl) {
-                nameEl.textContent = displayName;
+                const profileLink = document.createElement('a');
+                profileLink.href = '/html/account.html';
+                profileLink.className = 'header__account-link';
+                profileLink.textContent = displayName;
+                profileLink.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                });
+
+                nameEl.replaceChildren(profileLink);
+            }
+            if (nameTitle) {
+                nameTitle.textContent = '';
             }
         } else {
             btn.removeAttribute('title');
@@ -163,9 +175,11 @@ function updateHeaderAuthUI(user) {
                 img.src = defaultIcon;
                 img.alt = 'User account icon';
             }
-            const isMobile = window.matchMedia('(max-width: 1024px)').matches;
             if (nameEl) {
-                nameEl.textContent = isMobile ? 'Login/Sign In' : '';
+                nameEl.textContent = '';
+            }
+            if (nameTitle) {
+                nameTitle.textContent = 'Login/SingIn';
             }
         }
     });

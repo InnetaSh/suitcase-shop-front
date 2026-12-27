@@ -82,10 +82,10 @@
             font-weight: $font-weight-semibold;
             line-height: 1.4;
             color: var(--color-primary);
-            text-decoration:underline;
+            text-decoration: underline;
         }
 
-       img:hover  {
+        img:hover {
             transform: scale(1.15);
         }
     }
@@ -113,6 +113,12 @@
         @media (max-width: $breakpoint-desktop) {
             display: none;
         }
+    }
+
+    &__account-title {
+        font-size: $font-size-lg;
+        font-weight: $font-weight-bold;
+        color: var(--color-black);
     }
 
     &__cart-link {

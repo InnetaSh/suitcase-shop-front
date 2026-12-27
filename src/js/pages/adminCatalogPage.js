@@ -1,6 +1,6 @@
 import { loadLayout } from '../ui/layoutLoader.js';
 import { initHeader } from '../ui/header.js';
-import { getCurrentUser } from '../state/authManager.js';
+import { getCurrentUser, restoreAuthOnStart } from '../state/authManager.js';
 import { showToast } from '../utils/toast.js';
 import { setFieldError } from '../utils/fieldError.js';
 import { confirmAction } from '../utils/confirmAction.js';
@@ -25,6 +25,9 @@ import { createVariantImageEditor } from '../admin/createVariantImageEditor.js';
 
 let allModels = [];
 let currentProducts = [];
+
+let searchQuery = '';
+let sortValue = 'default';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const allowed = await guardAdminAccess();
@@ -60,12 +63,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     initProductSearch();
   } catch (error) {
     console.error('Error loading catalog data or filters:', error);
+    showToast('Failed to load catalog.', 'error');
   }
 });
 
 async function guardAdminAccess() {
   try {
-    const user = await getCurrentUser();
+    const user = await restoreAuthOnStart();
     const roles = Array.isArray(user?.roles)
       ? user.roles.map((r) => String(r).toUpperCase())
       : [String(user?.role || '').toUpperCase()];
@@ -134,38 +138,38 @@ function applySorting() {
 }
 
 function applyFilters() {
-  const sortValue = document.getElementById('select-sorting')
-    ?.closest('.form__sorting')
-    ?.querySelector('.form__sorting-value')
-    ?.dataset.value || '';
+  const query = searchQuery.trim().toLowerCase();
 
-  applySortingToCurrentProducts(sortValue);
+  const filtered = query
+    ? allModels.filter((product) => {
+      const title = (product.title || product.name || '').toLowerCase();
+      const brand = (product.brand || '').toLowerCase();
+      const category = (product.category || '').toLowerCase();
+      return (
+        title.includes(query) ||
+        brand.includes(query) ||
+        category.includes(query)
+      );
+    })
+    : [...allModels];
+
+  currentProducts = sortModels(filtered, sortValue);
+  renderCatalogPage(currentProducts);
 }
 
-function applySortingToCurrentProducts(sortValue) {
-  switch (sortValue) {
+function sortModels(list, mode) {
+  const copy = [...list];
+  switch (mode) {
     case 'title-asc':
-      currentProducts.sort((a, b) =>
-        (a.title || '').localeCompare(b.title || '')
-      );
-      break;
+      return copy.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
     case 'title-desc':
-      currentProducts.sort((a, b) =>
-        (b.title || '').localeCompare(a.title || '')
-      );
-      break;
+      return copy.sort((a, b) => (b.title || '').localeCompare(a.title || ''));
     case 'brand-asc':
-      currentProducts.sort((a, b) =>
-        (a.brand || '').localeCompare(b.brand || '')
-      );
-      break;
+      return copy.sort((a, b) => (a.brand || '').localeCompare(b.brand || ''));
     case 'default':
     default:
-      currentProducts = [...allModels];
-      break;
+      return copy;
   }
-
-  renderCatalogPage(currentProducts);
 }
 
 function renderCatalogPage(models = allModels) {
@@ -270,6 +274,10 @@ function createModelRow(model) {
         img.src = imageUrl;
         img.alt = model.title || '';
         img.className = 'admin-table__product-card__image';
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = '/assets/images/placeholder-suitcase.png';
+        };
         imgBox.append(img);
       }
 
@@ -350,6 +358,18 @@ function createModelRow(model) {
     catTd.append(catInput);
   }
 
+  function syncVariantsToggleButton() {
+    if (!toggleBtn) return;
+
+    if (variantsRow) {
+      toggleBtn.textContent = 'Close Variants';
+      toggleBtn.className = 'btn btn__primary btn--width-full btn--height-xs btn--text-sm';
+    } else {
+      toggleBtn.textContent = '+ Show Variants';
+      toggleBtn.className = 'btn btn__secondary btn--width-full btn--height-xs btn--mini-accent';
+    }
+  }
+
   function openVariantsSubRow() {
     if (variantsRow) return variantsRow;
 
@@ -360,10 +380,7 @@ function createModelRow(model) {
 
     const anchorRow = addVariantRow || tr;
     anchorRow.after(variantsRow);
-    if (toggleBtn) {
-      toggleBtn.textContent = 'Close Variants';
-      toggleBtn.className = 'btn btn__primary btn--width-full btn--height-xs btn--text-sm';
-    }
+    syncVariantsToggleButton();
     tr.classList.add('admin-row--expanded');
     return variantsRow;
   }
@@ -381,6 +398,9 @@ function createModelRow(model) {
     variantsRow.destroy?.();
     variantsRow.remove();
     variantsRow = null;
+
+    syncVariantsToggleButton();
+    tr.classList.remove('admin-row--expanded');
 
     if (toggleBtn) {
       toggleBtn.textContent = 'Show Variants';
@@ -464,12 +484,14 @@ function createModelRow(model) {
     const deleteBtn = createActionButton(
       'Delete Model',
       'btn btn__secondary btn--width-full btn--height-xs btn--delete',
-      () => onDeleteModel(model, tr, variantsRow, addVariantRow)
+      () => onDeleteModel(model, tr, () => ({ variantsRow, addVariantRow }))
     );
 
     toggleBtn = createActionButton(
       variantsRow ? 'Close Variants' : '+ Show Variants',
-      'btn btn__secondary btn--width-full btn--height-xs btn--mini-accent',
+      variantsRow
+        ? 'btn btn__primary btn--width-full btn--height-xs btn--text-sm'
+        : 'btn btn__secondary btn--width-full btn--height-xs btn--mini-accent',
       () => {
         if (variantsRow) {
           closeVariantsSubRow();
@@ -547,7 +569,6 @@ function addModelRow() {
   const existingRow = tbody.querySelector('[data-new-model-row="true"]');
   if (existingRow) {
     existingRow._cleanup?.();
-    existingRow.remove();
     return;
   }
 
