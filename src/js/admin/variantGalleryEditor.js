@@ -40,7 +40,7 @@ export function createVariantGalleryEditor(model, variant, { onGalleryUpdated } 
 
   const title = document.createElement('span');
   title.className = 'variant-gallery-editor__title';
-  title.textContent = 'Call gallery (drag and drop cards to change the order):';
+  title.textContent = 'Edit gallery (drag and drop cards to change the order):';
 
   const fileInput = document.createElement('input');
   fileInput.type = 'file';

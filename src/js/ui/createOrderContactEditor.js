@@ -1,4 +1,5 @@
 import { escapeHtml } from '../utils/escapeHtml.js';
+import { formatPrice } from '../utils/formatPriceForEdit.js';
 
 export function createOrderContactEditor(order) {
     if (!order) {
@@ -16,7 +17,7 @@ export function createOrderContactEditor(order) {
                 item.variant?.title ||
                 item.variant?.sku ||
                 item.variantId;
-            return `<li>${escapeHtml(title)} — ${escapeHtml(item.quantity)} × $${escapeHtml(item.price)}</li>`;
+            return `<li>${escapeHtml(title)} — ${escapeHtml(item.quantity)} × ${escapeHtml(formatPrice(item.price))}</li>`;
         })
         .join('');
 
@@ -46,10 +47,10 @@ export function createOrderContactEditor(order) {
 
             <ul class="order-editor__items">${itemsSummary}</ul>
             <div class="order-editor__totals">
-                <span>Subtotal: $${escapeHtml(order.subtotal ?? 0)}</span>
-                <span>Discount: $${escapeHtml(order.discount ?? 0)}</span>
-                <span>Shipping: $${escapeHtml(order.shippingCost ?? 0)}</span>
-                <strong>Total: $${escapeHtml(order.totalPrice ?? 0)}</strong>
+                <span>Subtotal: ${escapeHtml(formatPrice(order.subtotal))}</span>
+                <span>Discount: ${escapeHtml(formatPrice(order.discount))}</span>
+                <span>Shipping: ${escapeHtml(formatPrice(order.shippingCost))}</span>
+                <strong>Total: ${escapeHtml(formatPrice(order.totalPrice))}</strong>
             </div>
 
             <button type="submit" class="btn btn__primary btn--height-xs">

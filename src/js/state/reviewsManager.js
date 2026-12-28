@@ -31,7 +31,7 @@ function resetStarRating(container = document.getElementById('star-rating')) {
     });
 }
 
-function bindStarRating(container = document.getElementById('star-rating')) {
+export function bindStarRating(container = document.getElementById('star-rating')) {
     if (!container) return;
     const stars = container.querySelectorAll('.star-rating__item');
 
@@ -77,7 +77,6 @@ export async function fetchSuitcaseReviews(suitcaseId) {
     );
     const json = await parseJsonResponse(response);
 
-    console.log('review : ', json.data);
     return json.data || { stats: { averageRating: 0, totalReviews: 0 }, reviews: [] };
 }
 

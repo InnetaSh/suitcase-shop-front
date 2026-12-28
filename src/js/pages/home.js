@@ -167,7 +167,6 @@ function renderProductsBlock(isSelected, products, blockName, containerId) {
 async function initProducts() {
     try {
         const products = await getProducts();
-        console.log('Products:', products);
 
         renderProductsBlock(
             true,

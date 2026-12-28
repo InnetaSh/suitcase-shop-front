@@ -40,7 +40,6 @@
 .account {
     &-sidebar {
         flex: 0 0 25%;
-        max-width: 30%;
         min-width: 260px;
         max-width: 400px;
         position: relative;
@@ -80,6 +79,7 @@
 
     &__details {
         @include flex-center(row, space-between, center);
+
         width: 100%;
 
         &-title {
@@ -98,6 +98,7 @@
 
     &__item {
         @include flex-center(row, space-between, center);
+
         position: relative;
         width: calc(100% - 25px);
         margin-left: 25px;
@@ -105,6 +106,7 @@
 
         &-wrap {
             @include flex-center(column, space-between, flex-start);
+
             width: 100%;
         }
 
@@ -154,6 +156,7 @@
 
     &__underline {
         @include full-width;
+
         margin: 10px 0;
         height: 2px;
         background-color: var(--color-primary);
@@ -163,7 +166,6 @@
 .my-order-card__actions-btn,
 .order-edit-actions {
     @include flex-center(row, space-between, center);
-
     @include full-width;
 
     margin-top: 15px;

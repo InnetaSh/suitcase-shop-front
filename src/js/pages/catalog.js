@@ -1,21 +1,26 @@
 import { loadLayout } from '../ui/layoutLoader.js';
 import { initHeader } from '../ui/header.js';
-
-import { bestSetsData } from '../data/bestSetsData.js';
-import { filtersData } from '../data/filtersData.js';
-import { updateCartCounter, initCartButtonHandler } from '../state/cartManager.js';
-import { initCustomSelect } from '../state/selectManager.js';
-import { getCatalogPage } from '../api/productsService.js';
-import { createProductCard } from '../ui/createProductCard.js';
-import { escapeHtml } from '../utils/escapeHtml.js';
-
-import { showToast } from '../utils/toast.js';
 import {
     showSkeletonGrid,
     clearLoadingState,
     showEmptyState,
     showLoadError,
 } from '../ui/loadingState.js';
+import { createProductCard } from '../ui/createProductCard.js';
+
+import { bestSetsData } from '../data/bestSetsData.js';
+import { filtersData } from '../data/filtersData.js';
+
+import { updateCartCounter, initCartButtonHandler } from '../state/cartManager.js';
+import { initCustomSelect } from '../state/selectManager.js';
+
+import { getCatalogPage } from '../api/productsService.js';
+
+
+import { escapeHtml } from '../utils/escapeHtml.js';
+import { showToast } from '../utils/toast.js';
+import { formatPrice } from '../utils/formatPriceForEdit.js';
+
 
 let currentProducts = [];
 let currentPage = 1;
@@ -326,9 +331,9 @@ function initSidebar() {
 }
 
 function createSidebarCard(item) {
-    const fixedImageUrl = escapeHtml(`../../${item.image}`);
+    const fixedImageUrl = escapeHtml(`${item.image}`);
     const title = escapeHtml(item.title);
-    const price = escapeHtml(item.price);
+    const price = escapeHtml(formatPrice(item.price));
 
     return `
         <div class="sidebar-product">
@@ -338,7 +343,7 @@ function createSidebarCard(item) {
                 <div class="sidebar-product__rating">
                     ${renderStars(item.rating)}
                 </div>
-                <span class="sidebar-product__price">$${price}</span>
+                <span class="sidebar-product__price">${price}</span>
             </div>
         </div>
     `;

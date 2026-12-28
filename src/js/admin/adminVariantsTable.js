@@ -1,7 +1,8 @@
 import { createVariantGalleryEditor } from '../admin/variantGalleryEditor.js';
 import { filtersData } from '../data/filtersData.js';
-import { createVariantImageEditor } from '../admin/createVariantImageEditor.js'
+import { createVariantImageEditor } from '../admin/createVariantImageEditor.js';
 import { showToast } from '../utils/toast.js';
+import { formatPrice } from '../utils/formatPriceForEdit.js';
 
 export function createActionButton(text, className, onClick) {
   const btn = document.createElement('button');
@@ -82,7 +83,6 @@ export function createAddVariantOnlyRow(
   const saleTd = document.createElement('div');
   const actionsTd = document.createElement('div');
 
-  // skuTd.className = 'admin-table__th';
   mainImage.className = 'admin-table__th';
   colorTd.className = 'admin-table__th';
   sizeTd.className = 'admin-table__th';
@@ -90,11 +90,11 @@ export function createAddVariantOnlyRow(
   stockTd.className = 'admin-table__th';
   reservedTd.className = 'admin-table__th';
   saleTd.className = 'admin-table__th';
-  actionsTd.className = 'admin-table__th admin-table__th admin-table__actions';
+  actionsTd.className = 'admin-table__th admin-table__actions';
 
+  let mainImageInput = null;
   let mainImageFile = null;
   let previewUrl = null;
-  let mainImageInput = null;
 
   const imageEditor = createVariantImageEditor({
     initialSrc: '',
@@ -160,7 +160,6 @@ export function createAddVariantOnlyRow(
       ...(mainImageFile ? { imageFile: mainImageFile } : {}),
     };
 
-
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving...';
 
@@ -173,18 +172,23 @@ export function createAddVariantOnlyRow(
       const newVariant =
         created && typeof created === 'object'
           ? {
-            ...payload,
-            ...created,
-            stock: created.stock ?? {
-              inStock: created.inStock ?? payload.inStock,
-              reserved: created.reserved ?? 0,
-            },
-          }
+              ...payload,
+              ...created,
+              stock: created.stock ?? {
+                inStock: created.inStock ?? payload.inStock,
+                reserved: created.reserved ?? 0,
+              },
+            }
           : {
-            id: `temp-${Date.now()}`,
-            ...payload,
-            stock: { inStock: payload.inStock, reserved: 0 },
-          };
+              id: `temp-${Date.now()}`,
+              ...payload,
+              stock: { inStock: payload.inStock, reserved: 0 },
+            };
+
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
 
       onCreated?.(newVariant);
     } catch (err) {
@@ -196,13 +200,16 @@ export function createAddVariantOnlyRow(
   });
 
   const cancelBtn = createActionButton('Cancel', 'btn btn__secondary btn--width-full btn--height-xs', () => {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+    }
     onClose?.();
   });
 
   actionsTd.append(saveBtn, cancelBtn);
 
   tableBody.append(
-    // skuTd,
     mainImage,
     colorTd,
     sizeTd,
@@ -214,7 +221,7 @@ export function createAddVariantOnlyRow(
   );
   tr.append(tableBody);
 
-  tr.focusSku = () => mainImageInput.focus();
+  tr.focusSku = () => mainImageInput?.focus?.();
   return tr;
 }
 
@@ -224,7 +231,7 @@ export function createVariantsSubRow(
 ) {
   const variants = Array.isArray(model.variants) ? model.variants : [];
 
-  const tr = document.createElement('tr');
+  const tr = document.createElement('div');
   tr.className = 'admin-table__body';
 
   const td = document.createElement('div');
@@ -245,13 +252,12 @@ export function createVariantsSubRow(
   const headers = ['SKU', 'Main Image', 'Color', 'Size', 'Price', 'Stock', 'Reserved', 'Sale', 'Actions'];
 
   headers.forEach((label) => {
-    const th = document.createElement('th');
+    const th = document.createElement('div');
     th.textContent = label;
     th.className = 'admin-table__th';
     tableHead.append(th);
   });
   tr.append(tableHead);
-
 
   const variantRows = [];
 
@@ -264,7 +270,6 @@ export function createVariantsSubRow(
     variantRows.push(variantRow);
     tr.append(variantRow);
   });
-
 
   tr.hasDirtyVariants = () =>
     variantRows.some((row) => row.hasUnsavedChanges?.());
@@ -280,6 +285,7 @@ export function createVariantsSubRow(
 
   return tr;
 }
+
 export function createVariantRow(
   variant,
   model,
@@ -303,6 +309,7 @@ export function createVariantRow(
   const reservedTd = document.createElement('div');
   const saleTd = document.createElement('div');
   const actionsTd = document.createElement('div');
+
   skuTd.className = 'admin-table__th';
   mainImage.className = 'admin-table__th';
   colorTd.className = 'admin-table__th';
@@ -311,9 +318,8 @@ export function createVariantRow(
   stockTd.className = 'admin-table__th';
   reservedTd.className = 'admin-table__th';
   saleTd.className = 'admin-table__th';
-  actionsTd.className = 'admin-table__th admin-table__th admin-table__actions';
+  actionsTd.className = 'admin-table__th admin-table__actions';
 
-  let mainImageInput = null;
   let colorInput = null;
   let sizeInput = null;
   let priceInput = null;
@@ -341,7 +347,6 @@ export function createVariantRow(
       previewUrl = null;
     }
     mainImageFile = null;
-    mainImageInput = null;
   }
 
   row.hasUnsavedChanges = hasUnsavedChanges;
@@ -409,7 +414,6 @@ export function createVariantRow(
       },
     });
 
-    mainImageInput = imageEditor.input;
     mainImage.append(imageEditor.wrapper);
 
     colorInput = createSelectFromOptions(
@@ -431,7 +435,7 @@ export function createVariantRow(
     priceInput.min = '0';
     priceInput.step = '0.01';
     priceInput.className = 'admin-input admin-input--sm';
-    priceInput.value = variant.price != null ? String(variant.price) : '0';
+    priceInput.value = variant.price != null ? String(formatPrice(variant.price)) : '0';
     priceTd.append(priceInput);
 
     stockInput = document.createElement('input');
@@ -450,7 +454,6 @@ export function createVariantRow(
     saleCheckbox.checked = Boolean(variant.salesStatus);
     saleTd.append(saleCheckbox);
   }
-
 
   function closeGallerySubRowIfOpen() {
     const nextRow = row.nextElementSibling;
@@ -485,10 +488,11 @@ export function createVariantRow(
               : null;
 
           const finalStock = saved?.stock?.inStock ?? saved?.inStock ?? nextStock;
+          const nextMainImage = saved?.mainImage ?? variant.mainImage;
 
           Object.assign(variant, saved || updatedPayload, {
             sku: saved?.sku ?? variant.sku,
-            mainImage: saved?.mainImage ?? (previewUrl ? previewUrl : variant.mainImage),
+            mainImage: nextMainImage,
             stock: variant.stock
               ? { ...variant.stock, inStock: finalStock }
               : variant.stock,
@@ -541,17 +545,17 @@ export function createVariantRow(
         nextRow.remove();
 
         galleryBtn.textContent = 'Open gallery';
-        galleryBtn.classList = 'btn  btn__secondary btn--width-full btn--height-xs';
+        galleryBtn.className = 'btn btn__secondary btn--width-full btn--height-xs';
         return;
       }
 
       galleryBtn.textContent = 'Close Gallery';
-      galleryBtn.classList = 'btn  btn__primary btn--width-full btn--height-xs btn--text-sm';
+      galleryBtn.className = 'btn btn__primary btn--width-full btn--height-xs btn--text-sm';
 
-      const galleryRow = document.createElement('tr');
+      const galleryRow = document.createElement('div');
       galleryRow.className = 'variant-gallery-row';
 
-      const galleryTd = document.createElement('td');
+      const galleryTd = document.createElement('div');
       galleryTd.className = 'admin-table__gallery';
 
       const editor = createVariantGalleryEditor(model, variant);

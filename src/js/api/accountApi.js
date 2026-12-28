@@ -63,6 +63,5 @@ export async function updateOrderContact(orderId, payload) {
         }),
     });
     const json = await parseResponse(response);
-    console.log("update:", json?.data);
     return json?.data?.order ?? json?.data ?? json?.order ?? json;
 }

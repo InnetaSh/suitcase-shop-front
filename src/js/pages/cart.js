@@ -12,9 +12,10 @@ import { escapeHtml } from '../utils/escapeHtml.js';
 import { getAvailableStock } from '../utils/stock.js';
 import { formatPhoneForEdit } from '../utils/formatPhoneForEdit.js';
 import { showToast } from '../utils/toast.js';
+import { formatPrice } from '../utils/formatPriceForEdit.js';
 
 import { showSpinner, clearLoadingState, showLoadError } from '../ui/loadingState.js';
-import {prefillCheckoutContacts} from '../ui/prefillCheckoutContacts.js';
+import { prefillCheckoutContacts } from '../ui/prefillCheckoutContacts.js';
 
 const SHIPPING_COST = 30;
 const DISCOUNT_THRESHOLD = 3000;
@@ -146,9 +147,9 @@ function renderCart() {
         const imageUrl = escapeHtml(product.image);
         const productName = escapeHtml(product.name);
         const variantId = escapeHtml(product.variantId);
-        const price = escapeHtml(product.price);
+        const price = escapeHtml(formatPrice(product.price));
         const quantity = escapeHtml(product.quantity);
-        const total = escapeHtml(itemTotal);
+        const total = escapeHtml(formatPrice(itemTotal));
 
         const rawStock = Number(product.stock);
         const hasStockLimit = product.stock != null && Number.isFinite(rawStock);
@@ -165,7 +166,7 @@ function renderCart() {
             <img src="${imageUrl}" alt="${productName}">
         </div>
         <div class="custom-table__col custom-table__col--title">${productName}</div>
-        <div class="custom-table__col custom-table__col--price">$${price}</div>
+        <div class="custom-table__col custom-table__col--price">${price}</div>
         <div class="custom-table__col custom-table__col--quantity">
             <div class="btn btn__quantity">
                <button type="button" class="btn__quantity--decrease${decreaseDisabledClass}" data-variant-id="${variantId}" ${isMinQuantity ? 'aria-disabled="true"' : ''}>-</button>
@@ -173,7 +174,7 @@ function renderCart() {
                 <button type="button" class="btn__quantity--increase${increaseDisabledClass}" data-variant-id="${variantId}" ${isMaxStock ? 'aria-disabled="true"' : ''}>+</button>
             </div>
         </div>
-        <div class="custom-table__col custom-table__col--total">$${total}</div>
+        <div class="custom-table__col custom-table__col--total">${total}</div>
         <div class="custom-table__col custom-table__col--delete">
             <button type="button" class="cart-table__delete-btn" data-variant-id="${variantId}">
                 <img src="/assets/icons/ui/remove.svg" alt="Remove icon" class="dropdown-icon">
@@ -199,10 +200,10 @@ function calculateCartPreview(items) {
 }
 
 function renderTotals({ subtotal, discount, shippingCost, totalPrice }) {
-    if (subTotalEl) subTotalEl.textContent = `$${subtotal.toFixed(2)}`;
-    if (discountEl) discountEl.textContent = `-$${discount.toFixed(2)}`;
-    if (shippingEl) shippingEl.textContent = `$${shippingCost.toFixed(2)}`;
-    if (grandTotalEl) grandTotalEl.textContent = `$${totalPrice.toFixed(2)}`;
+    if (subTotalEl) subTotalEl.textContent = formatPrice(subtotal);
+    if (discountEl) discountEl.textContent = discount > 0 ? formatPrice(-discount) : formatPrice(0);
+    if (shippingEl) shippingEl.textContent = formatPrice(shippingCost);
+    if (grandTotalEl) grandTotalEl.textContent = formatPrice(totalPrice);
 }
 
 function updateTotals() {
@@ -325,7 +326,6 @@ export function initCheckout() {
         checkoutBtn.textContent = 'Processing...';
 
         try {
-            console.log('orderPayload:', JSON.stringify(orderPayload, null, 2));
             const createdOrder = await createOrder(orderPayload);
 
             cartData = [];

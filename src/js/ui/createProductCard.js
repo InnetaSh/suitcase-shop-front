@@ -1,5 +1,7 @@
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { getAvailableStock } from '../utils/stock.js';
+import { formatPrice } from '../utils/formatPriceForEdit.js';
+
 import { createOutOfStockElement } from '../state/cartManager.js';
 
 const outOfStockHtml = createOutOfStockElement().outerHTML;
@@ -12,7 +14,7 @@ export function createProductCard(item, isSelected) {
     const productId = escapeHtml(item.id ?? '');
     const variantId = escapeHtml(item.variantId ?? item.id ?? '');
     const productName = escapeHtml(item.name ?? '');
-    const price = escapeHtml(item.price ?? '');
+    const price = escapeHtml(formatPrice(item.price));
     const imageUrl = escapeHtml(item.imageUrl ?? '');
 
     const hasStock = item.stock != null;
@@ -51,7 +53,7 @@ export function createProductCard(item, isSelected) {
 
             <div class="product-card__content">
                 <h3 class="product-card__title">${productName}</h3>
-                <p class="product-card__price">$${price}</p>
+                <p class="product-card__price">${price}</p>
 
                 <div class="product-card__actions">
                     ${action}

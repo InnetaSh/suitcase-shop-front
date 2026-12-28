@@ -458,6 +458,7 @@
     &--hide {
         display: none;
     }
+
     &__form-container{
         width: 100%;
         margin-bottom: 20px;
@@ -473,6 +474,7 @@
     &__header {
         @include flex-center(row, space-between, center);
         @include full-width;
+
         margin-bottom: 20px;
     }
 
@@ -486,6 +488,7 @@
 
         &--list {
             @include flex-center(column, flex-start, flex-start);
+
             width: 100%;
         }
     }
@@ -532,6 +535,7 @@
     &__header {
         @include flex-center(row, space-between, center);
         @include full-width;
+
         gap: 20px;
     }
 
@@ -660,11 +664,14 @@
         margin-top: 13px;
         margin-bottom: 11px;
     }
+
     &--btn{
          @include flex-center(row, center, center);
+
         width: 100%;
     }
 }
+
 .product-details__state {
     &.is-hidden {
         display: none;

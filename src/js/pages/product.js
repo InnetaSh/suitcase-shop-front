@@ -1,9 +1,14 @@
 import { loadLayout } from '../ui/layoutLoader.js';
 import { initHeader } from '../ui/header.js';
 import { createProductCard } from '../ui/createProductCard.js';
+import { formatPrice } from '../utils/formatPriceForEdit.js';
 
 import { filtersData } from '../data/filtersData.js';
-import { loadAndRenderReviews, initReviewForm } from '../state/reviewsManager.js';
+import {
+  loadAndRenderReviews,
+  initReviewForm,
+  bindStarRating
+} from '../state/reviewsManager.js';
 
 import { updateCartCounter, initCartButtonHandler, addToCart } from '../state/cartManager.js';
 import { initCustomSelect } from '../state/selectManager.js';
@@ -28,6 +33,7 @@ const appState = {
   currentVariants: null,
   filtersData: null,
 };
+const PLACEHOLDER_IMAGE = '/assets/images/placeholder-suitcase.avif';
 
 function getProductStateContainer() {
   return (
@@ -104,9 +110,8 @@ async function initProductPage() {
     initTabs(product);
     initAddToCart(product);
     await GetLikesProducts(model.id);
-    await loadAndRenderReviews(product);
     initReviewForm(product);
-    initStarRating();
+    bindStarRating();
   } catch (error) {
     console.error('Error loading product details or filters:', error);
     const container = getProductStateContainer();
@@ -118,11 +123,11 @@ async function initProductPage() {
   }
 }
 
-function renderProductUI(product, filtersData) {
+function renderProductUI(product) {
   const titleEl = document.getElementById('product-title');
   const priceEl = document.getElementById('product-price');
   if (titleEl) titleEl.textContent = product.name;
-  if (priceEl) priceEl.textContent = `$${product.price}`;
+  if (priceEl) priceEl.textContent = formatPrice(product.price);
 
   const mainImgEl = document.getElementById('product-main-img');
   const thumbsContainer = document.getElementById('product-thumbnails');
@@ -138,8 +143,12 @@ function renderProductUI(product, filtersData) {
 
   const imageUrl = product.imageUrl || gallery[0] || '';
 
-  if (mainImgEl && imageUrl) {
-    mainImgEl.src = imageUrl;
+  if (mainImgEl) {
+    mainImgEl.onerror = () => {
+      mainImgEl.onerror = null;
+      mainImgEl.src = PLACEHOLDER_IMAGE;
+    };
+    mainImgEl.src = imageUrl || PLACEHOLDER_IMAGE;
     mainImgEl.alt = product.name || '';
   }
 
@@ -155,8 +164,12 @@ function renderProductUI(product, filtersData) {
       btn.setAttribute('data-src', imgSrc);
 
       const img = document.createElement('img');
-      img.src = imgSrc;
       img.alt = `${product.name || 'Thumbnail'} ${index + 1}`;
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = PLACEHOLDER_IMAGE;
+      };
+      img.src = imgSrc || PLACEHOLDER_IMAGE;
 
       btn.appendChild(img);
 
@@ -444,20 +457,4 @@ function updateStarRating(stars, selectedValue) {
       checkbox.checked = value <= selectedValue;
     }
   });
-}
-
-function initSingleStarRating(rating) {
-  const stars = rating.querySelectorAll('.star-rating__item');
-
-  stars.forEach((star) => {
-    star.addEventListener('change', () => {
-      const selectedValue = Number(star.dataset.value);
-      updateStarRating(stars, selectedValue);
-    });
-  });
-}
-
-function initStarRating() {
-  const starRatings = document.querySelectorAll('.star-rating');
-  starRatings.forEach(initSingleStarRating);
 }

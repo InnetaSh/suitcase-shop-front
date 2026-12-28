@@ -33,7 +33,6 @@ export function renderReviewCardHtml(review, { isReply = false } = {}) {
     const starsHtml = hasRating ? renderStarsHtml(review.rating) : '';
 
     const replies = Array.isArray(review?.replies) ? review.replies : [];
-    console.log('review:', review);
     const repliesHtml =
         replies.length > 0
             ? `

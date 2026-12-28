@@ -61,10 +61,11 @@
                 <div class="feedback-section__content">
                     <div class="feedback-section__header">
                         <h2 class="feedback-section__title">Your Feedback Is Much Appreciated!</h2>
-                        <p class="feedback-section__subtitle">We will contact you when you complete the following form!
+                        <p class="feedback-section__subtitle">
+                            Demo form: messages are validated locally and are not sent to a server yet.
                         </p>
                     </div>
-                    <form class="form feedback-form" action="#" method="POST">
+                    <form class="form feedback-form" action="#" method="POST" data-demo="true">
 
                         <div class="form__field">
                             <label class="form__label--black" for="name">
@@ -77,7 +78,6 @@
                             <label class="form__label--black" for="email">
                                 Your Email Address
                                 <span class="pink-star">*</span></label>
-                            </label>
                             <input class="form__input form__input--pink form__input--sm" type="email" id="email"
                                 required>
                         </div>
@@ -86,7 +86,6 @@
                             <label class="form__label--black" for="topic">
                                 Topic
                                 <span class="pink-star">*</span></label>
-                            </label>
                             <input class="form__input form__input--pink form__input--sm" type="text" id="topic"
                                 required>
                         </div>
@@ -100,8 +99,8 @@
                                 required></textarea>
                         </div>
 
-                        <button class="btn btn__primary btn--width-xxs btn--height-xs btn__full-width-tablet"
-                            type="submit">SEND</button>
+                        <button class="btn btn__primary btn--width-xxs btn--height-xs btn--width-full"
+                            type="submit" title="Demo mode: message is not sent">SEND (DEMO)</button>
                     </form>
                 </div>
             </div>

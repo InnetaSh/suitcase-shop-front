@@ -43,7 +43,6 @@ async function fetchModelsFromApi({ signal, query = {} } = {}) {
 
     const response = await apiFetch(url, signal ? { signal } : undefined);
     const dataJson = await parseJsonResponse(response);
-console.log("response:", dataJson);
     if (Array.isArray(dataJson?.data?.items)) {
         return {
             items: dataJson.data.items,
@@ -87,7 +86,6 @@ export async function getModelsFull({ forceRefresh = false, signal } = {}) {
 
 export async function getCatalogPage(query = {}, { signal } = {}) {
     const { items, meta } = await fetchModelsFromApi({ signal, query });
-    console.log("items:", items);
     return {
         items: mapVariantItemsToCards(items),
         meta,
@@ -124,6 +122,7 @@ export async function getRecommendations({ excludeModelId, limit = 4, signal } =
         signal ? { signal } : undefined
     );
     const dataJson = await parseJsonResponse(response);
+    console.log("dataJson?.data:",dataJson?.data);
     const rawItems = Array.isArray(dataJson?.data) ? dataJson.data : [];
 
     return rawItems.map((variant) => mapVariantItemToCard(variant, variant.model));

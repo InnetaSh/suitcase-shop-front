@@ -1,6 +1,6 @@
 import { loadLayout } from '../ui/layoutLoader.js';
 import { initHeader } from '../ui/header.js';
-import { getCurrentUser, restoreAuthOnStart } from '../state/authManager.js';
+import { restoreAuthOnStart } from '../state/authManager.js';
 import { showToast } from '../utils/toast.js';
 import { setFieldError } from '../utils/fieldError.js';
 import { confirmAction } from '../utils/confirmAction.js';
@@ -29,6 +29,8 @@ let currentProducts = [];
 let searchQuery = '';
 let sortValue = 'default';
 
+const PLACEHOLDER_IMAGE = '/assets/images/placeholder-suitcase.avif';
+
 document.addEventListener('DOMContentLoaded', async () => {
   const allowed = await guardAdminAccess();
   if (!allowed) return;
@@ -46,11 +48,19 @@ document.addEventListener('DOMContentLoaded', async () => {
           ? raw.data
           : [];
     currentProducts = [...allModels];
-    renderCatalogPage(allModels);
+    renderCatalogPage(currentProducts);
 
-    initCustomSelect('select-sorting', filtersData.sortingModels, 'Choose sorting', () => {
-      applySorting();
-    }, true);
+    initCustomSelect(
+      'select-sorting',
+      filtersData.sortingModels,
+      'Choose sorting',
+      (selectedValue) => {
+        const selectEl = document.getElementById('select-sorting');
+        sortValue = selectedValue || selectEl?.dataset?.value || selectEl?.value || 'default';
+        applySorting();
+      },
+      true
+    );
 
     const addModelButton = createActionButton(
       '+ Add Model',
@@ -95,33 +105,16 @@ function initProductSearch() {
   if (!searchInput || !searchBtn) return;
 
   function applySearch() {
-    const searchValue = searchInput.value.trim().toLowerCase();
-
-    if (!searchValue) {
-      renderCatalogPage(allModels);
-      return;
-    }
-
-    const foundProducts = allModels.filter((product) => {
-      const title = (product.title || product.name || '').toLowerCase();
-      const brand = (product.brand || '').toLowerCase();
-      const category = (product.category || '').toLowerCase();
-
-      return (
-        title.includes(searchValue) ||
-        brand.includes(searchValue) ||
-        category.includes(searchValue)
-      );
-    });
-
-    renderCatalogPage(foundProducts);
+    searchQuery = searchInput.value.trim();
+    applyFilters();
   }
 
   searchBtn.addEventListener('click', applySearch);
 
   searchInput.addEventListener('input', () => {
     if (!searchInput.value.trim()) {
-      renderCatalogPage(allModels);
+      searchQuery = '';
+      applyFilters();
     }
   });
 
@@ -172,7 +165,7 @@ function sortModels(list, mode) {
   }
 }
 
-function renderCatalogPage(models = allModels) {
+function renderCatalogPage(models = currentProducts) {
   const tbody = document.getElementById('adminProductsTbody');
   if (!tbody) return;
 
@@ -193,6 +186,22 @@ function renderCatalogPage(models = allModels) {
 
   const rows = models.map((model) => createModelRow(model));
   tbody.append(...rows);
+}
+
+function validateModelFields(titleInput, brandInput, data) {
+  if (!data.title) {
+    setFieldError(titleInput, 'Model title cannot be empty');
+    titleInput.focus();
+    return false;
+  }
+
+  if (data.brand.length < 2) {
+    setFieldError(brandInput, 'Brand must be at least 2 characters long');
+    brandInput.focus();
+    return false;
+  }
+
+  return true;
 }
 
 function createModelRow(model) {
@@ -276,7 +285,7 @@ function createModelRow(model) {
         img.className = 'admin-table__product-card__image';
         img.onerror = () => {
           img.onerror = null;
-          img.src = '/assets/images/placeholder-suitcase.png';
+          mainImgEl.src = PLACEHOLDER_IMAGE;
         };
         imgBox.append(img);
       }
@@ -340,6 +349,11 @@ function createModelRow(model) {
     brandInput.className = 'admin-input';
     brandInput.placeholder = 'Brand';
     brandInput.value = model.brand || '';
+    brandInput.addEventListener('input', () => {
+      if (brandInput.value.trim().length >= 2) {
+        setFieldError(brandInput, '');
+      }
+    });
 
     titleTd.append(titleInput, brandInput);
 
@@ -389,7 +403,7 @@ function createModelRow(model) {
     if (!variantsRow) return;
 
     if (variantsRow.hasDirtyVariants?.()) {
-      showToast('Some variants have unsaved changes.', 'warning')
+      showToast('Some variants have unsaved changes.', 'warning');
       variantsRow.focusFirstDirtyVariant?.();
       return;
     }
@@ -400,12 +414,6 @@ function createModelRow(model) {
     variantsRow = null;
 
     syncVariantsToggleButton();
-    tr.classList.remove('admin-row--expanded');
-
-    if (toggleBtn) {
-      toggleBtn.textContent = 'Show Variants';
-      toggleBtn.className = 'btn btn__secondary btn--width-full btn--height-xs';
-    }
     tr.classList.remove('admin-row--expanded');
   }
 
@@ -425,9 +433,7 @@ function createModelRow(model) {
             ...(mainImageFile ? { imageFile: mainImageFile } : {}),
           };
 
-          if (!updatedData.title) {
-            setFieldError(titleInput, 'Model title cannot be empty');
-            titleInput.focus();
+          if (!validateModelFields(titleInput, brandInput, updatedData)) {
             return;
           }
 
@@ -484,7 +490,7 @@ function createModelRow(model) {
     const deleteBtn = createActionButton(
       'Delete Model',
       'btn btn__secondary btn--width-full btn--height-xs btn--delete',
-      () => onDeleteModel(model, tr, () => ({ variantsRow, addVariantRow }))
+      () => onDeleteModel(model, tr, variantsRow, addVariantRow)
     );
 
     toggleBtn = createActionButton(
@@ -642,6 +648,11 @@ function addModelRow() {
     brandInput.className = 'admin-input';
     brandInput.placeholder = 'Brand';
     brandInput.value = '';
+    brandInput.addEventListener('input', () => {
+      if (brandInput.value.trim().length >= 2) {
+        setFieldError(brandInput, '');
+      }
+    });
 
     titleTd.append(titleInput, brandInput);
 
@@ -675,9 +686,7 @@ function addModelRow() {
           ...(mainImageFile ? { imageFile: mainImageFile } : {}),
         };
 
-        if (!newModelData.title) {
-          setFieldError(titleInput, 'Model title cannot be empty');
-          titleInput.focus();
+        if (!validateModelFields(titleInput, brandInput, newModelData)) {
           return;
         }
 
@@ -689,8 +698,7 @@ function addModelRow() {
 
           if (createdModel && typeof createdModel === 'object') {
             allModels.unshift(createdModel);
-            currentProducts = [...allModels];
-            renderCatalogPage(allModels);
+            applyFilters();
           }
 
           cleanupRow(tr);

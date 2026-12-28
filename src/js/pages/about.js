@@ -27,7 +27,7 @@ function renderFeatures(data, containerId) {
 
     container.innerHTML = data
         .map(item => {
-            const imageUrl = escapeHtml(`../../${item.image}`);
+            const imageUrl = escapeHtml(`${item.image}`);
             const title = escapeHtml(item.title);
             const text = escapeHtml(item.text);
 
@@ -53,7 +53,7 @@ function renderTeamCards(data, containerId) {
 
     container.innerHTML = data
         .map(item => {
-            const imageUrl = escapeHtml(`../../${item.image}`);
+            const imageUrl = escapeHtml(`${item.image}`);
             const name = escapeHtml(item.name);
             const altText = escapeHtml(item.title ?? item.name ?? '');
             const description = escapeHtml(item.description);

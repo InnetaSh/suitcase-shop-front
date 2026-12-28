@@ -1,18 +1,23 @@
 import { escapeHtml } from '../utils/escapeHtml.js';
+import { formatPrice } from '../utils/formatPriceForEdit.js';
+
 import { renderOrderContact } from './renderOrderContact.js';
+
+const PLACEHOLDER_IMAGE = '/assets/images/placeholder-suitcase.avif';
 
 export function createMyOrderCard(order, openEditorOnRender = false) {
     const rawId = String(order.id ?? '');
     const orderId = escapeHtml(rawId);
     const shippingAddress = order.shippingAddress ?? '';
     const phone = order.phone ?? '';
-    const subtotal = escapeHtml(order.subtotal ?? 0);
-    const discount = escapeHtml(order.discount ?? 0);
-    const shippingCost = escapeHtml(order.shippingCost ?? 0);
-    const totalPrice = escapeHtml(order.totalPrice ?? 0);
+    const subtotal = escapeHtml(formatPrice(order.subtotal));
+    const discount = escapeHtml(formatPrice(order.discount));
+    const shippingCost = escapeHtml(formatPrice(order.shippingCost));
+    const totalPrice = escapeHtml(formatPrice(order.totalPrice));
 
     const canEdit = order.status === 'PENDING';
     const showEditButton = canEdit && Boolean(openEditorOnRender);
+    const PLACEHOLDER_IMAGE = '/assets/images/placeholder-suitcase.avif';
 
     const editButtons = showEditButton
         ? `
@@ -71,10 +76,10 @@ export function createMyOrderCard(order, openEditorOnRender = false) {
             const imageUrl = escapeHtml(
                 variant.mainImage ||
                 variant.model?.mainImage ||
-                '/assets/images/placeholder-suitcase.png'
+                PLACEHOLDER_IMAGE
             );
             const quantity = escapeHtml(item.quantity ?? 0);
-            const price = escapeHtml(item.price ?? 0);
+            const price = escapeHtml(formatPrice(item.price));
 
             return `
                 <div class="my-order-card__item">
@@ -84,7 +89,8 @@ export function createMyOrderCard(order, openEditorOnRender = false) {
                                 src="${imageUrl}"
                                 alt="${title}"
                                 class="my-order-card__image"
-                                onerror="this.onerror=null;this.src='/assets/images/placeholder-suitcase.png';"
+                                onerror="this.onerror=null;this.src='${escapeHtml(PLACEHOLDER_IMAGE)}';"
+                                this.src = PLACEHOLDER_IMAGE;
                             />
                         </div>
                          <div class="my-order-card__item-wrap">
@@ -108,7 +114,7 @@ export function createMyOrderCard(order, openEditorOnRender = false) {
                              </div>
                             <div class="my-order-card__details">
                                 <span class="my-order-card__details-title ">Price:</span>
-                                <span class="my-order-card__details-item ">  $${price}</span>
+                                <span class="my-order-card__details-item ">  ${price}</span>
                              </div>
                      
                     </div>
@@ -141,19 +147,19 @@ export function createMyOrderCard(order, openEditorOnRender = false) {
             <div class="my-order-card__summary">
                 <div class="my-order-card__details">
                     <span class="my-order-card__details-title">Subtotal:</span>
-                    <span class="my-order-card__details-item">$${subtotal}</span>
+                    <span class="my-order-card__details-item"> ${subtotal}</span>
                 </div>
                 <div class="my-order-card__details">
                  <span class="my-order-card__details-title">Discount:</span>
-                    <span class="my-order-card__details-item"> $${discount}</span>
+                    <span class="my-order-card__details-item"> ${discount}</span>
                 </div>
                 <div class="my-order-card__details">
                  <span class="my-order-card__details-title">Shipping:</span>
-                    <span class="my-order-card__details-item"> $${shippingCost}</span>
+                    <span class="my-order-card__details-item"> ${shippingCost}</span>
                 </div>
                 <div class="my-order-card__details">
                  <span class="my-order-card__details-total ">Total:</span>
-                    <span class="my-order-card__details-total "> $${totalPrice}</span>
+                    <span class="my-order-card__details-total "> ${totalPrice}</span>
                 </div>
             </div>
             <div class="my-order-card__actions">

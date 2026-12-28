@@ -70,6 +70,7 @@
     &__social-link,
     &__action-link {
         @include flex-center(row, center, center);
+
         gap: 15px;
 
         img {

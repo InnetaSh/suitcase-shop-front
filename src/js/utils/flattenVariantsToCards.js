@@ -1,15 +1,19 @@
 export function flattenVariantsToCards(models = []) {
   return models.flatMap((model) => {
-    const variantSize = [];
-    const variantColor = [];
     for (const item of model.variants || []) {
       variantSize.push(item.size)
       variantColor.push(item.color)
     };
 
     const variants = model.variants || [];
+    const variantSize = Array.from(
+      new Set(variants.map((item) => item.size).filter(Boolean))
+    );
+    const variantColor = Array.from(
+      new Set(variants.map((item) => item.color).filter(Boolean))
+    );
+
     const fallbackImage = model.mainImage || '';
-console.log("variant:", variants);
     return variants.map((variant) => {
       const imageUrl = variant.mainImage || variant.gallery?.[0] || fallbackImage;
       const rawGallery = Array.isArray(variant.gallery) ? variant.gallery : [];
@@ -35,7 +39,7 @@ console.log("variant:", variants);
         category: model.category || '',
         blocks: Array.isArray(variant.blocks) ? variant.blocks : [],
         salesStatus: Boolean(variant.salesStatus ?? model.salesStatus),
-        rating: Number(model.rating ?? model.rating ?? 0),
+        rating: Number(model.rating ?? model.avgRating ?? 0),
         reviewsCount: Number(model.reviewsCount ?? 0),
         popularity: Number(variant.popularity ?? model.popularity ?? 0),
       };
@@ -71,7 +75,7 @@ export function mapVariantItemsToCards(variants = []) {
       category: model.category || '',
       blocks: Array.isArray(variant.blocks) ? variant.blocks : [],
       salesStatus: Boolean(variant.salesStatus ?? model.salesStatus),
-      rating: Number(variant.rating ?? model.rating ?? 0),
+      rating: Number(variant.rating ?? 0),
       reviewsCount: Number(variant.reviewsCount ?? model.reviewsCount ?? 0),
       popularity: Number(variant.popularity ?? model.popularity ?? 0),
     };

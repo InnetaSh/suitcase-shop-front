@@ -24,15 +24,14 @@ export async function prefillCheckoutContacts({
     bindInputTouched(phoneInput);
 
     let profile = getCurrentUser?.() ?? null;
-    console.log('profile for checkout:', profile);
     if (getAuthToken?.() && typeof fetchProfile === 'function') {
         try {
             const freshProfile = await fetchProfile();
             if (freshProfile) {
                 profile = { ...(profile || {}), ...freshProfile };
             }
-        } catch {
-    
+        } catch (error) {
+            console.warn('Failed to fetch fresh profile for checkout prefill:', error);
         }
     }
 
