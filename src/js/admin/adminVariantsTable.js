@@ -4,15 +4,6 @@ import { createVariantImageEditor } from '../admin/createVariantImageEditor.js';
 import { showToast } from '../utils/toast.js';
 import { formatPrice } from '../utils/formatPriceForEdit.js';
 
-export function createActionButton(text, className, onClick) {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = className;
-  btn.textContent = text;
-  btn.addEventListener('click', onClick);
-  return btn;
-}
-
 function createSelectFromOptions(options, currentValue = '', placeholder = '') {
   const select = document.createElement('select');
   select.className = 'admin-select admin-select--sm admin-input admin-input--sm';

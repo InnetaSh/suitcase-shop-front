@@ -1,4 +1,4 @@
-import { createActionButton } from './adminVariantsTable.js';
+import { createActionButton } from '../ui/createActionButton.js';
 import { updateVariantGalleryOnServer } from '../api/adminCatalogApi.js';
 import {showToast} from '../utils/toast.js';
 
