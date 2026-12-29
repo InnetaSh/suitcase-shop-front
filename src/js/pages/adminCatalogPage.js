@@ -1,6 +1,6 @@
 import { loadLayout } from '../ui/layoutLoader.js';
 import { initHeader } from '../ui/header.js';
-import { restoreAuthOnStart } from '../state/authManager.js';
+import { restoreAuthOnStart, isAdminUser } from '../state/authManager.js';
 import { showToast } from '../utils/toast.js';
 import { setFieldError } from '../utils/fieldError.js';
 import { confirmAction } from '../utils/confirmAction.js';
@@ -80,16 +80,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function guardAdminAccess() {
   try {
     const user = await restoreAuthOnStart();
-    const roles = Array.isArray(user?.roles)
-      ? user.roles.map((r) => String(r).toUpperCase())
-      : [String(user?.role || '').toUpperCase()];
-    const isAdmin = Boolean(user) && roles.includes('ADMIN');
-
-    if (!isAdmin) {
+    if (!user || !isAdminUser(user)) {
       window.location.replace('/index.html');
       return false;
     }
-
     return true;
   } catch (err) {
     console.error('Admin access check failed:', err);
@@ -285,7 +279,7 @@ function createModelRow(model) {
         img.className = 'admin-table__product-card__image';
         img.onerror = () => {
           img.onerror = null;
-          mainImgEl.src = PLACEHOLDER_IMAGE;
+          img.src = PLACEHOLDER_IMAGE;
         };
         imgBox.append(img);
       }
@@ -490,7 +484,7 @@ function createModelRow(model) {
     const deleteBtn = createActionButton(
       'Delete Model',
       'btn btn__secondary btn--width-full btn--height-xs btn--delete',
-      () => onDeleteModel(model, tr, variantsRow, addVariantRow)
+      () => onDeleteModel(model, tr, () => variantsRow, () => addVariantRow)
     );
 
     toggleBtn = createActionButton(
@@ -730,7 +724,7 @@ function addModelRow() {
   titleInput?.focus();
 }
 
-async function onDeleteModel(model, tr, variantsRow, addVariantRow) {
+async function onDeleteModel(model, tr, getVariantsRow, getAddVariantRow) {
   if (tr?.dataset.isDeleting === 'true') return;
   if (tr) tr.dataset.isDeleting = 'true';
 
@@ -763,6 +757,9 @@ async function onDeleteModel(model, tr, variantsRow, addVariantRow) {
     currentProducts = currentProducts.filter(
       (item) => item !== model && String(item.id) !== String(model.id)
     );
+
+    const variantsRow = getVariantsRow?.();
+    const addVariantRow = getAddVariantRow?.();
 
     variantsRow?.galleryEditor?.destroy?.();
     variantsRow?.destroy?.();

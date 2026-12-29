@@ -25,9 +25,12 @@ const FOCUSABLE_SELECTOR = [
     '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
+const REMEMBER_ME_KEY = 'suitcase_remember_me';
+
 let isRegisterMode = false;
 let previousFocusElement = null;
 let modalKeydownHandler = null;
+let restorePromise = null;
 
 export function isAuthenticated() {
     return Boolean(getCurrentUser() || getAuthToken());
@@ -59,6 +62,46 @@ function getUserDisplayName(user) {
     return user?.fullName || user?.name || user?.email || 'Account';
 }
 
+function getRememberMePreference() {
+    if (localStorage.getItem(REMEMBER_ME_KEY) === 'true') return true;
+    if (sessionStorage.getItem(REMEMBER_ME_KEY) === 'false') return false;
+    return Boolean(localStorage.getItem(USER_KEY));
+}
+
+function setRememberMePreference(rememberMe) {
+    localStorage.removeItem(REMEMBER_ME_KEY);
+    sessionStorage.removeItem(REMEMBER_ME_KEY);
+
+    if (rememberMe) {
+        localStorage.setItem(REMEMBER_ME_KEY, 'true');
+    } else {
+        sessionStorage.setItem(REMEMBER_ME_KEY, 'false');
+    }
+}
+
+function clearRememberMePreference() {
+    localStorage.removeItem(REMEMBER_ME_KEY);
+    sessionStorage.removeItem(REMEMBER_ME_KEY);
+}
+
+function writeCachedUser(user, rememberMe = getRememberMePreference()) {
+    localStorage.removeItem(USER_KEY);
+    sessionStorage.removeItem(USER_KEY);
+
+    if (!user) return;
+
+    const storage = rememberMe ? localStorage : sessionStorage;
+    storage.setItem(USER_KEY, JSON.stringify(user));
+}
+
+export function isAdminUser(user) {
+    const roles = Array.isArray(user?.roles) ? user.roles : [user?.role];
+    const normalized = roles
+        .filter(Boolean)
+        .map((r) => String(r).toUpperCase().replace(/\s+/g, '_'));
+    return normalized.includes('ADMIN') || normalized.includes('STORE_ADMIN');
+}
+
 export async function logoutUser() {
     try {
         await apiFetch('/auth/logout', {
@@ -68,12 +111,14 @@ export async function logoutUser() {
         console.warn('Logout request failed:', error);
     } finally {
         clearAuthStorage();
+        clearRememberMePreference();
         updateHeaderAuthUI(null);
     }
 }
 
 function saveSession(responseJson, rememberMe, fallbackUser) {
     clearAuthStorage();
+    setRememberMePreference(Boolean(rememberMe));
 
     const payload = responseJson?.data ?? responseJson ?? {};
     const accessToken = payload.accessToken || payload.token || null;
@@ -86,50 +131,68 @@ function saveSession(responseJson, rememberMe, fallbackUser) {
     // accessToken храним только в памяти (не в localStorage/sessionStorage)
     setAccessToken?.(accessToken);
 
-    const storage = rememberMe ? localStorage : sessionStorage;
     if (user) {
-        storage.setItem(USER_KEY, JSON.stringify(user));
+        writeCachedUser(user, Boolean(rememberMe));
     }
-    // На случай если где-то в старом коде ещё читают TOKEN_KEY из storage — не пишем туда токен
+
     localStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(TOKEN_KEY);
 
     return { accessToken, user };
 }
 
+export async function fetchCurrentUser() {
+    const response = await authFetch('/auth/me', { method: 'GET' });
+    if (!response.ok) return null;
+
+    const json = await parseJsonResponse(response);
+    const payload = json?.data ?? json ?? {};
+    const user = payload.user || (payload.id || payload.email ? payload : null);
+
+    if (user) {
+        writeCachedUser(user);
+    }
+    return user;
+}
+
 export async function restoreAuthOnStart() {
-    const cachedUser = getCurrentUser();
-    const currentToken = getAuthToken();
+    if (restorePromise) return restorePromise;
 
-    if (!cachedUser && !currentToken) {
-        updateHeaderAuthUI(null);
-        return null;
-    }
+    restorePromise = (async () => {
+        const cachedUser = getCurrentUser();
+        if (cachedUser) {
+            updateHeaderAuthUI(cachedUser);
+        }
 
-    updateHeaderAuthUI(cachedUser || { email: 'Account' });
+        const refreshed = await refreshAccessToken();
 
-    const refreshed = await refreshAccessToken();
+        if (refreshed.token) {
+            const freshUser = await fetchCurrentUser().catch(() => null);
+            const resolvedUser = freshUser || cachedUser || null;
+            updateHeaderAuthUI(resolvedUser);
+            return resolvedUser;
+        }
 
-    if (refreshed.token) {
-        updateHeaderAuthUI(cachedUser || { email: 'Account' });
+        if (refreshed.unauthorized) {
+            clearAuthStorage();
+            clearRememberMePreference();
+            updateHeaderAuthUI(null);
+            return null;
+        }
+
+        updateHeaderAuthUI(cachedUser || null);
         return cachedUser;
-    }
+    })().finally(() => {
+        restorePromise = null;
+    });
 
-    if (refreshed.unauthorized) {
-        clearAuthStorage();
-        updateHeaderAuthUI(null);
-        return null;
-    }
-
-    return cachedUser;
+    return restorePromise;
 }
 
 function updateHeaderAuthUI(user) {
     const openBtns = document.querySelectorAll('.auth-modal-open');
     const adminPageLink = document.getElementById('adminPageLink');
-
-    const normalizedRole = String(user?.role || '').toUpperCase().replace(/\s+/g, '_');
-    const isAdmin = normalizedRole === 'ADMIN' || normalizedRole === 'STORE_ADMIN';
+    const isAdmin = isAdminUser(user);
 
     if (adminPageLink) {
         adminPageLink.classList.toggle('visually-hidden', !isAdmin);
@@ -183,6 +246,12 @@ function updateHeaderAuthUI(user) {
             }
         }
     });
+
+    window.dispatchEvent(
+        new CustomEvent('auth:changed', {
+            detail: { user, isAuthenticated: Boolean(user || getAuthToken()) },
+        })
+    );
 }
 
 function getFocusableElements(container) {
@@ -391,6 +460,7 @@ export function initAuth() {
     const form = modal.querySelector('.form__login');
 
     setUnauthorizedHandler(() => {
+        clearRememberMePreference();
         updateHeaderAuthUI(null);
     });
 
@@ -508,6 +578,7 @@ export function initAuth() {
                 const loginResponse = await postJson('/auth/login', {
                     email,
                     password,
+                    rememberMe,
                 });
                 const { user } = saveSession(loginResponse, rememberMe, { email });
                 updateHeaderAuthUI(user);

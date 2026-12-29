@@ -1,13 +1,66 @@
 import { apiFetch, authFetch, parseJsonResponse } from '../api/httpClient.js';
+import { invalidateCatalogCache } from '../api/productsService.js';
+
 import { renderReviewFormHtml } from '../ui/reviewFormTemplate.js';
 import { renderReviewCardHtml } from '../ui/reviewCardTemplate.js';
-import { invalidateCatalogCache } from '../api/productsService.js';
+
+import { isAuthenticated, openLoginModal } from '../state/authManager.js';
 import { showToast } from '../utils/toast.js';
 
 let currentContext = {
     product: null,
     onReviewCreated: null,
 };
+
+let isAuthListenerBound = false;
+
+function syncReviewAuthState() {
+    const formContainer = document.getElementById('addForm');
+    if (!formContainer || !currentContext.product?.id) return;
+
+    const hasPrompt = Boolean(formContainer.querySelector('.reviews-auth-prompt'));
+    const hasForm = Boolean(formContainer.querySelector('.form__review'));
+    const authed = isAuthenticated();
+
+    if (authed && hasPrompt) {
+        mountAndBindForm({ isReply: false, replyToId: '', focusInput: false });
+        return;
+    }
+
+    if (!authed && hasForm) {
+        const reviewsList = document.getElementById('reviewTemplate');
+        const hasReviews = Boolean(reviewsList?.querySelector('.review-card'));
+        if (!hasReviews) {
+            renderAuthPromptInForm();
+        }
+    }
+}
+
+function renderAuthPromptInForm() {
+    const formContainer = document.getElementById('addForm');
+    const toggleBtn = document.getElementById('show-form');
+    if (!formContainer) return;
+
+    formContainer.innerHTML = `
+        <div class="reviews-auth-prompt">
+            <p class="reviews-auth-prompt__text">
+                Please sign in to leave the first review.
+            </p>
+            <button type="button" class="btn btn__primary btn--height-xs js-review-signin-btn">
+                Sign in
+            </button>
+        </div>
+    `;
+
+    formContainer
+        .querySelector('.js-review-signin-btn')
+        ?.addEventListener('click', () => {
+            openLoginModal();
+        });
+
+    formContainer.classList.remove('visually-hidden');
+    if (toggleBtn) toggleBtn.textContent = 'ADD REVIEW';
+}
 
 function getSelectedRating(container = document.getElementById('star-rating')) {
     if (!container) return 0;
@@ -118,44 +171,52 @@ function mountAndBindForm({ isReply = false, replyToId = '', focusInput = true }
     bindStarRating(form.querySelector('#star-rating'));
 
     const textEl = form.querySelector('#reviewText');
-    const nameEl = form.querySelector('#reviewerName');
-    const emailEl = form.querySelector('#reviewerEmail');
-    const rememberCheckbox = form.querySelector('.form__review--checkbox input[type="checkbox"]');
     const submitBtn = form.querySelector('button[type="submit"]');
-
-    const savedProfile = JSON.parse(localStorage.getItem('reviewerProfile') || 'null');
-    if (savedProfile) {
-        if (nameEl && savedProfile.name) nameEl.value = savedProfile.name;
-        if (emailEl && savedProfile.email) emailEl.value = savedProfile.email;
-        if (rememberCheckbox) rememberCheckbox.checked = true;
-    }
 
     formContainer.classList.remove('visually-hidden');
     if (toggleBtn) toggleBtn.textContent = 'HIDE FORM';
 
     if (focusInput) {
         if (textEl) {
-            textEl.focus({ preventScroll: true });
+            const target = submitBtn || textEl || formContainer;
+
+            if (target === formContainer && !formContainer.hasAttribute('tabindex')) {
+                formContainer.setAttribute('tabindex', '-1');
+            }
+
+            requestAnimationFrame(() => {
+                target.focus({ preventScroll: true });
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center',
+                    inline: 'nearest',
+                });
+            });
         } else {
             if (!formContainer.hasAttribute('tabindex')) {
                 formContainer.setAttribute('tabindex', '-1');
             }
             formContainer.focus({ preventScroll: true });
         }
-        formContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
+    
     let isSubmitting = false;
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
+
+        if (!isAuthenticated()) {
+            showToast('Please sign in to submit your review.', 'info');
+            openLoginModal();
+            return;
+        }
+
         if (isSubmitting) return;
 
         const parentId = form.dataset.replyTo || '';
         const replyMode = Boolean(parentId);
         const rating = getSelectedRating(form.querySelector('#star-rating'));
         const comment = textEl?.value.trim() || '';
-        const reviewerName = nameEl?.value.trim() || '';
-        const reviewerEmail = emailEl?.value.trim() || '';
 
         if (!replyMode && !rating) {
             showToast('Please select a star rating.', 'error');
@@ -169,17 +230,7 @@ function mountAndBindForm({ isReply = false, replyToId = '', focusInput = true }
             return;
         }
 
-        if (rememberCheckbox?.checked) {
-            localStorage.setItem(
-                'reviewerProfile',
-                JSON.stringify({ name: reviewerName, email: reviewerEmail })
-            );
-        } else {
-            localStorage.removeItem('reviewerProfile');
-        }
-
         isSubmitting = true;
-        if (submitBtn) submitBtn.disabled = true;
 
         try {
             if (submitBtn) submitBtn.disabled = true;
@@ -217,6 +268,7 @@ function mountAndBindForm({ isReply = false, replyToId = '', focusInput = true }
 
 export async function loadAndRenderReviews(product) {
     const container = document.getElementById('reviewTemplate');
+    const emptyReview = document.getElementById('emptyReview');
     if (!container || !product?.id) return;
 
     currentContext.product = product;
@@ -226,11 +278,16 @@ export async function loadAndRenderReviews(product) {
         updateReviewsSummary(stats, product.name);
 
         if (!reviews.length) {
-            container.innerHTML = '<p class="reviews-empty">No reviews yet. Be the first to leave one!</p>';
-            mountAndBindForm({ isReply: false, replyToId: '', focusInput: false });
+            emptyReview?.classList.remove('visually-hidden');
+
+            if (isAuthenticated()) {
+                mountAndBindForm({ isReply: false, replyToId: '', focusInput: true });
+            } else {
+                renderAuthPromptInForm();
+            }
             return;
         }
-
+        emptyReview?.classList.add('visually-hidden');
         container.innerHTML = reviews.map((review) => renderReviewCardHtml(review)).join('');
     } catch (error) {
         console.error('Error loading reviews:', error);
@@ -250,8 +307,19 @@ export function initReviewForm(product, onReviewCreated) {
         onReviewCreated,
     };
 
+    if (!isAuthListenerBound) {
+        isAuthListenerBound = true;
+        window.addEventListener('auth:changed', syncReviewAuthState);
+    }
+
     toggleBtn?.addEventListener('click', (event) => {
         event.preventDefault();
+
+        if (!isAuthenticated()) {
+            showToast('Please sign in to leave a review.', 'info');
+            openLoginModal();
+            return;
+        }
 
         const isHidden = formContainer.classList.contains('visually-hidden');
         const currentForm = formContainer.querySelector('.form__review');
@@ -270,6 +338,13 @@ export function initReviewForm(product, onReviewCreated) {
         if (!replyBtn) return;
 
         event.preventDefault();
+
+        if (!isAuthenticated()) {
+            showToast('Please sign in to reply to a review.', 'info');
+            openLoginModal();
+            return;
+        }
+
         const replyToId = replyBtn.dataset.replyTo || '';
         if (!replyToId) return;
 

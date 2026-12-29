@@ -382,6 +382,7 @@
         @include flex-center(column, flex-start, center);
         @include full-width;
 
+        margin-top: 55px;
         gap: 39px;
     }
 
@@ -459,7 +460,7 @@
         display: none;
     }
 
-    &__form-container{
+    &__form-container {
         width: 100%;
         margin-bottom: 20px;
     }
@@ -665,8 +666,8 @@
         margin-bottom: 11px;
     }
 
-    &--btn{
-         @include flex-center(row, center, center);
+    &--btn {
+        @include flex-center(row, center, center);
 
         width: 100%;
     }
@@ -682,4 +683,18 @@
     &.is-hidden {
         display: none;
     }
+}
+
+.reviews-auth-prompt {
+    @include flex-center(row, space-between, center);
+    @include full-width;
+}
+
+.reviews-empty {
+    @include flex-center(row, center, center);
+    @include full-width;
+
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: var(--color-black);
 }
