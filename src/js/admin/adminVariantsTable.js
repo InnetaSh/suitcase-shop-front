@@ -3,6 +3,7 @@ import { filtersData } from '../data/filtersData.js';
 import { createVariantImageEditor } from '../admin/createVariantImageEditor.js';
 import { showToast } from '../utils/toast.js';
 import { formatPrice } from '../utils/formatPriceForEdit.js';
+import { createActionButton } from '../ui/createActionButton.js';
 
 function createSelectFromOptions(options, currentValue = '', placeholder = '') {
   const select = document.createElement('select');
@@ -123,7 +124,7 @@ export function createAddVariantOnlyRow(
   priceInput.min = '0';
   priceInput.step = '0.01';
   priceInput.className = 'admin-input admin-input--sm';
-  priceInput.placeholder = '0';
+  priceInput.value = '0';
   priceTd.append(priceInput);
 
   const stockInput = document.createElement('input');
@@ -163,18 +164,18 @@ export function createAddVariantOnlyRow(
       const newVariant =
         created && typeof created === 'object'
           ? {
-              ...payload,
-              ...created,
-              stock: created.stock ?? {
-                inStock: created.inStock ?? payload.inStock,
-                reserved: created.reserved ?? 0,
-              },
-            }
+            ...payload,
+            ...created,
+            stock: created.stock ?? {
+              inStock: created.inStock ?? payload.inStock,
+              reserved: created.reserved ?? 0,
+            },
+          }
           : {
-              id: `temp-${Date.now()}`,
-              ...payload,
-              stock: { inStock: payload.inStock, reserved: 0 },
-            };
+            id: `temp-${Date.now()}`,
+            ...payload,
+            stock: { inStock: payload.inStock, reserved: 0 },
+          };
 
       if (previewUrl) {
         URL.revokeObjectURL(previewUrl);
@@ -317,6 +318,7 @@ export function createVariantRow(
   let stockInput = null;
   let saleCheckbox = null;
 
+  const getPrice = () => Number(variant.price ?? 0);
   const getInStock = () => Number(variant.stock?.inStock ?? variant.inStock ?? 0);
   const getReserved = () => Number(variant.stock?.reserved ?? variant.reserved ?? 0);
 
@@ -426,7 +428,13 @@ export function createVariantRow(
     priceInput.min = '0';
     priceInput.step = '0.01';
     priceInput.className = 'admin-input admin-input--sm';
-    priceInput.value = variant.price != null ? String(formatPrice(variant.price)) : '0';
+
+    const rawPrice = variant.price ?? 0;
+    const formattedPrice =
+      typeof formatPrice === 'function' ? formatPrice(rawPrice) : rawPrice;
+    const numericPrice = Number(String(formattedPrice).replace(',', '.').replace(/[^\d.]/g, ''));
+
+    priceInput.value = Number.isFinite(numericPrice) ? String(numericPrice) : String(Number(rawPrice) || 0);
     priceTd.append(priceInput);
 
     stockInput = document.createElement('input');
@@ -460,10 +468,15 @@ export function createVariantRow(
     if (isEditing) {
       const saveBtn = createActionButton('Save', 'btn btn__primary btn--width-full btn--height-xs', async () => {
         const nextStock = getStockInputValue();
+
+        const rawPriceInput = String(priceInput?.value ?? '').trim().replace(',', '.');
+        const parsedPrice = Number(rawPriceInput);
+        const nextPrice = Number.isFinite(parsedPrice) && parsedPrice >= 0 ? parsedPrice : getPrice();
+
         const updatedPayload = {
           color: colorInput.value.trim(),
           size: sizeInput.value.trim(),
-          price: Math.max(0, Number(priceInput.value) || 0),
+          price: nextPrice,
           inStock: nextStock,
           salesStatus: Boolean(saleCheckbox.checked),
           ...(mainImageFile ? { imageFile: mainImageFile } : {}),

@@ -131,3 +131,30 @@ export function mapVariantItemToCard(variant, modelOverride = null) {
     popularity: Number(variant.popularity ?? model.popularity ?? 0),
   };
 }
+
+export function groupVariantsToModels(items = []) {
+  const byModelId = new Map();
+
+  for (const item of items) {
+    if (!item) continue;
+
+    if (Array.isArray(item.variants)) {
+      byModelId.set(item.id, item);
+      continue;
+    }
+
+    const model = item.model;
+    if (!model?.id) continue;
+
+    if (!byModelId.has(model.id)) {
+      byModelId.set(model.id, {
+        ...model,
+        variants: [],
+      });
+    }
+
+    byModelId.get(model.id).variants.push(item);
+  }
+
+  return Array.from(byModelId.values());
+}
