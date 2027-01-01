@@ -30,7 +30,7 @@ function saveActiveTab(tab) {
     try {
         sessionStorage.setItem(ACCOUNT_TAB_STORAGE_KEY, tab);
     } catch {
-
+       // Ignore storage errors (private mode, quota exceeded, etc.)
     }
 }
 

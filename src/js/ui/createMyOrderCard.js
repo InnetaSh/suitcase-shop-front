@@ -18,7 +18,6 @@ export function createMyOrderCard(order, openEditorOnRender = false) {
 
     const canEdit = order.status === 'PENDING';
     const showEditButton = canEdit && Boolean(openEditorOnRender);
-    const PLACEHOLDER_IMAGE = '/assets/images/placeholder-suitcase.avif';
 
     const editButtons = showEditButton
         ? `

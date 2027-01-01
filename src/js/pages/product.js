@@ -448,13 +448,3 @@ async function GetLikesProducts(currentModelId) {
     console.error('Error loading recommended products:', error);
   }
 }
-
-function updateStarRating(stars, selectedValue) {
-  stars.forEach((item) => {
-    const value = Number(item.dataset.value);
-    const checkbox = item.querySelector('input[type="checkbox"]');
-    if (checkbox) {
-      checkbox.checked = value <= selectedValue;
-    }
-  });
-}
