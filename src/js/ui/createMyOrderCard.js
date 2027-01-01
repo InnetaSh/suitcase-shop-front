@@ -10,6 +10,7 @@ export function createMyOrderCard(order, openEditorOnRender = false) {
     const orderId = escapeHtml(rawId);
     const shippingAddress = order.shippingAddress ?? '';
     const phone = order.phone ?? '';
+    const status = order.status?.toLowerCase() ?? '';
     const subtotal = escapeHtml(formatPrice(order.subtotal));
     const discount = escapeHtml(formatPrice(order.discount));
     const shippingCost = escapeHtml(formatPrice(order.shippingCost));
@@ -21,13 +22,20 @@ export function createMyOrderCard(order, openEditorOnRender = false) {
 
     const editButtons = showEditButton
         ? `
-            <div class="order-actions" data-order-actions="${orderId}">
+            <div class="my-order-card__order-actions" data-order-actions="${orderId}">
                 <button
                     type="button"
                     class="btn btn__secondary btn--height-xs"
                     data-order-edit="${orderId}"
                 >
                     Edit order
+                </button>
+                <button
+                    type="button"
+                    class="btn btn__primary btn--height-xs"
+                    data-order-pay="${orderId}"
+                >
+                    Pay order
                 </button>
             </div>
         `
@@ -145,6 +153,11 @@ export function createMyOrderCard(order, openEditorOnRender = false) {
             ${renderOrderContact(orderId, shippingAddress, phone, false)}
 
             <div class="my-order-card__summary">
+            <div></div>
+                <div class="my-order-card__details">
+                    <span class="my-order-card__details-title">Status:</span>
+                    <span class="my-order-card__details-item"> ${status}</span>
+                </div>
                 <div class="my-order-card__details">
                     <span class="my-order-card__details-title">Subtotal:</span>
                     <span class="my-order-card__details-item"> ${subtotal}</span>

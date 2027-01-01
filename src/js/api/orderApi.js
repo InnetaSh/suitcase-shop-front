@@ -32,6 +32,16 @@ export async function updateOrder(orderId, updateData) {
   );
 }
 
+export async function payOrder(orderId) {
+  return requestJson(
+    `/orders/${orderId}/pay`,
+    {
+      method: 'PATCH',
+    },
+    { auth: true }
+  );
+}
+
 export async function cancelOrder(orderId) {
   return requestJson(`/orders/${orderId}/cancel`, { method: 'PATCH' }, { auth: true });
 }

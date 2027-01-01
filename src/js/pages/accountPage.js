@@ -10,6 +10,7 @@ import {
     updateUserProfile,
     updateOrderContact,
 } from '../api/accountApi.js';
+import { payOrder } from '../api/orderApi.js';
 import { showToast } from '../utils/toast.js';
 
 const ACCOUNT_TAB_STORAGE_KEY = 'account_active_tab';
@@ -29,7 +30,7 @@ function saveActiveTab(tab) {
     try {
         sessionStorage.setItem(ACCOUNT_TAB_STORAGE_KEY, tab);
     } catch {
-        // Игнорируем ошибки доступа к storage
+
     }
 }
 
@@ -101,6 +102,31 @@ export function initAccountPage({
                 throw err;
             }
         },
+        onPay: async ({ orderId }) => {
+            const currentOrder = state.orders.find((o) => String(o.id) === String(orderId));
+            if (!currentOrder) return;
+
+            try {
+                const response = await payOrder(orderId);
+                const updatedOrder = response?.data ?? response ?? {};
+                const mergedOrder = {
+                    ...currentOrder,
+                    ...updatedOrder,
+                    status: updatedOrder.status ?? 'PAID',
+                };
+
+                state.orders = state.orders.map((o) =>
+                    String(o.id) === String(orderId) ? mergedOrder : o
+                );
+                render();
+
+                showToast('Order payment processed.', 'success');
+                return mergedOrder;
+            } catch (err) {
+                showToast(err?.message || 'Failed to process order payment.', 'error');
+                throw err;
+            }
+        },
     });
 
     initProfileCardEvents(root, {
@@ -157,7 +183,7 @@ export function initAccountPage({
             editorEl.innerHTML = createProfileSummaryCard(state.user, state.orders);
             return;
         }
-
+        console.log("Current order:", state.orders);
         summaryEl.innerHTML = 'My orders';
         editorEl.innerHTML = state.orders.length
             ? state.orders

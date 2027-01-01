@@ -4,7 +4,7 @@ import { renderProfileContact } from '../ui/createProfileCard.js';
 const boundRoots = new WeakSet();
 const boundProfileRoots = new WeakSet();
 
-export function initOrderCardEvents(root = document, { onSave } = {}) {
+export function initOrderCardEvents(root = document, { onSave, onPay } = {}) {
     if (boundRoots.has(root)) {
         return () => { };
     }
@@ -20,6 +20,7 @@ export function initOrderCardEvents(root = document, { onSave } = {}) {
 
             const orderId = card.dataset.orderId;
             const editBtn = card.querySelector('[data-order-edit]');
+            const payBtn = card.querySelector('[data-order-pay]');
             const editActions = card.querySelector('[data-order-edit-actions]');
 
             const switchContact = (editing, address, phone) => {
@@ -34,6 +35,7 @@ export function initOrderCardEvents(root = document, { onSave } = {}) {
                 const phone = card.dataset.phone ?? '';
                 card.classList.add('is-editing');
                 editBtn?.classList.add('visually-hidden');
+                payBtn?.classList.add('visually-hidden');
                 editActions?.classList.remove('visually-hidden');
                 switchContact(true, address, phone);
                 return;
@@ -45,6 +47,7 @@ export function initOrderCardEvents(root = document, { onSave } = {}) {
                 card.classList.remove('is-editing');
                 editActions?.classList.add('visually-hidden');
                 editBtn?.classList.remove('visually-hidden');
+                payBtn?.classList.remove('visually-hidden');
                 switchContact(false, address, phone);
                 return;
             }
@@ -82,6 +85,7 @@ export function initOrderCardEvents(root = document, { onSave } = {}) {
                     card.classList.remove('is-editing');
                     editActions?.classList.add('visually-hidden');
                     editBtn?.classList.remove('visually-hidden');
+                    payBtn?.classList.remove('visually-hidden');
                     switchContact(false, finalAddress, finalPhone);
 
                     card.dispatchEvent(
@@ -98,6 +102,43 @@ export function initOrderCardEvents(root = document, { onSave } = {}) {
                     if (saveBtn) saveBtn.disabled = false;
                     if (cancelBtn) cancelBtn.disabled = false;
                 }
+            }
+
+            if (event.target.closest('[data-order-pay]')) {
+                const payButton = card.querySelector('[data-order-pay]');
+
+                if (payBtn) payBtn.disabled = true;
+
+                try {
+                    const paid = onPay ? await onPay({ orderId, card }) : null;
+                    const nextStatus = paid?.status ?? 'PAID';
+                    const nextAddress = paid?.shippingAddress ?? card.dataset.shippingAddress ?? '';
+                    const nextPhone = paid?.phone ?? card.dataset.phone ?? '';
+
+                    card.dataset.status = nextStatus;
+                    card.dataset.shippingAddress = nextAddress;
+                    card.dataset.phone = nextPhone;
+
+                    if (nextStatus === 'PAID') {
+                        payButton?.classList.add('visually-hidden');
+                        editBtn?.classList.add('visually-hidden');
+                    }
+
+                    card.dispatchEvent(
+                        new CustomEvent('order:paid', {
+                            bubbles: true,
+                            detail: {
+                                orderId,
+                                status: nextStatus,
+                            },
+                        })
+                    );
+                } finally {
+                    if (payButton && card.dataset.status !== 'PAID') {
+                        payButton.disabled = false;
+                    }
+                }
+                return;
             }
         },
         { signal: controller.signal }
@@ -126,7 +167,7 @@ export function initOrderCardEvents(root = document, { onSave } = {}) {
 
 export function initProfileCardEvents(root = document, { onSave } = {}) {
     if (boundProfileRoots.has(root)) {
-        return () => {};
+        return () => { };
     }
 
     const controller = new AbortController();
@@ -140,6 +181,7 @@ export function initProfileCardEvents(root = document, { onSave } = {}) {
 
             const userId = card.dataset.userId ?? '';
             const editBtn = card.querySelector('[data-profile-edit]');
+            const payBtn = card.querySelector('[data-profile-pay]');
             const saveBtn = card.querySelector('[data-profile-save]');
             const cancelBtn = card.querySelector('[data-profile-cancel]');
             const editActions = card.querySelector('[data-profile-edit-actions]');
@@ -173,6 +215,7 @@ export function initProfileCardEvents(root = document, { onSave } = {}) {
                 card.classList.remove('is-editing');
                 editActions?.classList.add('visually-hidden');
                 editBtn?.classList.remove('visually-hidden');
+                payBtn?.classList.remove('visually-hidden');
                 switchContact(false, current);
                 return;
             }
@@ -225,6 +268,7 @@ export function initProfileCardEvents(root = document, { onSave } = {}) {
                     card.classList.remove('is-editing');
                     editActions?.classList.add('visually-hidden');
                     editBtn?.classList.remove('visually-hidden');
+                    payBtn?.classList.remove('visually-hidden');
 
                     switchContact(false, {
                         fullName: finalFullName,
