@@ -1,8 +1,10 @@
 import { setFieldError } from '../utils/fieldError.js';
 import {
-  createAddVariantOnlyRow,
   createVariantsSubRow,
-} from './adminVariantsTable.js';
+} from '../admin/adminVariantsSubRow.js';
+import {
+  createAddVariantOnlyRow
+} from '../admin/adminAddVariantRow.js';
 import { createVariantImageEditor } from './createVariantImageEditor.js';
 import { createActionButton } from '../ui/createActionButton.js';
 
