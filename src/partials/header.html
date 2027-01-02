@@ -18,11 +18,13 @@
         </a>
 
         <div class="header__actions">
-            <a href="#" class="header__action-link header__account-link auth-modal-open" aria-label="Account">
+            <div class="header__action-link header__account-link auth-modal-open" aria-label="Account">
                 <span class="header__account-name"></span>
-                <img src="/assets/icons/ui/user.svg" data-default-icon="/assets/icons/ui/user.svg"
-                    data-logout-icon="/assets/icons/ui/logout.svg" alt="User account icon">
-            </a>
+                <a href="#">
+                    <img src="/assets/icons/ui/user.svg" data-default-icon="/assets/icons/ui/user.svg"
+                        data-logout-icon="/assets/icons/ui/logout.svg" alt="User account icon">
+                </a>
+            </div>
             <a href="/html/cart.html" class="header__action-link header__cart-link" aria-label="Cart">
                 <img src="/assets/icons/ui/shopping-cart.svg" alt="Shopping cart icon">
                 <span class="cart-count">0</span>
@@ -41,8 +43,8 @@
             <div class="header__mobile-account auth-modal-open">
                 <img src="/assets/icons/ui/user.svg" data-default-icon="/assets/icons/ui/user.svg"
                     data-logout-icon="/assets/icons/ui/logout.svg" alt="User account icon">
-                     <span class="header__account-name"></span>
-                     <span class="header__account-title" id="account-title">Login/Sing In</span>
+                <span class="header__account-name"></span>
+                <span class="header__account-title" id="account-title">Login/Sign In</span>
             </div>
             <div class="header__mobile-socials">
                 <a href="#" aria-label="Facebook"><img src="/assets/icons/social/facebook.svg" alt=""></a>
@@ -104,7 +106,7 @@
                         </span></label>
                     <div class="password-wrapper form__input form__input--pink form__input-with-icon">
                         <input type="password" id="password" autocomplete="new-password" required>
-                        <button type="button" class="form__btn" aria-label="Account">
+                        <button type="button" class="form__btn" aria-label="Toggle password visibility" alt="">
                             <img src="/assets/icons/ui/eye.svg" alt="User account icon">
                         </button>
                     </div>

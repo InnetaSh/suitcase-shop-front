@@ -1,10 +1,12 @@
 import { renderOrderContact } from '../ui/renderOrderContact.js';
 import { renderProfileContact } from '../ui/createProfileCard.js';
 
+import { confirmAction } from '../utils/confirmAction.js';
+
 const boundRoots = new WeakSet();
 const boundProfileRoots = new WeakSet();
 
-export function initOrderCardEvents(root = document, { onSave, onPay } = {}) {
+export function initOrderCardEvents(root = document, { onSave, onPay, onDelete } = {}) {
     if (boundRoots.has(root)) {
         return () => { };
     }
@@ -19,9 +21,11 @@ export function initOrderCardEvents(root = document, { onSave, onPay } = {}) {
             if (!card || !root.contains(card)) return;
 
             const orderId = card.dataset.orderId;
+            const showBtn = card.querySelector('[data-order-show-btns]');
             const editBtn = card.querySelector('[data-order-edit]');
             const payBtn = card.querySelector('[data-order-pay]');
             const editActions = card.querySelector('[data-order-edit-actions]');
+            const actionsBtnContainer = card.querySelector('[data-order-btn-container]');
 
             const switchContact = (editing, address, phone) => {
                 const contactEl = card.querySelector('[data-order-contact]');
@@ -30,12 +34,21 @@ export function initOrderCardEvents(root = document, { onSave, onPay } = {}) {
                 }
             };
 
+            if (event.target.closest('[data-order-show-btns]')) {
+                const container = card.querySelector(`[data-order-btn-container="${orderId}"]`);
+                if (container) {
+                    container.classList.toggle('visually-hidden');
+                }
+                return;
+            }
+
             if (event.target.closest('[data-order-edit]')) {
                 const address = card.dataset.shippingAddress ?? '';
                 const phone = card.dataset.phone ?? '';
                 card.classList.add('is-editing');
-                editBtn?.classList.add('visually-hidden');
+                showBtn?.classList.add('visually-hidden');
                 payBtn?.classList.add('visually-hidden');
+                actionsBtnContainer?.classList.add('visually-hidden');
                 editActions?.classList.remove('visually-hidden');
                 switchContact(true, address, phone);
                 return;
@@ -46,7 +59,7 @@ export function initOrderCardEvents(root = document, { onSave, onPay } = {}) {
                 const phone = card.dataset.phone ?? '';
                 card.classList.remove('is-editing');
                 editActions?.classList.add('visually-hidden');
-                editBtn?.classList.remove('visually-hidden');
+                showBtn?.classList.remove('visually-hidden');
                 payBtn?.classList.remove('visually-hidden');
                 switchContact(false, address, phone);
                 return;
@@ -136,6 +149,45 @@ export function initOrderCardEvents(root = document, { onSave, onPay } = {}) {
                 } finally {
                     if (payButton && card.dataset.status !== 'PAID') {
                         payButton.disabled = false;
+                    }
+                }
+                return;
+            }
+            if (event.target.closest('[data-order-delete]')) {
+                const deleteButton = card.querySelector('[data-order-delete]');
+                console.log('Delete button clicked for orderId:', orderId);
+
+                if (deleteButton) deleteButton.disabled = true;
+
+                try {
+                    const confirmed = await confirmAction({
+                        title: 'Delete Order',
+                        message: `Are you sure you want to delete order #${orderId}?`,
+                        confirmText: 'Delete',
+                        cancelText: 'Cancel',
+                        danger: false,
+                    });
+
+                    if (confirmed) {
+                        const deleted = onDelete ? await onDelete({ orderId, card }) : null;
+                        const nextStatus = deleted?.status ?? 'DELETED';
+                        card.dispatchEvent(
+                            new CustomEvent('order:deleted', {
+                                bubbles: true,
+                                detail: {
+                                    orderId,
+                                    status: nextStatus,
+                                },
+                            })
+                        );
+                    }
+                    const container = card.querySelector(`[data-order-btn-container="${orderId}"]`);
+                    if (container) {
+                        container.classList.toggle('visually-hidden');
+                    }
+                } finally {
+                    if (deleteButton && card.dataset.status !== 'DELETED') {
+                        deleteButton.disabled = false;
                     }
                 }
                 return;

@@ -20,6 +20,7 @@ export default defineConfig({
         catalog: path.resolve(__dirname, 'src/html/catalog.html'),
         contact: path.resolve(__dirname, 'src/html/contact.html'),
         product: path.resolve(__dirname, 'src/html/product.html'),
+        account: path.resolve(__dirname, 'src/html/account.html'),
       },
     },
   },

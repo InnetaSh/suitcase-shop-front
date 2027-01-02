@@ -10,7 +10,7 @@ import {
     updateUserProfile,
     updateOrderContact,
 } from '../api/accountApi.js';
-import { payOrder } from '../api/orderApi.js';
+import { payOrder, cancelOrder } from '../api/orderApi.js';
 import { showToast } from '../utils/toast.js';
 
 const ACCOUNT_TAB_STORAGE_KEY = 'account_active_tab';
@@ -30,7 +30,7 @@ function saveActiveTab(tab) {
     try {
         sessionStorage.setItem(ACCOUNT_TAB_STORAGE_KEY, tab);
     } catch {
-       // Ignore storage errors (private mode, quota exceeded, etc.)
+        // Ignore storage errors (private mode, quota exceeded, etc.)
     }
 }
 
@@ -124,6 +124,31 @@ export function initAccountPage({
                 return mergedOrder;
             } catch (err) {
                 showToast(err?.message || 'Failed to process order payment.', 'error');
+                throw err;
+            }
+        },
+        onDelete: async ({ orderId }) => {
+            const currentOrder = state.orders.find((o) => String(o.id) === String(orderId));
+            if (!currentOrder) return;
+
+            try {
+                const response = await cancelOrder(orderId);
+                const updatedOrder = response?.data ?? response ?? {};
+                const mergedOrder = {
+                    ...currentOrder,
+                    ...updatedOrder,
+                    status: updatedOrder.status ?? 'DELETED',
+                };
+
+                state.orders = state.orders.map((o) =>
+                    String(o.id) === String(orderId) ? mergedOrder : o
+                );
+                render();
+
+                showToast('Order canceled.', 'success');
+                return mergedOrder;
+            } catch (err) {
+                showToast(err?.message || 'Failed to cancel order.', 'error');
                 throw err;
             }
         },

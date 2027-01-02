@@ -20,6 +20,7 @@ import { prefillCheckoutContacts } from '../ui/prefillCheckoutContacts.js';
 const SHIPPING_COST = 30;
 const DISCOUNT_THRESHOLD = 3000;
 const DISCOUNT_RATE = 0.10;
+const PHONE_REGEX = /^\+?[1-9]\d{6,14}$/;
 
 const tbody = document.getElementById("cart-tbody");
 const subTotalEl = document.getElementById("sub-total");
@@ -55,6 +56,11 @@ function normalizePhoneForOrder(phone) {
     const raw = String(phone ?? '').trim();
     if (!raw) return '';
     return formatPhoneForEdit(raw).replace(/[\s()-]/g, '');
+}
+
+function isValidOrderPhone(phone) {
+    const normalized = normalizePhoneForOrder(phone);
+    return PHONE_REGEX.test(normalized);
 }
 
 export function canSubmitOrder() {
@@ -308,6 +314,12 @@ export function initCheckout() {
 
         if (!phone) {
             showToast(`Please enter a phone number.`, 'error');
+            phoneInput?.focus();
+            return;
+        }
+        
+        if (!isValidOrderPhone(phone)) {
+            showToast('Please enter a valid phone number (e.g. +380501234567).', 'error');
             phoneInput?.focus();
             return;
         }

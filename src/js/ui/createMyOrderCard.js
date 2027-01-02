@@ -8,9 +8,9 @@ const PLACEHOLDER_IMAGE = '/assets/images/placeholder-suitcase.avif';
 export function createMyOrderCard(order, openEditorOnRender = false) {
     const rawId = String(order.id ?? '');
     const orderId = escapeHtml(rawId);
+    const orderStatus = escapeHtml(order.status ?? '');
     const shippingAddress = order.shippingAddress ?? '';
     const phone = order.phone ?? '';
-    const status = order.status?.toLowerCase() ?? '';
     const subtotal = escapeHtml(formatPrice(order.subtotal));
     const discount = escapeHtml(formatPrice(order.discount));
     const shippingCost = escapeHtml(formatPrice(order.shippingCost));
@@ -24,21 +24,47 @@ export function createMyOrderCard(order, openEditorOnRender = false) {
             <div class="my-order-card__order-actions" data-order-actions="${orderId}">
                 <button
                     type="button"
-                    class="btn btn__secondary btn--height-xs"
-                    data-order-edit="${orderId}"
+                    class="btn btn__secondary btn--height-xs btn--width-content"
+                    data-order-show-btns="${orderId}"
                 >
-                    Edit order
+                    <img src="/assets/icons/ui/edit-icon.svg" class="btn__icon" alt="Edit" />
                 </button>
+                
                 <button
                     type="button"
-                    class="btn btn__primary btn--height-xs"
+                    class="btn btn__primary btn--height-xs btn--width-md"
                     data-order-pay="${orderId}"
                 >
                     Pay order
                 </button>
+                
+                <div
+                    class="my-order-card__btn-actions visually-hidden"
+                    data-order-btn-container="${orderId}"
+                >
+                    <button
+                        type="button"
+                        class="btn btn__secondary btn--height-xs btn--width-content btn--width-full"
+                        data-order-edit="${orderId}"
+                    >
+                        Edit address
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn__secondary btn--height-xs btn--width-content btn--width-full"
+                        data-order-delete="${orderId}"
+                    >
+                        Delete order
+                    </button>
+                </div>
             </div>
         `
-        : '';
+        : `<div
+                type="button"
+                class="btn btn__secondary-desactivated btn--height-xs btn--width-md"
+            >
+                ${orderStatus}
+            </div>`; 
     const actionButtons = showEditButton
         ? `
             <div class="order-actions" data-order-actions="${orderId}">
@@ -97,7 +123,6 @@ export function createMyOrderCard(order, openEditorOnRender = false) {
                                 alt="${title}"
                                 class="my-order-card__image"
                                 onerror="this.onerror=null;this.src='${escapeHtml(PLACEHOLDER_IMAGE)}';"
-                                this.src = PLACEHOLDER_IMAGE;
                             />
                         </div>
                          <div class="my-order-card__item-wrap">
@@ -152,11 +177,6 @@ export function createMyOrderCard(order, openEditorOnRender = false) {
             ${renderOrderContact(orderId, shippingAddress, phone, false)}
 
             <div class="my-order-card__summary">
-            <div></div>
-                <div class="my-order-card__details">
-                    <span class="my-order-card__details-title">Status:</span>
-                    <span class="my-order-card__details-item"> ${status}</span>
-                </div>
                 <div class="my-order-card__details">
                     <span class="my-order-card__details-title">Subtotal:</span>
                     <span class="my-order-card__details-item"> ${subtotal}</span>

@@ -87,6 +87,21 @@
         @include full-width;
 
         gap: 10px;
+        position: relative;
+    }
+
+    &__btn-actions{
+         @include flex-center(column, space-between, center);
+
+        position: absolute;
+        top: 50px;
+        left: 0;
+        background-color: var(--color-white);
+        width: 231px;
+        padding: 0 0 10px 0 ;
+        gap: 10px;
+
+        z-index: 100;
     }
 
     &__details {

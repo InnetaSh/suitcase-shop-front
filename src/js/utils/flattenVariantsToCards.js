@@ -1,10 +1,5 @@
 export function flattenVariantsToCards(models = []) {
   return models.flatMap((model) => {
-    for (const item of model.variants || []) {
-      variantSize.push(item.size)
-      variantColor.push(item.color)
-    };
-
     const variants = model.variants || [];
     const variantSize = Array.from(
       new Set(variants.map((item) => item.size).filter(Boolean))
